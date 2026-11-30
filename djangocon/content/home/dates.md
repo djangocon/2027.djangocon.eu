@@ -23,6 +23,7 @@ heading: Important dates
     <h3>January 2027</h3>
     <div class="date-items">
       <div class="date-item"><span class="date">4th</span> <a class="important-dates-link" href="/information/hospitality/#childcare">Childcare applications open</a></div>
+      <div class="date-item"><span class="date">6th</span> <a class="important-dates-link" href="/information/grants/">Grants applications close</a></div>
       <div class="date-item"><span class="date">17th</span> <a class="important-dates-link" href="/information/tshirts/">T-shirt sales close</a> (for delivery at the conference)</div>
     </div>
   </div>
