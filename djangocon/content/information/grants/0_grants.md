@@ -1,9 +1,11 @@
 title: Grants
 layout: simple
 order: 0
-description: Opportunity grants cover travel, hotel or ticket costs for people who could not otherwise attend DjangoCon Europe 2027. Applications open 30 November 2026.
+description: Opportunity grants cover travel, hotel or ticket costs for people who could not otherwise attend DjangoCon Europe 2027. Applications are now open.
 
-**Opportunity grant applications open on 30 November 2026.**
+**Opportunity grant applications are now open!**
+
+<a href="https://forms.gle/HjLak7aDmDb4UAHr7" target="_blank" class="hero-btn">Apply here</a>
 
 **DjangoCon Europe 2027 offers grants so that those who might otherwise not be able to attend won't hesitate to participate.** Some expenses for the conference attendance (which could include travel, hotel, registration, etc) will be covered for opportunity grant recipients.
 
@@ -31,6 +33,6 @@ Our program prioritizes anyone who is part of an under-represented or marginaliz
 - people who have experienced trauma and its aftermath (PTSD, anxiety, etc.)
 - people living with or recovering from substance abuse
 
-We aim to inform applicants of the results within a few days of the application window closing. Please be aware that you must apply before the deadline for a grant. **Applications open on 30 November 2026**; the application form and the closing date will be published here.
+We aim to inform applicants of the results within a few days of the application window closing. Please be aware that you must apply before the deadline for a grant.
 
-Speakers are automatically entitled to receive a ticket.
+Speakers are automatically entitled to receive a ticket. Accepted speakers who need help with travel or accommodation costs can apply for a grant through the same <a href="https://forms.gle/HjLak7aDmDb4UAHr7" target="_blank" class="pages-links">application form</a>.

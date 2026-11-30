@@ -12,7 +12,6 @@ Lastly, we know that some of you reading this will need clarification on whether
 
 With our limited funds, we can't promise you will receive a grant, but if you're not sure, **we encourage you to apply**. If you're uncomfortable with other people knowing you received a grant, you don't have to tell them — our policy is to never publicly identify grant applicants or recipients without their explicit permission.
 
-**Opportunity grant applications open on 30 November 2026.** The application
-form will be linked here as soon as applications open.
+<a href="https://forms.gle/HjLak7aDmDb4UAHr7" target="_blank" class="hero-btn">Apply here</a>
 
 If you have questions, you can write to <a href="mailto:2027@djangocon.eu" class="pages-links">2027@djangocon.eu</a>.
