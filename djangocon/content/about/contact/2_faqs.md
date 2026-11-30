@@ -14,7 +14,7 @@ For everything concerning tickets, check <a href="https://pretix.evolutio.pt/evo
 Yes. Email <a href="mailto:diversity@djangocon.eu" class="pages-links">diversity@djangocon.eu</a> to request one — see the <a href="/information/visa_guide/" class="pages-links">visa guide</a> for what it does and does not cover.
 
 **How do I apply for a grant for DjangoCon EU 2027?**
-Grant applications open on 30 November 2026. The form will be published on the <a href="/information/grants/" class="pages-links">grants page</a>.
+Fill in the <a href="https://forms.gle/HjLak7aDmDb4UAHr7" target="_blank" class="pages-links">grant application form</a>. You can read more about the grant program on the <a href="/information/grants/" class="pages-links">grants page</a>.
 
 **What do I do if I am refused a visa but still bought tickets?**
 Sorry, hopefully that doesn't happen. But if it does, email our staff here <a href="mailto:2027@djangocon.eu" class="pages-links">2027@djangocon.eu</a> and the team will get back to you.
