@@ -58,6 +58,6 @@ Most decisions come within 15 calendar days, but some take up to 45. Do not book
 
 ### Invitation letters
 
-We provide official invitation letters to international attendees. The letter is a supporting document that confirms you are expected at the conference — it does not guarantee a visa, but consulates generally expect to see one. Email <a href="mailto:diversity@djangocon.eu" class="pages-links">diversity@djangocon.eu</a> to request yours.
+We provide official invitation letters to international attendees. The letter is a supporting document that confirms you are expected at the conference — it does not guarantee a visa, but consulates generally expect to see one. Fill in the <a href="https://docs.google.com/forms/d/e/1FAIpQLSfktP42O05yh36TyfJyEVdI_-Xr1o9PBCCKwkwcIm9O4psqnQ/viewform" class="pages-links">invitation letter request form</a> to request yours.
 
 If your visa is refused after you have bought a ticket, write to <a href="mailto:2027@djangocon.eu" class="pages-links">2027@djangocon.eu</a> and we will sort it out with you.
