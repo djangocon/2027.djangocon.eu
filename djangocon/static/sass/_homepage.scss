@@ -852,6 +852,21 @@
   img.logo-large {
     max-height: 80px;
   }
+
+  // sponsors with a `logo_dark` render both files; show the one for the theme
+  img.sponsor-logo__dark {
+    display: none;
+  }
+}
+
+:root[data-theme='dark'] .sponsor-logo {
+  img.sponsor-logo__light {
+    display: none;
+  }
+
+  img.sponsor-logo__dark {
+    display: block;
+  }
 }
 
 @media (max-width: 990px) {
