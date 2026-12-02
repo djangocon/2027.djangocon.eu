@@ -15,9 +15,15 @@
              class="sponsor-logo">
             <img src="{% static sponsor.logo %}"
                  alt="{{ sponsor.name }}"
-                 class="{{ sponsor.size_class|default:'logo-normal' }}"
+                 class="{{ sponsor.size_class|default:'logo-normal' }}{% if sponsor.logo_dark %} sponsor-logo__light{% endif %}"
                  {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %}
                  {% if sponsor.filter %}style="filter: brightness(0) invert(1)"{% endif %} />
+            {% if sponsor.logo_dark %}
+              <img src="{% static sponsor.logo_dark %}"
+                   alt="{{ sponsor.name }}"
+                   class="{{ sponsor.size_class|default:'logo-normal' }} sponsor-logo__dark"
+                   {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
+            {% endif %}
           </a>
         {% endfor %}
       </div>

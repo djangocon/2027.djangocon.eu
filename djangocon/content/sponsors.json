@@ -1,5 +1,5 @@
 {
-  "_comment": "Sponsor logos by tier, in the order the Figma template shows them. Add a sponsor by copying an entry into the right tier. 'logo' is a path under djangocon/static/: an SVG, or a WebP about 160px tall (twice the largest size it is shown at). 'width' and 'height' are the logo file's own pixel size, so the page can reserve its space before it loads. Set 'filter' to true when the logo is dark and needs inverting to white on the dark band. 'size_class' is logo-small, logo-normal or logo-large (taller, for boxy logos). Empty tiers are hidden automatically.",
+  "_comment": "Sponsor logos by tier, in the order the Figma template shows them. Add a sponsor by copying an entry into the right tier. 'logo' is a path under djangocon/static/: an SVG, or a WebP about 160px tall (twice the largest size it is shown at). 'width' and 'height' are the logo file's own pixel size, so the page can reserve its space before it loads. Set 'filter' to true when the logo is dark and needs inverting to white on the dark band. 'size_class' is logo-small, logo-normal or logo-large (taller, for boxy logos). Optionally set 'logo_dark' to a second logo file shown instead in dark mode, for logos that only read well on one background. Empty tiers are hidden automatically.",
   "Platinum": [],
   "Gold": [],
   "Media Partner": [
@@ -30,6 +30,18 @@
       "width": 201,
       "height": 120,
       "size_class": "logo-small",
+      "filter": false
+    }
+  ],
+  "Venue": [
+    {
+      "name": "University of Innsbruck",
+      "url": "https://www.uibk.ac.at/",
+      "logo": "images/sponsors/logo-uibk.svg",
+      "logo_dark": "images/sponsors/logo-uibk-blau.svg",
+      "width": 246,
+      "height": 64,
+      "size_class": "logo-normal",
       "filter": false
     }
   ]

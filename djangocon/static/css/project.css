@@ -8648,6 +8648,16 @@ h2 {
 .sponsor-logo img.logo-large {
   max-height: 80px;
 }
+.sponsor-logo img.sponsor-logo__dark {
+  display: none;
+}
+
+:root[data-theme=dark] .sponsor-logo img.sponsor-logo__light {
+  display: none;
+}
+:root[data-theme=dark] .sponsor-logo img.sponsor-logo__dark {
+  display: block;
+}
 
 @media (max-width: 990px) {
   .sponsor-row {
