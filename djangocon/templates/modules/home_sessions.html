@@ -2,9 +2,12 @@
 <div class="home-sessions">
   <div class="home-sessions-header">
     <h2 class="home-sessions-title">On the programme</h2>
-    {% include "modules/install_button.html" %}
-    <a class="home-sessions-all"
-       href="{% url 'subpage' 'talks' 'schedule' %}">All {{ schedule.sessions|length }} sessions →</a>
+    {# One group on the right, so space-between keeps the title and the actions apart. #}
+    <div class="home-sessions-actions">
+      {% include "modules/install_button.html" %}
+      <a class="home-sessions-all"
+         href="{% url 'subpage' 'talks' 'schedule' %}">All {{ schedule.sessions|length }} sessions →</a>
+    </div>
   </div>
   <div class="session-grid">
     {% for session in featured %}

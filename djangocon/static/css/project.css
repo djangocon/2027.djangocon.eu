@@ -9560,6 +9560,18 @@ h2 {
   text-transform: uppercase;
 }
 
+.home-sessions-actions {
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
 .innerBody .home-sessions-all {
   color: var(--ink);
   font-weight: 700;

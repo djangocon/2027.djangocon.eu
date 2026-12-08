@@ -693,6 +693,13 @@ $time-column: 4.5rem;
   text-transform: uppercase;
 }
 
+.home-sessions-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs $space-md;
+}
+
 .innerBody .home-sessions-all {
   color: var(--ink);
   font-weight: $weight-bold;
