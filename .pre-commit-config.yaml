@@ -30,13 +30,13 @@ repos:
         exclude: '^djangocon/templates/'
 
   - repo: https://github.com/adamchainz/django-upgrade
-    rev: '1.28.0'
+    rev: '1.33.0'
     hooks:
       - id: django-upgrade
         args: ['--target-version', '5.2']
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.12.7
+    rev: v0.17.6
     hooks:
       # Replaces flake8, isort, pyupgrade and black.
       - id: ruff
@@ -44,12 +44,12 @@ repos:
       - id: ruff-format
 
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: v2.6.0
+    rev: v2.31.4
     hooks:
       - id: pyproject-fmt
 
   - repo: https://github.com/Riverside-Healthcare/djLint
-    rev: v1.36.4
+    rev: v1.54.5
     hooks:
       - id: djlint-reformat-django
       - id: djlint-django

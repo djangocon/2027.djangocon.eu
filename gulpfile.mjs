@@ -53,15 +53,17 @@ function styles() {
   ];
 
   const minifyCss = [
-    // svgo is disabled: it cannot parse Bootstrap's URL-encoded inline SVG
-    // icons and logs a parser error for each one. Everything else still runs.
-    cssnano({ preset: ['default', { svgo: false }] }), // minify result
+    // cssnano 10 no longer runs svgo, which could not parse Bootstrap's
+    // URL-encoded inline SVG icons anyway, so the default preset is enough.
+    cssnano(), // minify result
   ];
 
   return src(`${paths.sass}/project.scss`)
     .pipe(
+      // gulp-sass 6 drives Dart Sass's modern compile() API, where
+      // includePaths is called loadPaths.
       sass({
-        includePaths: [paths.sass, paths.vendorsRoot],
+        loadPaths: [paths.sass, paths.vendorsRoot],
       }).on('error', sass.logError),
     )
     .pipe(plumber()) // Checks for errors
