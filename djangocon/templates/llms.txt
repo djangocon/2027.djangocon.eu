@@ -1,0 +1,17 @@
+{% autoescape off %}# {{ event.name }}
+
+> {{ event.description }}
+
+- Dates: {{ event.dates }}
+- Venue: {{ event.venue }}
+- Website: {{ home_url }}
+- Tickets: {{ tickets_url }}
+{% for section in sections %}
+## {{ section.title }}
+
+{% for link in section.links %}- [{{ link.title }}]({{ link.url }}){% if link.description %}: {{ link.description }}{% endif %}
+{% endfor %}{% endfor %}
+## Optional
+
+- [Sitemap]({{ sitemap_url }}): every page on the site
+{% endautoescape %}

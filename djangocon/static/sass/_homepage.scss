@@ -610,24 +610,15 @@
   text-decoration-color: var(--text-muted);
 }
 
-// Status pill next to a milestone ("Closed"), same shape as .coming-soon.
-.date-status {
-  display: inline-block;
-  margin-left: $space-3xs;
-  padding: 0 $space-2xs;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-pill);
+// Check mark after a milestone that has come, added by the mark_past_dates
+// filter. It stays in the accent so the tick still reads on a muted line.
+.date-check {
+  margin-left: 0.35em;
   color: var(--accent);
-  font-size: $text-xs;
   font-weight: $weight-bold;
-  letter-spacing: 0.08em;
-  line-height: 1.6;
-  text-transform: uppercase;
-  vertical-align: middle;
 
   // Same reason as .hero-date: the accent is too dark for small text on black.
   :root[data-theme='dark'] & {
-    border-color: var(--accent-light);
     color: var(--accent-light);
   }
 }
