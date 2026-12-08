@@ -14,6 +14,8 @@ urlpatterns = [
     # the root can only cover URLs below its own path.
     path("robots.txt", views.robots_txt, name="robots_txt"),
     path("sitemap.xml", sitemap, {"sitemaps": SITEMAPS}, name="django.contrib.sitemaps.views.sitemap"),
+    # https://llmstxt.org/ -- also only looked for at the root.
+    path("llms.txt", views.llms_txt, name="llms_txt"),
     # Legacy URL for the home page (linked from older material); one canonical URL is better for SEO.
     path("home/", RedirectView.as_view(url="/", permanent=True)),
     path("sponsors/sponsors/", views.sponsors, name="sponsors"),

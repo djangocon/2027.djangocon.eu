@@ -10,6 +10,10 @@
 
     h3           the month
     .date-item   one milestone; the day goes in <span class="date">
+                 and its date in data-date="YYYY-MM-DD" (the first day of a range)
+
+  From its data-date on, a milestone gets a check mark and the muted is-past
+  style automatically (the mark_past_dates filter), so past dates need no edit.
 
   Where a milestone has a page that explains it, wrap the label (not the day)
   in a link carrying class="important-dates-link". That class keeps the link
@@ -25,6 +29,6 @@
 <div class="dates-section">
   <div class="dates-container">
     <h2 class="dates-title">{{ content|meta:"heading"|default:"Important dates" }}</h2>
-    {{ content.html|safe }}
+    {{ content.html|mark_past_dates|safe }}
   </div>
 </div>

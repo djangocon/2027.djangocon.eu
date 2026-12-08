@@ -8406,22 +8406,12 @@ h2 {
   text-decoration-color: var(--text-muted);
 }
 
-.date-status {
-  display: inline-block;
-  margin-left: 0.25rem;
-  padding: 0 0.5rem;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-pill);
+.date-check {
+  margin-left: 0.35em;
   color: var(--accent);
-  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.6;
-  text-transform: uppercase;
-  vertical-align: middle;
 }
-:root[data-theme=dark] .date-status {
-  border-color: var(--accent-light);
+:root[data-theme=dark] .date-check {
   color: var(--accent-light);
 }
 
