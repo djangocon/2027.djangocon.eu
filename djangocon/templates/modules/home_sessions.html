@@ -1,0 +1,13 @@
+{# Six sessions from the programme on the home page; views.featured_today picks them. #}
+<div class="home-sessions">
+  <div class="home-sessions-header">
+    <h2 class="home-sessions-title">On the programme</h2>
+    <a class="home-sessions-all"
+       href="{% url 'subpage' 'talks' 'schedule' %}">All {{ schedule.sessions|length }} sessions →</a>
+  </div>
+  <div class="session-grid">
+    {% for session in featured %}
+      {% include "modules/session_card.html" with show_room=True %}
+    {% endfor %}
+  </div>
+</div>

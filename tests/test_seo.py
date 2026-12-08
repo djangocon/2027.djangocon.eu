@@ -152,7 +152,7 @@ class TestTicketLinkTracking:
         settings.GA4_MEASUREMENT_ID = "G-TESTID1234"
         settings.PRETIX_HOST = "pretix.example.org"
         html = client.get("/").content.decode()
-        assert "var PRETIX_HOST = 'pretix.example.org'" in html
+        assert "const PRETIX_HOST = 'pretix.example.org'" in html
 
     def test_sends_the_hit_by_beacon(self, client: Client, settings):
         """A plain request would be cancelled when the click navigates away."""

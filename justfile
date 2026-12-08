@@ -52,6 +52,10 @@ pytest *args:
 lint:
     @docker compose run --rm --no-deps django pre-commit run --all-files
 
+# Pull the programme from pretalx: content/schedule.json, speaker photos, share cards.
+schedule *args:
+    @docker compose run --rm --no-deps django python ./manage.py fetch_schedule {{ args }}
+
 # Compile SCSS/JS once (the node container does this continuously while `up`).
 assets:
     @docker compose run --rm --no-deps node npm run build

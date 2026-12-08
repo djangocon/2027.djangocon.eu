@@ -1,0 +1,291 @@
+"""The programme: pretalx import, schedule pages, calendar feed and the live home page."""
+
+import datetime as dt
+import json
+import shutil
+from http import HTTPStatus
+from pathlib import Path
+
+import pytest
+from django.test import Client
+from django.utils import timezone
+
+from djangocon.site.management.commands.fetch_schedule import from_export
+from djangocon.site.management.commands.fetch_schedule import from_featured
+from djangocon.site.management.commands.fetch_schedule import speakers_from_talk_page
+from djangocon.site.templatetags.schedule_tags import initials
+from djangocon.site.utils import ics
+from djangocon.site.utils.content import content_dir
+from djangocon.site.utils.schedule import event_phase
+from djangocon.site.utils.schedule import get_schedule
+from djangocon.site.views import HOME_FEATURED
+from djangocon.site.views import featured_today
+
+FEATURED_PAGE = """
+<a class=header-tab href=/djc/talk/>Sessions</a>
+<article id=featured-talks>
+<section><h3 class=talk-title><div><a href=/djc/talk/AAA111/> “Testing &amp; you” </a></div>
+<small class=text-muted> Ada Lovelace, Grace Hopper; <i>Workshop</i> </small></h3>
+<p><p>First <code>paragraph</code>.<p>Second one.<hr></section>
+<section><h3 class=talk-title><div><a href=/djc/talk/BBB222/> “Solo” </a></div>
+<small class=text-muted> Alan Turing; <i>Talk</i> </small></h3><p><p>Abstract.</section>
+</article>
+"""
+
+
+def _talk(code, start, end, room, title, **extra):
+    return {
+        "code": code,
+        "title": title,
+        "type": "Talk",
+        "date": start,
+        "end": end,
+        "room": room,
+        "abstract": "About it.",
+        "url": f"https://pretalx.example/talk/{code}/",
+        "persons": [{"code": f"P{code}", "public_name": f"Speaker {code}", "biography": "Bio", "avatar": ""}],
+        **extra,
+    }
+
+
+EXPORT = {
+    "schedule": {
+        "version": "1.0",
+        "conference": {
+            "rooms": [{"name": "MAIN HALL"}, {"name": "SMALL ROOM"}],
+            "days": [
+                {
+                    "rooms": {
+                        "MAIN HALL": [
+                            _talk(
+                                "KEY001", "2027-02-17T09:00:00+01:00", "2027-02-17T10:00:00+01:00", "MAIN HALL", "Key"
+                            ),
+                            _talk(
+                                "TLK002", "2027-02-17T10:30:00+01:00", "2027-02-17T11:00:00+01:00", "MAIN HALL", "Two"
+                            ),
+                        ],
+                        "SMALL ROOM": [
+                            _talk(
+                                "WRK003",
+                                "2027-02-17T10:30:00+01:00",
+                                "2027-02-17T12:00:00+01:00",
+                                "SMALL ROOM",
+                                "Workshop, with; commas",
+                                do_not_record=True,
+                            ),
+                        ],
+                    },
+                },
+                {
+                    "rooms": {
+                        "MAIN HALL": [
+                            _talk(
+                                "TLK004", "2027-02-18T09:00:00+01:00", "2027-02-18T09:30:00+01:00", "MAIN HALL", "Day2"
+                            ),
+                        ],
+                    },
+                },
+            ],
+        },
+    },
+}
+
+
+@pytest.fixture
+def released(tmp_path, settings):
+    """A copy of the content tree with a published timetable in schedule.json."""
+    root = tmp_path / "content"
+    shutil.copytree(content_dir(), root)
+    data = from_export(EXPORT)
+    for session in data["sessions"]:
+        for speaker in session["speakers"]:
+            speaker.pop("avatar_url")
+            speaker["avatar"] = ""
+    (root / "schedule.json").write_text(json.dumps(data), encoding="utf-8")
+    settings.CONTENT_DIR = root
+    return root
+
+
+class TestPretalxImport:
+    def test_reads_the_featured_page(self):
+        data = from_featured(FEATURED_PAGE, "https://pretalx.example/djc/")
+        assert data["source"] == "featured"
+        first, second = data["sessions"]
+        assert first["code"] == "AAA111"
+        assert first["title"] == "Testing & you"
+        assert first["type"] == "Workshop"
+        assert [s["name"] for s in first["speakers"]] == ["Ada Lovelace", "Grace Hopper"]
+        assert first["abstract"] == "First paragraph.\n\nSecond one."
+        assert first["url"] == "https://pretalx.example/djc/talk/AAA111/"
+        assert first["start"] == ""
+        assert second["speakers"] == [{"code": "", "name": "Alan Turing"}]
+
+    def test_reads_bios_and_photos_off_the_session_page(self):
+        page = """
+        <main><section class=abstract><p>Not a bio.</section>
+        <div class=pretalx-session><div class="pretalx-session-time-box avatar"><div class=avatar-wrapper>
+        <img src=/media/avatars/ada.jpg></div></div><div class=pretalx-session-info>
+        <div class=title>Ada  Lovelace</div><div class=abstract><p>First.<p>Second &amp; last.</div></div></div>
+        <div class=pretalx-session><div class=avatar-wrapper><img src=/djc/speaker/avatar.svg></div>
+        <div class=pretalx-session-info><div class=title>Grace Hopper</div></div></div></main>
+        """
+        ada, grace = speakers_from_talk_page(page, "https://pretalx.example/djc/")
+        assert ada == {
+            "name": "Ada Lovelace",
+            "biography": "First.\n\nSecond & last.",
+            "avatar_url": "https://pretalx.example/media/avatars/ada.jpg",
+        }
+        # pretalx's placeholder avatar is not a photo.
+        assert grace == {"name": "Grace Hopper", "biography": "", "avatar_url": ""}
+
+    def test_reads_the_published_schedule(self):
+        data = from_export(EXPORT)
+        assert data["source"] == "schedule"
+        assert data["rooms"] == ["MAIN HALL", "SMALL ROOM"]
+        assert {s["code"] for s in data["sessions"]} == {"KEY001", "TLK002", "WRK003", "TLK004"}
+        workshop = next(s for s in data["sessions"] if s["code"] == "WRK003")
+        assert workshop["do_not_record"] is True
+        assert workshop["speakers"][0]["name"] == "Speaker WRK003"
+
+
+@pytest.mark.usefixtures("released")
+class TestSchedule:
+    def test_groups_sessions_by_day_and_start(self):
+        schedule = get_schedule()
+        assert schedule.is_released
+        assert [day.date for day in schedule.days] == [dt.date(2027, 2, 17), dt.date(2027, 2, 18)]
+        slots = schedule.days[0].slots
+        assert [len(slot.cells) for slot in slots] == [1, 2]
+        # Parallel sessions are placed in their room's column.
+        assert [(cell.column, cell.session.code) for cell in slots[1].cells] == [(1, "TLK002"), (2, "WRK003")]
+
+    def test_page_is_a_timetable(self, client: Client):
+        html = client.get("/talks/schedule/").content.decode()
+        assert 'id="day-wed"' in html
+        assert 'class="room-2"' in html
+        assert 'href="/talks/WRK003/"' in html
+        assert 'data-start="2027-02-17T10:30:00+01:00"' in html
+
+    def test_talk_page_has_its_own_share_card(self, client: Client):
+        html = client.get("/talks/WRK003/").content.decode()
+        assert '<h1 class="talk-title">Workshop, with; commas</h1>' in html
+        assert "images/og/talks/WRK003.png" in html
+        assert '<meta property="og:image:type"\n          content="image/png" />' in html
+        assert 'property="og:title"' in html
+        assert "Not recorded" in html
+        # The page brings its own h1; the base template must not add a second.
+        assert html.count("<h1") == 1
+
+    def test_unknown_talk_is_404(self, client: Client):
+        assert client.get("/talks/NOPE99/").status_code == HTTPStatus.NOT_FOUND
+
+    def test_talks_are_in_the_sitemap(self, client: Client):
+        assert "/talks/KEY001/" in client.get("/sitemap.xml").content.decode()
+
+
+@pytest.mark.usefixtures("released")
+class TestCalendar:
+    def test_whole_programme(self, client: Client):
+        response = client.get("/talks/schedule.ics")
+        assert response["Content-Type"].startswith("text/calendar")
+        body = response.content.decode()
+        assert body.count("BEGIN:VEVENT") == len(get_schedule().scheduled)
+        assert "\r\n" in body
+        assert "DTSTART:20270217T080000Z" in body  # 09:00 in Innsbruck is 08:00 UTC
+        assert r"SUMMARY:Workshop\, with\; commas" in body
+
+    def test_only_the_picked_sessions(self, client: Client):
+        body = client.get("/talks/schedule.ics?talks=TLK002,GONE00").content.decode()
+        assert body.count("BEGIN:VEVENT") == 1
+        assert "UID:TLK002@2027.djangocon.eu" in body
+        assert "X-WR-CALNAME:My DjangoCon Europe 2027" in body
+
+    def test_lines_are_folded_at_75_octets(self):
+        line = "DESCRIPTION:" + "ř" * 100
+        for part in ics.fold(line).split("\r\n"):
+            assert len(part.encode()) <= ics.LINE_LIMIT
+
+
+class TestFeaturedSessions:
+    """Before the timetable, the committed schedule.json holds pretalx's featured list."""
+
+    def test_schedule_page_lists_them(self, client: Client):
+        schedule = get_schedule()
+        html = client.get("/talks/schedule/").content.decode()
+        assert schedule.sessions, "content/schedule.json should hold the featured sessions"
+        assert 'class="session-grid"' in html
+        assert f'href="/talks/{schedule.sessions[0].code}/"' in html
+
+    def test_every_session_has_a_share_card(self):
+        static = Path("djangocon/static")
+        missing = [s.code for s in get_schedule().sessions if not (static / s.card).exists()]
+        assert not missing, "run `just schedule` to draw them"
+
+    def test_home_shows_a_different_six_each_day(self):
+        schedule = get_schedule()
+        monday = featured_today(schedule, dt.date(2026, 12, 7))
+        assert len(monday) == HOME_FEATURED
+        assert monday == featured_today(schedule, dt.date(2026, 12, 7))
+        assert monday != featured_today(schedule, dt.date(2026, 12, 8))
+
+
+class TestEventPhase:
+    @pytest.mark.parametrize(
+        ("moment", "phase"),
+        [
+            ("2027-02-16T23:59", "before"),
+            ("2027-02-17T00:00", "during"),
+            ("2027-02-21T23:59", "during"),
+            ("2027-02-22T00:00", "after"),
+        ],
+    )
+    def test_follows_innsbruck_dates(self, moment, phase):
+        assert event_phase(timezone.make_aware(dt.datetime.fromisoformat(moment))) == phase
+
+    @pytest.mark.parametrize(
+        ("moment", "text"),
+        [
+            ("2026-12-08T12:00", "Grab your ticket now"),
+            ("2027-02-18T11:00", "Live from Innsbruck"),
+            ("2027-03-01T11:00", "Thank you, Innsbruck!"),
+        ],
+    )
+    def test_home_hero_follows_the_phase(self, client: Client, settings, moment, text):
+        settings.DEBUG = True
+        assert text in client.get(f"/?now={moment}").content.decode()
+
+    def test_now_override_is_ignored_in_production(self, client: Client, settings, monkeypatch):
+        settings.DEBUG = False
+        monkeypatch.setattr("django.utils.timezone.now", lambda: dt.datetime(2026, 12, 8, 11, 0, tzinfo=dt.UTC))
+        html = client.get("/?now=2027-03-01T11:00").content.decode()
+        assert "Thank you, Innsbruck!" not in html
+        assert "data-now" not in html
+
+
+class TestOffline:
+    def test_service_worker_is_served_from_the_root(self, client: Client):
+        response = client.get("/sw.js")
+        assert response.status_code == HTTPStatus.OK
+        assert response["Content-Type"].startswith("text/javascript")
+        assert response["Cache-Control"] == "no-cache"
+        assert '"/talks/schedule/"' in response.content.decode()
+
+    def test_registered_only_outside_debug(self, client: Client, settings):
+        settings.DEBUG = False
+        assert 'data-sw="/sw.js"' in client.get("/").content.decode()
+        settings.DEBUG = True
+        assert "data-sw" not in client.get("/").content.decode()
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [("Ada Lovelace", "AL"), ("Hugo", "H"), ("Jean-Luc Picard", "JP"), ("Dr. Fabian Braun", "DB"), ("", "?")],
+)
+def test_initials(name, expected):
+    assert initials(name) == expected
+
+
+def test_badge_page_is_in_the_menu(client: Client):
+    html = client.get("/information/badge/").content.decode()
+    assert "data-badge" in html
+    assert 'href="/information/badge/"' in html

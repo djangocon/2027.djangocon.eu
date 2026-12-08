@@ -30,6 +30,34 @@ recipes: `just manage <cmd>`, `just shell`, `just lint` (all pre-commit hooks),
 The site has no database and no models: every page is rendered from the files in
 `djangocon/content/`. There is nothing to migrate.
 
+### The schedule
+
+The programme is managed in [pretalx](https://pretalx.evolutio.pt/djangocon-europe-2027/)
+and copied into the repository, never fetched at request time:
+
+```bash
+just schedule   # or: python manage.py fetch_schedule
+```
+
+Or, without a local checkout: Actions → Schedule → "Run workflow"
+(`.github/workflows/schedule.yml`). It runs the same command and opens a PR
+that merges itself once CI passes. It needs the `SCHEDULE_BOT_TOKEN` secret, and
+"Allow auto-merge" in the repository settings for the merge to be automatic; see
+the comment at the top of the workflow. It is manual for now; the cron lines to
+run it on a timer are in the file, commented out.
+
+The command writes `djangocon/content/schedule.json`, speaker photos (WebP) under
+`static/images/speakers/` and a 1200×630 share card per session under
+`static/images/og/talks/`. Review the diff and commit it. Until pretalx publishes
+the timetable, only the featured sessions are public, and `/talks/schedule/`
+lists them; afterwards it becomes a timetable by day and room, with
+`/talks/<code>/` pages, stars ("My schedule", kept in the visitor's browser) and
+an `.ics` feed at `/talks/schedule.ics` (`?talks=CODE,CODE` for one person's picks).
+
+The home page hero changes with the date: countdown before, "on now" during,
+recordings and photos after (links in `content/home/hero.md`). With `DEBUG`
+on, add `?now=2027-02-18T11:00` to any URL to see it as it will be then.
+
 ### Without Docker
 
 Python 3.11+ (production runs 3.11) and Node 22 are required (see `pyproject.toml` / `package.json`).

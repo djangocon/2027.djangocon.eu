@@ -1,19 +1,19 @@
 // theme toggle (light/dark). Initial value is set synchronously in
 // base.html's <head> to avoid a flash; this just handles the click.
-document.addEventListener('DOMContentLoaded', function () {
-  var toggles = document.querySelectorAll('.theme-toggle');
+document.addEventListener('DOMContentLoaded', () => {
+  const toggles = document.querySelectorAll('.theme-toggle');
   if (!toggles.length) return;
 
-  var sync = function () {
-    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    toggles.forEach(function (btn) {
+  const sync = () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    toggles.forEach((btn) => {
       btn.setAttribute('aria-pressed', String(isDark));
     });
   };
 
-  toggles.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var next =
+  toggles.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next =
         document.documentElement.getAttribute('data-theme') === 'dark'
           ? 'light'
           : 'dark';
@@ -34,8 +34,8 @@ document.addEventListener('DOMContentLoaded', function () {
 // scroll-driven animations; browsers without `animation-timeline: scroll()`
 // (Firefox at the time of writing) get the same curves here through the
 // --hero-p custom property, which the stylesheet reads via calc().
-document.addEventListener('DOMContentLoaded', function () {
-  var hero = document.querySelector('.hero-section');
+document.addEventListener('DOMContentLoaded', () => {
+  const hero = document.querySelector('.hero-section');
   if (!hero) return;
   if (
     window.CSS &&
@@ -45,17 +45,17 @@ document.addEventListener('DOMContentLoaded', function () {
     return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var RANGE = 0.7; // must match animation-range (70vh) in _homepage.scss
-  var ticking = false;
+  const RANGE = 0.7; // must match animation-range (70vh) in _homepage.scss
+  let ticking = false;
 
-  var update = function () {
+  const update = () => {
     ticking = false;
-    var range = window.innerHeight * RANGE || 1;
-    var p = Math.min(1, Math.max(0, window.scrollY / range));
+    const range = window.innerHeight * RANGE || 1;
+    const p = Math.min(1, Math.max(0, window.scrollY / range));
     hero.style.setProperty('--hero-p', p.toFixed(4));
   };
 
-  var onScroll = function () {
+  const onScroll = () => {
     if (!ticking) {
       ticking = true;
       window.requestAnimationFrame(update);
@@ -70,14 +70,14 @@ document.addEventListener('DOMContentLoaded', function () {
 // Section reveal on scroll. The .js-reveal class is added here rather than in
 // the template so that with JS off (or before this runs) nothing is ever left
 // hidden — the hidden state only exists once we can guarantee we can undo it.
-document.addEventListener('DOMContentLoaded', function () {
-  var sections = document.querySelectorAll('.content-container');
+document.addEventListener('DOMContentLoaded', () => {
+  const sections = document.querySelectorAll('.content-container');
   if (!sections.length || !window.IntersectionObserver) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var observer = new IntersectionObserver(
-    function (entries) {
-      entries.forEach(function (entry) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add('is-visible');
         observer.unobserve(entry.target);
@@ -86,11 +86,444 @@ document.addEventListener('DOMContentLoaded', function () {
     { rootMargin: '0px 0px -10% 0px' },
   );
 
-  sections.forEach(function (section, i) {
+  sections.forEach((section, i) => {
     // The first section is above the fold on load; fading it in would just
     // look like the page is slow.
     if (i === 0) return;
     section.classList.add('js-reveal');
     observer.observe(section);
   });
+});
+
+// ---------------------------------------------------------------------------
+// Conference clock. Everything time-based below asks this rather than
+// Date.now(), so a page rendered with ?now=... (DEBUG only; it lands in
+// <html data-now>) keeps ticking from that moment instead of from today.
+// ---------------------------------------------------------------------------
+const djcClock = (() => {
+  const preset = document.documentElement.getAttribute('data-now');
+  let offset = preset ? Date.parse(preset) - Date.now() : 0;
+  if (isNaN(offset)) offset = 0;
+  return () => Date.now() + offset;
+})();
+
+// Offline support: production pages carry <html data-sw="/sw.js">.
+if ('serviceWorker' in navigator) {
+  const swUrl = document.documentElement.getAttribute('data-sw');
+  if (swUrl) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// "My schedule": starred sessions, kept in this browser only. The stars are
+// in the markup but hidden, since without this script they could do nothing.
+// ---------------------------------------------------------------------------
+const djcStars = (() => {
+  const KEY = 'djceu27:starred';
+
+  const read = () => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(KEY) || '[]');
+      return Array.isArray(stored) ? stored : [];
+    } catch (e) {
+      return [];
+    }
+  };
+
+  const write = (codes) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(codes));
+    } catch (e) {} // storage blocked: the star still works for this page view
+  };
+
+  let codes = read();
+  const has = (code) => codes.includes(code);
+  return {
+    has,
+    toggle(code) {
+      codes = has(code) ? codes.filter((c) => c !== code) : [...codes, code];
+      write(codes);
+    },
+    all: () => codes.slice(),
+  };
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+  const buttons = document.querySelectorAll('[data-star]');
+  if (!buttons.length) return;
+  const schedule = document.querySelector('[data-schedule]');
+  const filter = document.querySelector('[data-filter-mine]');
+  const myCalendar = document.querySelector('[data-my-calendar]');
+  const empty = document.querySelector('[data-mine-empty]');
+
+  const render = () => {
+    buttons.forEach((btn) => {
+      const on = djcStars.has(btn.getAttribute('data-star'));
+      btn.setAttribute('aria-pressed', String(on));
+      btn.title = on ? 'Remove from my schedule' : 'Add to my schedule';
+      const card = btn.closest('[data-code]');
+      if (card) card.classList.toggle('is-starred', on);
+    });
+    const mine = djcStars.all();
+    document.querySelectorAll('[data-star-count]').forEach((el) => {
+      el.textContent = String(mine.length);
+    });
+    if (myCalendar) {
+      myCalendar.hidden = mine.length === 0;
+      myCalendar.href = `${myCalendar.pathname}?talks=${encodeURIComponent(mine.join(','))}`;
+    }
+    const filtering =
+      schedule && schedule.classList.contains('is-filtered-mine');
+    if (empty) empty.hidden = !(filtering && mine.length === 0);
+  };
+
+  buttons.forEach((btn) => {
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      djcStars.toggle(btn.getAttribute('data-star'));
+      render();
+    });
+  });
+
+  if (filter && schedule) {
+    filter.hidden = false;
+    filter.addEventListener('click', () => {
+      const on = !schedule.classList.contains('is-filtered-mine');
+      schedule.classList.toggle('is-filtered-mine', on);
+      filter.setAttribute('aria-pressed', String(on));
+      render();
+    });
+  }
+
+  render();
+});
+
+// ---------------------------------------------------------------------------
+// During the conference: mark what is on now and what is over, and let the
+// schedule jump to the current slot. Re-checked every 30 seconds.
+// ---------------------------------------------------------------------------
+document.addEventListener('DOMContentLoaded', () => {
+  const timed = [...document.querySelectorAll('[data-start][data-end]')];
+  if (!timed.length) return;
+  const jump = document.querySelector('[data-jump-now]');
+  const DAY = 86400000;
+
+  const update = () => {
+    const now = djcClock();
+    let current = null;
+    let upcoming = null;
+    timed.forEach((el) => {
+      const start = Date.parse(el.getAttribute('data-start'));
+      const end = Date.parse(el.getAttribute('data-end'));
+      const live = start <= now && now < end;
+      el.classList.toggle('is-now', live);
+      el.classList.toggle('is-over', now >= end);
+      const badge = el.querySelector('.session-live');
+      if (badge) badge.hidden = !live;
+      if (live && !current) current = el;
+      if (start > now && (!upcoming || start < upcoming.start)) {
+        upcoming = { el, start };
+      }
+    });
+    if (jump) {
+      const target = current || (upcoming && upcoming.el);
+      // Only offer the jump while the conference is running.
+      const first = Date.parse(timed[0].getAttribute('data-start'));
+      const last = Date.parse(timed[timed.length - 1].getAttribute('data-end'));
+      jump.hidden = !target || now < first - DAY || now > last;
+      jump.onclick = () => {
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+    }
+  };
+
+  update();
+  setInterval(update, 30000);
+});
+
+// The home page's "on now / up next" panel, from the <script id="live-sessions">
+// JSON the server embeds during the conference.
+document.addEventListener('DOMContentLoaded', () => {
+  const panel = document.querySelector('[data-live-now]');
+  const source = document.getElementById('live-sessions');
+  if (!panel || !source) return;
+  let sessions;
+  try {
+    sessions = JSON.parse(source.textContent);
+  } catch (e) {
+    return;
+  }
+  const rooms = [...new Set(sessions.map((s) => s.room))];
+
+  const time = (iso) =>
+    new Date(iso).toLocaleTimeString('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Europe/Vienna',
+    });
+
+  const item = (isLive, s) => {
+    const li = document.createElement('li');
+    li.className = `live-item live-item--${isLive ? 'now' : 'next'}`;
+    const tag = document.createElement('span');
+    tag.className = 'live-tag';
+    tag.textContent = isLive ? 'On now' : `Next · ${time(s.start)}`;
+    const link = document.createElement('a');
+    link.href = s.url;
+    link.textContent = s.title;
+    const meta = document.createElement('span');
+    meta.className = 'live-meta';
+    meta.textContent = [s.room, s.speakers].filter(Boolean).join(' · ');
+    li.append(tag, link, meta);
+    return li;
+  };
+
+  const render = () => {
+    const now = djcClock();
+    const list = document.createElement('ul');
+    list.className = 'live-list';
+    rooms.forEach((room) => {
+      const inRoom = sessions.filter((s) => s.room === room);
+      const live = inRoom.find(
+        (s) => Date.parse(s.start) <= now && now < Date.parse(s.end),
+      );
+      const next = inRoom.find((s) => Date.parse(s.start) > now);
+      if (live) list.append(item(true, live));
+      else if (next) list.append(item(false, next));
+    });
+    if (list.children.length) panel.replaceChildren(list);
+  };
+
+  render();
+  setInterval(render, 30000);
+});
+
+// Countdown to the first morning, in the home page hero.
+document.addEventListener('DOMContentLoaded', () => {
+  const box = document.querySelector('[data-countdown]');
+  if (!box) return;
+  const target = Date.parse(box.getAttribute('data-countdown'));
+  if (isNaN(target)) return;
+  const parts = {};
+  box.querySelectorAll('[data-unit]').forEach((el) => {
+    parts[el.getAttribute('data-unit')] = el;
+    el.parentElement.hidden = false;
+  });
+  // A screen reader would announce every second; the label says what it is.
+  box.setAttribute('aria-live', 'off');
+  const pad = (n) => String(n).padStart(2, '0');
+
+  const tick = () => {
+    const left = Math.max(0, Math.floor((target - djcClock()) / 1000));
+    parts.days.textContent = String(Math.floor(left / 86400));
+    parts.hours.textContent = pad(Math.floor((left % 86400) / 3600));
+    parts.minutes.textContent = pad(Math.floor((left % 3600) / 60));
+    parts.seconds.textContent = pad(left % 60);
+  };
+
+  tick();
+  setInterval(tick, 1000);
+});
+
+// Talk pages: the native share sheet where there is one, and copy-link.
+document.addEventListener('DOMContentLoaded', () => {
+  const box = document.querySelector('.share-buttons');
+  if (!box) return;
+  const url = box.getAttribute('data-share-url');
+  const text = box.getAttribute('data-share-text');
+
+  const native = box.querySelector('[data-share-native]');
+  if (native && navigator.share) {
+    native.hidden = false;
+    native.addEventListener('click', () => {
+      navigator.share({ title: document.title, text, url }).catch(() => {});
+    });
+  }
+
+  const copy = box.querySelector('[data-copy-link]');
+  if (copy && navigator.clipboard) {
+    copy.hidden = false;
+    copy.addEventListener('click', () => {
+      navigator.clipboard.writeText(url).then(() => {
+        copy.textContent = 'Copied!';
+        setTimeout(() => {
+          copy.textContent = 'Copy link';
+        }, 2000);
+      });
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Badge maker (/information/badge/). Drawn on a canvas from the form; the
+// photo is read locally and never uploaded. Mirrors the talk share cards that
+// fetch_schedule draws, so attendee and speaker posts look like one family.
+// ---------------------------------------------------------------------------
+document.addEventListener('DOMContentLoaded', () => {
+  const root = document.querySelector('[data-badge]');
+  if (!root) return;
+  const canvas = root.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const form = {
+    name: root.querySelector('[name="name"]'),
+    role: root.querySelector('[name="role"]'),
+    photo: root.querySelector('[name="photo"]'),
+  };
+  const mountain = new Image();
+  let photo = null;
+  const INK = '#191919';
+  const PAPER = '#e6e5e7';
+  const MUTED = '#b0b0b0';
+  const ACCENT = '#d05b62';
+
+  const shape = () => {
+    const checked = root.querySelector('[name="shape"]:checked');
+    return checked ? checked.value : 'wide';
+  };
+
+  // Sets ctx.font to the largest size at which `text` fits in `width`.
+  const fitFont = (text, font, max, min, width) => {
+    let size = max;
+    for (; size > min; size -= 2) {
+      ctx.font = font(size);
+      if (ctx.measureText(text).width <= width) break;
+    }
+    ctx.font = font(size);
+  };
+
+  const circle = (x, y, d) => {
+    ctx.beginPath();
+    ctx.arc(x + d / 2, y + d / 2, d / 2, 0, Math.PI * 2);
+  };
+
+  const draw = () => {
+    const square = shape() === 'square';
+    const W = square ? 1080 : 1200;
+    const H = square ? 1080 : 630;
+    const M = 72;
+    canvas.width = W;
+    canvas.height = H;
+    ctx.fillStyle = INK;
+    ctx.fillRect(0, 0, W, H);
+
+    if (mountain.complete && mountain.naturalWidth) {
+      const mh = (mountain.naturalHeight * W) / mountain.naturalWidth;
+      ctx.globalAlpha = 0.45;
+      ctx.drawImage(mountain, 0, H - mh, W, mh);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = ACCENT;
+    ctx.font = '38px Anton, sans-serif';
+    ctx.fillText('DJANGOCON EUROPE 2027', M, M + 30);
+
+    let y = square ? 330 : 230;
+    if (photo) {
+      const d = square ? 220 : 170;
+      const px = square ? M : W - M - d;
+      const py = square ? 150 : 140;
+      const s = Math.min(photo.width, photo.height);
+      ctx.save();
+      circle(px, py, d);
+      ctx.clip();
+      ctx.drawImage(photo, (photo.width - s) / 2, (photo.height - s) / 2, s, s, px, py, d, d);
+      ctx.restore();
+      ctx.strokeStyle = ACCENT;
+      ctx.lineWidth = 5;
+      circle(px, py, d);
+      ctx.stroke();
+      if (square) y = py + d + 130;
+    }
+
+    const textWidth = W - 2 * M - (photo && !square ? 210 : 0);
+    const headline = `I'M ${form.role.value}`;
+    ctx.fillStyle = PAPER;
+    fitFont(headline, (size) => `${size}px Anton, sans-serif`, square ? 120 : 104, 48, textWidth);
+    ctx.fillText(headline, M, y);
+
+    const name = form.name.value.trim();
+    if (name) {
+      fitFont(name, (size) => `700 ${size}px Lato, sans-serif`, 56, 28, textWidth);
+      ctx.fillText(name, M, y + 80);
+    }
+    ctx.fillStyle = MUTED;
+    ctx.font = '30px Lato, sans-serif';
+    ctx.fillText('Innsbruck · 17–21 February 2027', M, y + (name ? 136 : 80));
+
+    ctx.fillStyle = PAPER;
+    ctx.font = '700 28px Lato, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('#DjangoConEurope · 2027.djangocon.eu', W - M, H - 44);
+    ctx.textAlign = 'left';
+  };
+
+  const filename = () => {
+    const slug = form.name.value
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    return `djangocon-europe-2027${slug ? `-${slug}` : ''}.png`;
+  };
+
+  root.querySelector('[data-badge-download]').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.download = filename();
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+
+  const share = root.querySelector('[data-badge-share]');
+  if (navigator.canShare && canvas.toBlob) {
+    share.hidden = false;
+    share.addEventListener('click', () => {
+      canvas.toBlob((blob) => {
+        const file = new File([blob], filename(), { type: 'image/png' });
+        if (!navigator.canShare({ files: [file] })) return;
+        navigator
+          .share({
+            files: [file],
+            text: 'See you at #DjangoConEurope 2027 in Innsbruck! https://2027.djangocon.eu/',
+          })
+          .catch(() => {});
+      });
+    });
+  }
+
+  form.photo.addEventListener('change', () => {
+    const file = form.photo.files && form.photo.files[0];
+    if (!file) {
+      photo = null;
+      draw();
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        photo = img;
+        draw();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  root.addEventListener('input', draw);
+  root.addEventListener('change', draw);
+
+  mountain.onload = draw;
+  mountain.src = root.getAttribute('data-mountain');
+  // Canvas text does not wait for web fonts; draw again once they are in.
+  Promise.all([
+    document.fonts.load('38px Anton'),
+    document.fonts.load('700 40px Lato'),
+    document.fonts.load('30px Lato'),
+  ])
+    .catch(() => {})
+    .then(draw);
+  draw();
 });

@@ -27,29 +27,23 @@
   </div>
 </div>
 <script>
-  (function() {
-    var consent = window.djcConsent;
-    var banner = document.getElementById('cookie-banner');
+  (() => {
+    const consent = window.djcConsent;
+    const banner = document.getElementById('cookie-banner');
     if (!consent || !banner) return;
 
     if (consent.stored !== 'accepted' && consent.stored !== 'declined') {
       banner.hidden = false;
     }
 
-    var decide = function(value) {
+    const decide = (value) => {
       consent.decide(value);
       banner.hidden = true;
     };
 
-    var accept = document.getElementById('cookie-accept');
-    var decline = document.getElementById('cookie-decline');
-    if (accept)
-      accept.addEventListener('click', function() {
-        decide('accepted');
-      });
-    if (decline)
-      decline.addEventListener('click', function() {
-        decide('declined');
-      });
+    const accept = document.getElementById('cookie-accept');
+    const decline = document.getElementById('cookie-decline');
+    if (accept) accept.addEventListener('click', () => decide('accepted'));
+    if (decline) decline.addEventListener('click', () => decide('declined'));
   })();
 </script>

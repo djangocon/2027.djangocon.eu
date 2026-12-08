@@ -1,0 +1,67 @@
+{% load markdown_extras static %}
+
+{% comment %}
+  The badge maker (content/information/badge/, layout: badge). project.js
+  draws the image on the canvas from the form, entirely client side: the
+  photo is read with FileReader and never leaves the browser, which is why
+  there is no <form> action. The mountain and fonts are the site's own.
+{% endcomment %}
+{% with title=content|meta:"title" parent=content|meta:"parent" %}
+  <div class="container" id="pages">
+    {% include "modules/page_title.html" %}
+    <div class="simple-content">{{ content.html|safe }}</div>
+    <div class="badge-maker"
+         data-badge
+         data-mountain="{% static 'images/other/mountain_innsbruck-1200.png' %}">
+      <div class="badge-controls">
+        <label class="badge-field">
+          <span>Your name</span>
+          <input type="text"
+                 name="name"
+                 maxlength="40"
+                 autocomplete="name"
+                 placeholder="Ada Lovelace" />
+        </label>
+        <label class="badge-field">
+          <span>I'm…</span>
+          <select name="role">
+            <option value="ATTENDING">attending</option>
+            <option value="SPEAKING">speaking</option>
+            <option value="RUNNING A WORKSHOP">running a workshop</option>
+            <option value="VOLUNTEERING">volunteering</option>
+            <option value="SPRINTING">sprinting</option>
+            <option value="ORGANISING">organising</option>
+            <option value="JOINING ONLINE">joining online</option>
+          </select>
+        </label>
+        <label class="badge-field">
+          <span>Photo (optional)</span>
+          <input type="file" name="photo" accept="image/*" />
+        </label>
+        <fieldset class="badge-field">
+          <legend>Shape</legend>
+          <label class="badge-radio">
+            <input type="radio" name="shape" value="wide" checked />
+            Wide (posts)
+          </label>
+          <label class="badge-radio">
+            <input type="radio" name="shape" value="square" />
+            Square
+          </label>
+        </fieldset>
+        <div class="badge-buttons">
+          <button type="button" class="hero-btn" data-badge-download>Download image</button>
+          <button type="button" class="chip" data-badge-share hidden>Share…</button>
+        </div>
+      </div>
+      <canvas class="badge-canvas"
+              width="1200"
+              height="630"
+              role="img"
+              aria-label="Preview of your DjangoCon Europe 2027 badge"></canvas>
+      <noscript>
+        <p>The badge maker draws the image with JavaScript, which is turned off in this browser.</p>
+      </noscript>
+    </div>
+  </div>
+{% endwith %}

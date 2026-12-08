@@ -1,0 +1,480 @@
+{
+  "_comment": "Written by `manage.py fetch_schedule` from pretalx -- edit the programme there, not here. 'source' is 'featured' until pretalx publishes the schedule.",
+  "source": "featured",
+  "version": "",
+  "rooms": [],
+  "sessions": [
+    {
+      "code": "Z9MSAT",
+      "title": "1001 Django Apps: The Myth of a Well-Structured Django Project",
+      "type": "Talk",
+      "track": "",
+      "abstract": "Twenty-three apps, zero reuse, one ball of mud with good posture. A Django app is a database namespace, not a code folder. Learn how to structure projects with domain apps, satellite apps and import-linter, and why your next project should start with exactly one app.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/Z9MSAT/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Ronny Vedrilla",
+          "biography": "My name is Ronny, I'm born Austrian and grew up, studied and started working with Django in Cologne, Germany.\n\nI studied Business Information Systems at the University of Cologne I tried hard to avoid getting a regular consulting job after I got my diploma. Ending up (and staying) at Ambient Digital - now Beyonder Deutschland - in 2012 as a web developer, I've done and seen many things but Django was always an essential part of all of it.\n\nMy first DjangoCon experience was in Heidelberg in 2018 where I expected... something different. I was honestly astonished that it's possible to sit and listen to talks all day and not getting bored. #notuni Ever since, I attended all European cons, either in person or remotely (due to the pandemic).",
+          "avatar": "images/speakers/ronny-vedrilla.webp"
+        }
+      ]
+    },
+    {
+      "code": "EZWJEH",
+      "title": "Are the adapters here yet? Django Tasks, one year later",
+      "type": "Talk",
+      "track": "",
+      "abstract": "A year after Django 6.0 introduced django.tasks, are the adapters here yet? Which task runners can you use with it today, which still can't, and what I learned reviving a stalled adapter for Django Q2.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/EZWJEH/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Juliana Nicacio",
+          "biography": "Juliana is a Brazilian software developer with Italian roots, now living in Italy, who found programming through sea turtles. While working in wildlife conservation, she started mapping their satellite tracking data with GeoDjango and PostGIS in 2020, and her curiosity has kept her coding ever since. She was a Djangonaut in the first session of Djangonaut Space, became a DSF member, and is now a co-author of the upcoming Django 6 By Example book.\n\nMaps have stayed with her since the sea turtles, including two she made for the community, the events map for Django's 20th birthday and the 3D map of Djangonaut talks. She also volunteered on the DjangoCon Europe 2026 crew.\n\nMore about her work:https://fosstodon.org/@jnicaciohttps://www.linkedin.com/in/juliana-nicacio/",
+          "avatar": "images/speakers/juliana-nicacio.webp"
+        }
+      ]
+    },
+    {
+      "code": "SNJMBG",
+      "title": "Beating the Bots - A Recruiter's Guide to Job Searching in the AI Era",
+      "type": "Workshop",
+      "track": "",
+      "abstract": "A hands on job searching workshop from Jon Gould, who's been reading Django developer CVs since 2008. We'll cover what the bots really do with your CV, when to use AI (and when not to) and help fix real CVs live…",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/SNJMBG/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Jon Gould",
+          "biography": "Jon Gould has spent nearly 20 years recruiting Python and Django developers across the UK, Europe and the US, and runs Foxley Talent. He’s an individual DSF member, a regular at DjangoCon US and PyCon US, and has been a guest on Django Chat twice.\n\nJon has worked with developers and teams across Europe, the UK and the United States and regularly shares insights on the changing realities of tech hiring online and at conferences.",
+          "avatar": ""
+        }
+      ]
+    },
+    {
+      "code": "YHRCYL",
+      "title": "Becoming friends with GNU gettext",
+      "type": "Talk",
+      "track": "",
+      "abstract": "GNU gettext is the only officially supported and the most used way to internationalize Django apps – and yet it’s hard to grasp the idea behind it. Why should we compile translations? What’s the difference between PO and POT? And why do I get merge conflicts every time the strings update?",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/YHRCYL/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Nikita Karamov",
+          "biography": "Nikita is a self-proclaimed π-shaped developer, proficient in Python in JavaScript, and enthusiastic about everything else. He works as a Full Stack Web Developer, but wishes he could spend all that time contributing to open-source projects.\n\nNikita lives in a small town in Germany and, apart from programming, enjoys cycling and cooking.",
+          "avatar": "images/speakers/nikita-karamov.webp"
+        }
+      ]
+    },
+    {
+      "code": "HZCFPM",
+      "title": "Being on the bleeding edge of Django",
+      "type": "Talk",
+      "track": "",
+      "abstract": "This talk is about our journey and consequences of being an early adopters of Django 6.1.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/HZCFPM/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Mariusz Felisiak",
+          "biography": "I'm an ambitious and self-motivated software developer with almost 20 years of experience in designing and implementing web applications. I'm a Django 💚 and Python 🐍 contributor, a member of the Django Mergers, Releasers, Security, Operations, and Triage & Review teams. I'm also a Django 3.1, 4.0, and 4.2 release manager, and a former Django Fellow (2019-2024).",
+          "avatar": "images/speakers/mariusz-felisiak.webp"
+        }
+      ]
+    },
+    {
+      "code": "TZUUPJ",
+      "title": "Beyond Django on the Med",
+      "type": "Talk",
+      "track": "",
+      "abstract": "What if Django sprints became independent community events? After two editions of Django on the Med, we're taking the format further, with a new edition in Malta and the possibility of similar gatherings beyond the Mediterranean.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/TZUUPJ/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Paolo Melchiorre",
+          "biography": "I’m Paolo Melchiorre (aka paulox), an independent consultant working with Python and Django, and a contributor to Django and the wider Python ecosystem.\n\nI’m a Fellow of the Python Software Foundation and a board member of the Django Software Foundation. I’m also a co-founder of Python Pescara and Django on the Med.\n\nMy technical expertise includes Django internals, especially the ORM, Python and its standard library, code modernization and testing, and database features, with long-standing experience in PostgreSQL.\n\nI’m a conference speaker and technical blogger at www.paulox.net, where I write about Python, Django, PostgreSQL, and Free Software, and more recently about the impact of AI-assisted development on Open Source.",
+          "avatar": "images/speakers/paolo-melchiorre.webp"
+        }
+      ]
+    },
+    {
+      "code": "KKUWLZ",
+      "title": "Beyond Redis: Practical Caching Patterns for Faster, More Scalable Django Applications",
+      "type": "Talk",
+      "track": "",
+      "abstract": "Modern Django applications rarely struggle with performance because of a single bad query. More often, performance problems emerge from repeated database access, expensive computations, unnecessary external API calls, inefficient request handling, and architectural decisions that become increasingly expensive as an application grows.\n\nCaching is often the first solution developers reach for. We introduce Redis, configure Django's cache framework, store frequently accessed data, and expect our applications to become faster. But caching without a clear strategy can create a different set of problems: stale data, difficult invalidation, cache stampedes, unnecessary memory consumption, and inconsistencies between cached and persisted data.\n\nIn this talk I will explore how to approach caching as an engineering decision rather than simply adding another infrastructure component to a Django project.\n\nUsing practical Django scenarios, we will examine different caching layers, including database query optimization, low-level caching, per-view caching, template fragment caching, and application-level caching with Redis. We will look at how to identify the right caching opportunities, choose appropriate cache keys and expiration policies, handle invalidation, and avoid common implementation mistakes.\n\nMore importantly, we will discuss how to determine whether caching is actually improving application performance. Through profiling, query analysis, response-time measurements, and cache hit-rate monitoring, developers will learn how to evaluate the impact of their caching decisions instead of relying on assumptions.\n\nThe goal is not to convince everyone to cache everything. It is to help Django developers understand where caching delivers measurable value, where it introduces unnecessary complexity, and how to build systems that remain performant, predictable, and maintainable as they scale.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/KKUWLZ/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Theresa Seyram Agbenyegah",
+          "biography": "Theresa Seyram Agbenyegah is a software engineer, social entrepreneur, and open-source advocate passionate about building scalable technology solutions and strengthening developer communities across Africa.\n\nShe specializes in backend engineering with Python and Django, with experience working on backend systems, application architecture, and building reliable services. Beyond software development, Theresa is actively involved in the global Python and Django ecosystems.\n\nShe is a member of the Django Software Foundation and contributes to its Events Support Working Group, supporting Django-related events and initiatives around the world. She also serves as Programmes and Events Lead for PyLadies Ghana and has held programme leadership roles at PyCon Ghana and PyCon Africa.\n\nThrough her technical work, community leadership, and public speaking, Theresa is passionate about making open-source technology more accessible and helping developers build practical, scalable solutions.",
+          "avatar": "images/speakers/theresa-seyram-agbenyegah.webp"
+        }
+      ]
+    },
+    {
+      "code": "PABAUB",
+      "title": "Build It Once: Reusable Django Apps, Supercharged with django CMS",
+      "type": "Workshop",
+      "track": "",
+      "abstract": "Stop rebuilding the same team page for every client. In 50 minutes, build a reusable Django app, then let django CMS add translations, versioning, preview and frontend editing on top, without the CMS taking over your models.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/PABAUB/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Dr. Fabian Braun",
+          "biography": "Fabian Braun has worked on django CMS for many years, starting as a contributor and now as a django CMS Fellow shaping its architecture and product direction. He builds reusable Django apps such as django-xrechnung, mentors new contributors as a Djangonaut Space navigator, and is the founder and managing director of A.IX Capital, where he turns investment ideas into automated systems.",
+          "avatar": "images/speakers/dr-fabian-braun.webp"
+        }
+      ]
+    },
+    {
+      "code": "JY9T9Q",
+      "title": "Django's Data Integrity Gaps: Validation, Bulk Updates, and Constraints",
+      "type": "Talk",
+      "track": "",
+      "abstract": "Django models can validate data in one code path while invalid records enter through another. Through three reproducible examples, we'll explore model validation, bulk updates, and concurrent writes and learn how to enforce data integrity using database constraints and tests.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/JY9T9Q/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Sanika Kotgire",
+          "biography": "Sanika Kotgire is a software engineer working in data engineering and AI, with a focus on building reliable production data systems. She is an open-source contributor, an AWS Community Builder, and a technical writer with 100+ published articles covering Python, cloud, AI, and software engineering. She is also an international conference speaker and most recently presented at ValkeyConf 2026, a Linux Foundation event in Prague.",
+          "avatar": "images/speakers/sanika-kotgire.webp"
+        }
+      ]
+    },
+    {
+      "code": "EYGLBQ",
+      "title": "Don't be afraid of the ORM: An invitation to new Django contributors",
+      "type": "Talk",
+      "track": "",
+      "abstract": "I am a recent Django ORM contributor and would like to share my knowledge to encourage more people to contribute to Django and work on the ORM.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/EYGLBQ/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Annabelle Wiegart",
+          "biography": "Annabelle Wiegart is a Python developer, PyLadies Zurich organizer and Django contributor. She has participated in the Djangonaut Space program first as a mentee, then as a mentor. Annabelle is currently working on her third ORM ticket. She is passionate about sharing her knowledge and encouraging new Django contributors.",
+          "avatar": "images/speakers/annabelle-wiegart.webp"
+        }
+      ]
+    },
+    {
+      "code": "LG8MMH",
+      "title": "Early adopters are my favorite people! Test drive Django 6.2",
+      "type": "Talk",
+      "track": "",
+      "abstract": "Dear Django user,\n\nPlease don’t wait until the final release to try Django 6.2. Testing it with your project can help improve Django for everyone.\n\nYours sincerely, A (regression-fearing) release manager",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/LG8MMH/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Sarah Boyce",
+          "biography": "Hello 👋 I'm Sarah Boyce, one of the Django Fellows who is paid to help maintain the project. I have been using Django for about 6 years and love the community and project. I play badminton, occasionally paint, and seem to have adopted my neighbors cat. Feel free to say hello to me. I like meeting people 😁",
+          "avatar": ""
+        }
+      ]
+    },
+    {
+      "code": "R7CKPV",
+      "title": "How Complex is my Code?",
+      "type": "Talk",
+      "track": "",
+      "abstract": "Linters and code review tools love to tell us a function is “too complex.” But complex in what sense? Let’s look at the Django codebase and its most complex functions to understand what complexity means, why code can be (and sometimes should be) complex, and how we can measure it. Combining code complexity with other code metrics, and even with cognitive and linguistic complexity, gives us a deeper understanding of what complexity means for a team and how we can use these metrics as developers.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/R7CKPV/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Sofia Fischer",
+          "biography": "Software Engineer with a special passion for Team enablement, Testing, and diving into complex problems. Working for Kraken Technologies (the green energy IT service provider).\n\nLearn more about what I am interested in at https://philodev.com",
+          "avatar": "images/speakers/sofia-fischer.webp"
+        }
+      ]
+    },
+    {
+      "code": "MWAKNA",
+      "title": "I gave Django's Browser Tests a makeover",
+      "type": "Talk",
+      "track": "",
+      "abstract": "Django’s internal browser test suite got an upgrade! Django has migrated from Selenium to Playwright. In this talk, we will peek under the hood of Django's test infrastructure. You will learn why and how this shift happened and, most importantly, whether you should also consider Playwright over Selenium.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/MWAKNA/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Varun Kasyap Pentamaraju",
+          "biography": "I’m a Software Engineer at WebMD, a member of the DSF Google Summer of Code (GSoC) Working Group, a GSoC 2026 mentee with DSF, and Djangonaut Space Session 7 Captain.\n\nhttps://www.linkedin.com/in/varunkasyap/",
+          "avatar": "images/speakers/varun-kasyap-pentamaraju.webp"
+        }
+      ]
+    },
+    {
+      "code": "ZEUAYB",
+      "title": "Integrating a SvelteKit app in a Django website",
+      "type": "Workshop",
+      "track": "",
+      "abstract": "In this workshop we will build a simple SvelteKit app and then integrate it into a Django website.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/ZEUAYB/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Jens-Erik Weber",
+          "biography": "I studied physics at the universities of Constance and Augsburg.\n\nSince 2013 I have been working for the Passive House Institute in Darmstadt as a web developer. Originally hired as a PHP developer, I soon felt that this is not my cup of tea and remembered a fellow member of a European students organisation recommending Django. The colleagues gave me freedom to choose the technology I prefer, so I took a look at the Django documentation, started a CRUD app for certifiers and designers of Passive Houses.\n\nIn the meantime most websites of our institute run on Django CMS or plain Django and we have five Django developers in our IT team.",
+          "avatar": "images/speakers/jens-erik-weber.webp"
+        }
+      ]
+    },
+    {
+      "code": "FZ9VMG",
+      "title": "Make sense of Django in production with Python 3.15’s Tachyon profiler",
+      "type": "Workshop",
+      "track": "",
+      "abstract": "Python 3.15 ships with Tachyon, a sampling profiler that attaches to running processes with no code changes and near-zero overhead. In this hands-on workshop, we’ll use it on a Django app under load to find the bottlenecks, fix them, and prove our fixes.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/FZ9VMG/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Paris Kasidiaris",
+          "biography": "I am co-founder at LOGIC, where we love creating Python and Django products for our clients and ourselves. I love Django, Python and open source. In the past I also created xterm.js; the terminal used in VS Code and most web-based terminal applications.",
+          "avatar": "images/speakers/paris-kasidiaris.webp"
+        },
+        {
+          "code": "",
+          "name": "Antonis Kalipetis",
+          "biography": "I’m a co-founder at LOGIC, the company behind Xterm.js, Ceryx, Django Prose and many more interesting projects. I’ve been working with Python and Django for more than a decade, building anything from Online IDEs to digital work card applications. When I'm not fiddling with developer environments, I'm experimenting with AI to build all kinds of fun stuff.",
+          "avatar": "images/speakers/antonis-kalipetis.webp"
+        }
+      ]
+    },
+    {
+      "code": "AURA9G",
+      "title": "Making a plan for Django's documentation",
+      "type": "Workshop",
+      "track": "",
+      "abstract": "In 2027, I plan to give Django's documentation concerted and systematic attention. A key part of this project will be to strengthen documentation skills and understanding amongst Django contributors, especially new ones.\n\nThis will be a hands-on workshop for attendees interested in becoming contributors through documentation, or who already contribute but would like to do more of it.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/AURA9G/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Daniele Procida",
+          "biography": "I am a Director of Engineering at Canonical in Engineering Excellence. My work is concerned with engineering practice leadership and transformation.\n\nI enjoy helping organise community conferences for Python and Django. That includes multiple editions of DjangoCon Europe, as well as the first editions of PyCon Africa and DjangoCon Africa.\n\nI also enjoy helping people and open-source projects improve their documentation.",
+          "avatar": ""
+        }
+      ]
+    },
+    {
+      "code": "GRUKJT",
+      "title": "Pair Review: A Fun Way To Review Django Pull Requests",
+      "type": "Talk",
+      "track": "",
+      "abstract": "Reviewing pull requests for the Django web framework can feel scary, but it doesn't have to be.\n\nFollow us to find out about our pair review process and the things we’ve learnt during our sessions. We’ll also share some ideas on how to embark on a fun code review journey.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/GRUKJT/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Lilian",
+          "biography": "I am a member of the Django Triage & Review Team. I found my way into open source with the help of the Djangonaut Space Mentorship Program, where I have been involved as a mentee and mentor. I love helping others start their open source journey.",
+          "avatar": ""
+        },
+        {
+          "code": "",
+          "name": "Raffaella",
+          "biography": "I'm an open source contributor and community organizer. I'm part of the Django Triage and Review Team and an Admin at Djangonaut Space. I enjoy helping people find their place in open source and making the community a welcoming space for newcomers.\n\nSelf-proclaimed fiber artist, I love crocheting little hats and scarves for my cats. 🧶🐈",
+          "avatar": "images/speakers/raffaella.webp"
+        }
+      ]
+    },
+    {
+      "code": "WXQ9XE",
+      "title": "Preventing Sensitive Data Leaks in Django Logs Through Automated Testing",
+      "type": "Talk",
+      "track": "",
+      "abstract": "Even when an endpoint functions properly and passes automated tests, sensitive data like authentication tokens can still end up in application logs. This talk demonstrates how to write tests for Django’s diagnostic output, identify leaks along error paths, and preserve useful debugging context without exposing private information.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/WXQ9XE/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Sneha Mavuri",
+          "biography": "Sneha Mavuri is a Senior Software Development Engineer In Test at HighLevel with three years of experience helping teams ship reliable web, mobile, and backend systems. Her work focuses on test automation, edge-case discovery, and regression testing, with an emphasis on verifying real user outcomes not just whether a feature appears to work.\n\nShe has spoken at PyCon APAC 2025 and PyCon US 2025, and her talks have been selected for PyCon Sweden, PyCon Spain, PyCon Colombia, and the Swiss Python Summit. She enjoys sharing practical engineering lessons and exchanging perspectives with developers across the global Python community.\n\nBeyond her engineering work, Sneha creates educational content for a community of more than 33,000 followers on LinkedIn, covering software careers, practical AI applications, and everyday technical problem-solving. She is passionate about making complex ideas approachable and helping developers build confidence in their software through thoughtful, meaningful tests.",
+          "avatar": "images/speakers/sneha-mavuri.webp"
+        }
+      ]
+    },
+    {
+      "code": "QZP9XG",
+      "title": "Storing PII Even Your Database Can't Read (But Your QuerySet Can)",
+      "type": "Talk",
+      "track": "",
+      "abstract": "Your Django models hold national IDs, dates of birth, salaries, health records and other sensitive PII information. Compliance wants them encrypted. Your product wants to search them. Most encryption makes filter() useless, but MongoDB's Queryable Encryption doesn't: fields are encrypted before they leave your app, the database only ever sees ciphertext, and your QuerySets keep working. Join this session to learn how it works in Django.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/QZP9XG/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Rishabh Bisht",
+          "biography": "Rishabh Bisht is a software engineer turned product manager. At MongoDB he is a Senior Product Manager for the client libraries and framework integrations developers use to talk to the database, including the official Django MongoDB Backend. He spends his time between the engineers who build the drivers and the teams who run them in production, which is where most of the \"what breaks\" slides in this talk come from. Before MongoDB he spent six years as an engineer at Autodesk writing cloud-connected CAD software used by millions of people. He lives in Dublin, is fond of cars and animals, and once taught 3D design at an all-girls school in Rwanda.",
+          "avatar": "images/speakers/rishabh-bisht.webp"
+        }
+      ]
+    },
+    {
+      "code": "E3KHDE",
+      "title": "The beginners guide to reviewing Django pull-requests",
+      "type": "Workshop",
+      "track": "",
+      "abstract": "Everyone can review can review Django patches! But most are missing a starting point or the confidence to do so. Let's find the courage together and how to get started reviewing pull requests and how helping others is one of the best ways to participate in Django development.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/E3KHDE/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Johannes Maron",
+          "biography": "Johannes is a software engineer, entrepreneur, and community maintainer. He is an DSF member and part of the review and triage team. You can meet Johannes and his dog Murmel every Friday in the Django Discord hosting FOSS-Fridays.",
+          "avatar": "images/speakers/johannes-maron.webp"
+        }
+      ]
+    },
+    {
+      "code": "YUF3AZ",
+      "title": "The CMS Is Not the Application: Putting Django Back in Charge",
+      "type": "Talk",
+      "track": "",
+      "abstract": "Your client needs to edit a help page, and suddenly the whole portal is a \"CMS project.\" Let's flip that: Django owns the architecture, the CMS is one capability. Patterns for mixing editorial content with app data, without duplicating data.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/YUF3AZ/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Dr. Fabian Braun",
+          "biography": "Fabian Braun has worked on django CMS for many years, starting as a contributor and now as a django CMS Fellow shaping its architecture and product direction. He builds reusable Django apps such as django-xrechnung, mentors new contributors as a Djangonaut Space navigator, and is the founder and managing director of A.IX Capital, where he turns investment ideas into automated systems.",
+          "avatar": "images/speakers/dr-fabian-braun.webp"
+        }
+      ]
+    },
+    {
+      "code": "7FZLUV",
+      "title": "The enduring triumph of docs.djangoproject.com",
+      "type": "Talk",
+      "track": "",
+      "abstract": "If you look at the home page of Django's documentation from 20 years ago, you see something instantly recognisable and familiar. In software, only the very best patterns endure for two decades.\n\nThat home page pattern is successful for a reason, and it's one that I think is interesting enough to pull apart and study properly. There are other aspects of the documentation that I similarly think need to be examined more closely.\n\nI think this matters for two reasons. It's something that we got really right, and we should be able to articulate it so that it can be repeated. And, if we don't understand that we got something right and why, there's a risk that we'll undo the good work without even realising it.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/7FZLUV/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Daniele Procida",
+          "biography": "I am a Director of Engineering at Canonical in Engineering Excellence. My work is concerned with engineering practice leadership and transformation.\n\nI enjoy helping organise community conferences for Python and Django. That includes multiple editions of DjangoCon Europe, as well as the first editions of PyCon Africa and DjangoCon Africa.\n\nI also enjoy helping people and open-source projects improve their documentation.",
+          "avatar": ""
+        }
+      ]
+    },
+    {
+      "code": "UXBWMM",
+      "title": "Tuning Django on a Raspberry Pi",
+      "type": "Talk",
+      "track": "",
+      "abstract": "Django on a Raspberry Pi isn’t just a tiny server, it also has to read sensors and drive hardware. We’ll measure, tune and measure again so both can live together without fighting over CPU and memory.",
+      "room": "",
+      "start": "",
+      "end": "",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/UXBWMM/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "",
+          "name": "Hugo",
+          "biography": "Hugo Leyton is a software engineer based in Edmonton, Canada. He has built web applications, cloud infrastructure and back-end systems for the airline, retail and technology sectors in Chile and Canada, including SKY Airline and a role as CTO of an early-stage startup. He also built an automated code evaluation platform for a large programming course at one of Chile's top universities, which has been running since 2017 and has processed more than 425,000 submissions from over 16,000 students. He has spoken about hardware interoperability at PyCon US 2026 and JSConf MX 2026.",
+          "avatar": "images/speakers/hugo.webp"
+        }
+      ]
+    }
+  ]
+}

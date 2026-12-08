@@ -1,6 +1,10 @@
 {
+  "id": "/",
   "name": "DjangoCon Europe 2027",
   "short_name": "DjangoCon EU",
+  "description": "The schedule and everything else for DjangoCon Europe 2027 in Innsbruck, offline too.",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/static/images/favicons/android-chrome-192x192.png",
@@ -11,6 +15,19 @@
       "src": "/static/images/favicons/android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Schedule",
+      "url": "/talks/schedule/",
+      "icons": [
+        {
+          "src": "/static/images/favicons/android-chrome-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "theme_color": "#b72b35",

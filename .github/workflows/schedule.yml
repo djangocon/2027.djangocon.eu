@@ -1,0 +1,126 @@
+# Keeps the talks in step with pretalx, with nobody running `just schedule`.
+#
+# Run it from Actions -> Schedule -> "Run workflow". It runs
+# `manage.py fetch_schedule`; if the programme changed it opens (or refreshes)
+# one PR on the `bot/schedule` branch and turns on auto-merge, so it lands on
+# `main` as soon as the required CI checks pass and the production host
+# deploys it like any other change. If nothing changed, no PR. Close the PR
+# to hold a particular update back.
+#
+# Needs, once:
+#   * a repository secret SCHEDULE_BOT_TOKEN: a fine-grained token for this
+#     repository with Contents and Pull requests set to "Read and write".
+#     Not the built-in GITHUB_TOKEN: a PR it opens does not trigger CI, so the
+#     required checks would never run and nothing would merge or deploy.
+#   * "Allow auto-merge" in the repository settings (admin only). Without it
+#     the PR is still opened, and someone merges it by hand.
+name: Schedule
+
+on:
+  workflow_dispatch: # the "Run workflow" button
+  # Manual only for now. To run on a timer, uncomment (times are UTC;
+  # Innsbruck is UTC+1 in winter, and GitHub may start a run a few minutes late):
+  # schedule:
+  #   - cron: '7 */6 * * *' # always: every 6 hours
+  #   - cron: '37 * 17-31 12 *' # timetable out (17 Dec) ...
+  #   - cron: '37 * * 1 *' # ... through January ...
+  #   - cron: '37 * 1-16 2 *' # ... to the eve of the conference: hourly
+  #   - cron: '*/15 * 17-21 2 *' # conference week: every 15 minutes
+
+# The cron lines overlap; let runs queue rather than race on one branch.
+concurrency:
+  group: schedule
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    name: fetch the programme from pretalx
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      DJANGO_READ_DOT_ENV_FILE: 'False'
+    steps:
+      # Fail in the first second, with the fix in the log, rather than after
+      # installing everything and fetching pretalx.
+      - name: Check the token is set
+        env:
+          TOKEN: ${{ secrets.SCHEDULE_BOT_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Add the SCHEDULE_BOT_TOKEN repository secret first (see the top of schedule.yml)."
+            exit 1
+          fi
+
+      # The cron lines, if re-enabled, would fire again next February; after
+      # this edition the job does nothing. Delete this workflow when the 2027
+      # site is archived.
+      - name: Is the 2027 programme still live?
+        id: live
+        run: |
+          if [ "$(date -u +%Y%m%d)" -le 20270228 ]; then
+            echo "live=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "DjangoCon Europe 2027 is over; nothing to fetch."
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.live.outputs.live == 'true'
+
+      - uses: actions/setup-python@v7
+        if: steps.live.outputs.live == 'true'
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+
+      # local.txt, not production.txt: the photos and share cards need Pillow.
+      - name: Install dependencies
+        if: steps.live.outputs.live == 'true'
+        run: pip install -r requirements/local.txt
+
+      - name: Fetch from pretalx
+        if: steps.live.outputs.live == 'true'
+        run: python manage.py fetch_schedule
+
+      # The same suite CI runs, so a malformed pretalx response fails here,
+      # visibly, instead of as a red PR nobody is watching.
+      - name: Test the fetched programme
+        if: steps.live.outputs.live == 'true'
+        run: pytest -q tests/test_schedule.py
+
+      - name: Open or update the PR
+        id: pr
+        if: steps.live.outputs.live == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.SCHEDULE_BOT_TOKEN }}
+          branch: bot/schedule
+          delete-branch: true
+          add-paths: |
+            djangocon/content/schedule.json
+            djangocon/static/images/speakers
+            djangocon/static/images/og/talks
+          commit-message: Update the schedule from pretalx
+          title: Update the schedule from pretalx
+          body: |
+            Fetched from pretalx by `.github/workflows/schedule.yml` (`manage.py fetch_schedule`).
+
+            Auto-merge is on: this merges once CI passes. Close the PR to hold this update back;
+            the next run opens a fresh one if pretalx still differs.
+          labels: schedule
+
+      # With "Allow auto-merge" off this fails, and the run says so; the PR
+      # is open either way and can be merged by hand.
+      - name: Merge once CI passes
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ secrets.SCHEDULE_BOT_TOKEN }}
+          PR: ${{ steps.pr.outputs.pull-request-number }}
+        run: |
+          if ! gh pr merge --auto --squash "$PR"; then
+            echo "::warning::Could not turn on auto-merge (is 'Allow auto-merge' enabled?). PR #$PR is open; merge it by hand."
+          fi

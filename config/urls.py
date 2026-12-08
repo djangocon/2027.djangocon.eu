@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.sitemaps.views import sitemap
 from django.urls import path
+from django.urls import re_path
 from django.views import defaults as default_views
 from django.views.generic import RedirectView
 
@@ -21,6 +22,12 @@ urlpatterns = [
     path("sponsors/sponsors/", views.sponsors, name="sponsors"),
     # Short link to the Discord invite; must come before the <slug:menu>/ catch-all.
     path("discord/", views.discord, name="discord"),
+    # The service worker has to sit at the root to be allowed to control every page.
+    path("sw.js", views.service_worker, name="service_worker"),
+    # The programme as a calendar, and one page per session (pretalx codes are
+    # upper case, so they cannot collide with the lower-case content slugs).
+    path("talks/schedule.ics", views.schedule_ics, name="schedule_ics"),
+    re_path(r"^talks/(?P<code>[A-Z0-9]{4,10})/$", views.talk, name="talk"),
     path("<slug:menu>/", views.page, name="page"),
     path("<slug:menu>/<slug:submenu>/", views.page, name="subpage"),
 ]

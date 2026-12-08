@@ -1,0 +1,48 @@
+{% load static schedule_tags %}
+
+{% comment %}
+  One session as a card: the schedule grid, the featured list and the home
+  page all use it. Pass `session`; `show_room` adds the room (the grid shows
+  rooms in its column headers on wide screens, but stacks on phones).
+
+  data-start/data-end let project.js mark the session "on now" or past during
+  the conference; data-code is what the star saves.
+{% endcomment %}
+<article class="session-card{% if session.type %} session-card--{{ session.type|slugify }}{% endif %}"
+         data-code="{{ session.code }}"
+         {% if session.is_scheduled %}data-start="{{ session.start.isoformat }}" data-end="{{ session.end.isoformat }}"{% endif %}>
+  <div class="session-meta">
+    {% if session.type %}<span class="session-type">{{ session.type }}</span>{% endif %}
+    {% if session.is_scheduled %}
+      <span class="session-when">
+        <time datetime="{{ session.start.isoformat }}">{{ session.start|date:"H:i" }}</time>–<time datetime="{{ session.end.isoformat }}">{{ session.end|date:"H:i" }}</time>
+        {% if show_room and session.room %}· {{ session.room|title }}{% endif %}
+      </span>
+    {% endif %}
+    <span class="session-live" hidden>On now</span>
+    {% include "modules/star_button.html" %}
+  </div>
+  <h3 class="session-title">
+    <a href="{% url 'talk' session.code %}">{{ session.title }}</a>
+  </h3>
+  {% if session.speakers %}
+    <ul class="session-speakers">
+      {% for speaker in session.speakers %}
+        <li>
+          {% if speaker.avatar %}
+            <img src="{% static speaker.avatar %}"
+                 alt=""
+                 width="32"
+                 height="32"
+                 loading="lazy"
+                 decoding="async"
+                 class="speaker-avatar" />
+          {% else %}
+            <span class="speaker-avatar speaker-avatar--initials" aria-hidden="true">{{ speaker.name|initials }}</span>
+          {% endif %}
+          {{ speaker.name }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</article>

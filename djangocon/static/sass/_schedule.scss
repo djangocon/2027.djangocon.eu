@@ -1,0 +1,777 @@
+@use 'variables' as *;
+
+// =============================================================================
+// PROGRAMME: schedule page, session cards, talk pages, the live home hero and
+// the badge maker. Everything here is new with the pretalx integration; the
+// markup is in templates/modules/{schedule,session_card,badge}.html and
+// templates/pages/talk.html.
+// =============================================================================
+
+// Anything that sets its own `display` would otherwise beat the `hidden`
+// attribute the scripts toggle.
+[hidden] {
+  display: none !important;
+}
+
+// -----------------------------------------------------------------------------
+// Chips: the small pill buttons and links of the toolbars and share boxes.
+// -----------------------------------------------------------------------------
+.innerBody .chip,
+.chip {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: $radius-pill;
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--font-main);
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  gap: $space-3xs;
+  line-height: 1;
+  padding: $space-2xs $space-sm;
+  text-decoration: none;
+  transition:
+    border-color $duration-fast $ease-base,
+    background $duration-fast $ease-base;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--accent);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+}
+
+.chip-count {
+  background: var(--ink);
+  border-radius: $radius-pill;
+  color: var(--paper);
+  font-size: $text-xs;
+  min-width: 1.4em;
+  padding: 0.15em 0.4em;
+  text-align: center;
+}
+
+// -----------------------------------------------------------------------------
+// Session cards
+// -----------------------------------------------------------------------------
+.session-grid {
+  display: grid;
+  gap: $space-md;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+
+.session-card {
+  background: var(--surface-sunken);
+  border-left: 3px solid var(--border-subtle);
+  border-radius: 0 $radius-sm $radius-sm 0;
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  height: 100%;
+  padding: $space-sm $space-md $space-md;
+  position: relative;
+  transition:
+    transform $duration-fast $ease-base,
+    border-color $duration-base $ease-base,
+    opacity $duration-base $ease-base;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &--keynote {
+    border-left-color: var(--golden);
+  }
+
+  &.is-starred {
+    border-left-color: var(--accent);
+  }
+
+  &.is-now {
+    border-left-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  &.is-over {
+    opacity: 0.55;
+  }
+}
+
+.session-meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: $text-sm;
+  gap: $space-2xs $space-xs;
+  min-height: 2rem;
+
+  .star-btn {
+    margin-left: auto;
+  }
+}
+
+.session-type {
+  color: var(--accent);
+  font-weight: $weight-bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  :root[data-theme='dark'] & {
+    color: var(--accent-light);
+  }
+}
+
+.session-when {
+  color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.session-live {
+  animation: live-pulse 2s $ease-in-out infinite;
+  background: var(--accent);
+  border-radius: $radius-pill;
+  color: #fff;
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+  letter-spacing: 0.08em;
+  padding: 0.15rem $space-2xs;
+  text-transform: uppercase;
+}
+
+@keyframes live-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.session-title {
+  font-family: var(--font-main);
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+  line-height: $leading-tight;
+  margin: 0;
+
+  .innerBody & a {
+    color: var(--ink);
+    text-decoration: none;
+
+    // The whole card is the click target, not just the words.
+    &::after {
+      content: '';
+      inset: 0;
+      position: absolute;
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.session-speakers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2xs $space-sm;
+  list-style: none;
+  margin: auto 0 0;
+  padding: 0;
+
+  li {
+    align-items: center;
+    color: var(--text-muted);
+    display: flex;
+    font-size: $text-sm;
+    gap: $space-2xs;
+  }
+}
+
+.session-card .speaker-avatar,
+.speaker-avatar {
+  border-radius: $radius-circle;
+  flex: none;
+  height: 2rem;
+  object-fit: cover;
+  width: 2rem;
+}
+
+.speaker-avatar--initials {
+  align-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  display: inline-flex;
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+  justify-content: center;
+}
+
+// Above the card's full-size link, so it stays clickable.
+.star-btn {
+  background: none;
+  border: 0;
+  border-radius: $radius-circle;
+  color: var(--text-subtle);
+  cursor: pointer;
+  line-height: 0;
+  padding: $space-3xs;
+  position: relative;
+  z-index: 1;
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+    transition: transform $duration-base $ease-base;
+  }
+
+  &:hover svg {
+    transform: scale(1.15);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--golden);
+
+    svg {
+      fill: currentColor;
+      animation: star-pop 0.35s $ease-base;
+    }
+  }
+}
+
+@keyframes star-pop {
+  40% {
+    transform: scale(1.35);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Schedule page
+// -----------------------------------------------------------------------------
+.schedule {
+  margin: $space-xl auto 0;
+  max-width: $content-width;
+}
+
+.schedule-toolbar {
+  align-items: center;
+  background: var(--paper);
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs;
+  justify-content: space-between;
+  margin-bottom: $space-lg;
+  padding: $space-2xs 0;
+  // Stays under the sticky header while the long timetable scrolls past.
+  position: sticky;
+  top: 7.125rem; // the sticky header's height (114px on desktop)
+  z-index: 5;
+}
+
+.schedule-days,
+.schedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2xs;
+}
+
+.schedule-empty {
+  color: var(--text-subtle);
+  font-size: $text-md;
+}
+
+.schedule-day {
+  margin-bottom: $space-2xl;
+  // Clears the sticky header and toolbar when jumped to from the day chips.
+  scroll-margin-top: 10rem;
+}
+
+.schedule-day-title {
+  border-bottom: 3px solid var(--accent);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: $text-2xl;
+  font-weight: $weight-normal;
+  margin: 0 0 $space-md;
+  padding-bottom: $space-2xs;
+  text-transform: uppercase;
+}
+
+// Room columns. One time column, then one per room; rooms-N says how many.
+$time-column: 4.5rem;
+
+.schedule-rooms,
+.schedule-slot-sessions {
+  display: grid;
+  gap: $space-sm;
+}
+
+@for $n from 2 through 4 {
+  .rooms-#{$n} {
+    grid-template-columns: repeat($n, minmax(0, 1fr));
+  }
+
+  // room-N, not col-N: that is Bootstrap's grid, and it sets a width.
+  @for $i from 1 through $n {
+    .rooms-#{$n} > .room-#{$i} {
+      grid-column: $i;
+    }
+  }
+}
+
+.schedule-rooms {
+  color: var(--text-subtle);
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  letter-spacing: 0.08em;
+  margin: 0 0 $space-sm $time-column;
+  text-transform: uppercase;
+}
+
+.schedule-slot {
+  display: grid;
+  gap: $space-sm;
+  grid-template-columns: $time-column minmax(0, 1fr);
+  margin-bottom: $space-sm;
+  scroll-margin-top: 10rem;
+}
+
+.schedule-slot-time {
+  color: var(--ink);
+  font-family: var(--font-numeric);
+  font-size: $text-lg;
+  font-variant-numeric: tabular-nums;
+  padding-top: $space-sm;
+}
+
+// "My schedule": only starred sessions, and no empty time rows between them.
+.schedule.is-filtered-mine {
+  .session-card:not(.is-starred),
+  .schedule-slot-sessions > :not(:has(.is-starred)),
+  .schedule-slot:not(:has(.is-starred)),
+  .schedule-day:not(:has(.is-starred)),
+  .schedule-rooms {
+    display: none;
+  }
+}
+
+@media (max-width: $bp-md) {
+  .schedule-toolbar {
+    top: 4rem;
+  }
+
+  .schedule-rooms {
+    display: none;
+  }
+
+  // On a phone the rooms stack; each card already names its room.
+  .schedule-slot {
+    grid-template-columns: 1fr;
+    gap: $space-2xs;
+  }
+
+  .schedule-slot-time {
+    border-bottom: 1px solid var(--border-subtle);
+    padding: $space-2xs 0;
+  }
+
+  .schedule-slot-sessions[class*='rooms-'] {
+    grid-template-columns: 1fr;
+
+    > [class*='room-'] {
+      grid-column: 1;
+    }
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Talk page
+// -----------------------------------------------------------------------------
+.talk-page {
+  max-width: $content-width;
+}
+
+.innerBody .talk-back {
+  color: var(--text-subtle);
+  display: inline-block;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  margin-bottom: $space-md;
+  text-decoration: none;
+}
+
+.talk-title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-weight: $weight-normal;
+  line-height: 1.1;
+  margin: $space-xs 0;
+}
+
+.talk-by {
+  color: var(--text-muted);
+  font-size: $text-xl;
+  margin: 0;
+}
+
+.talk-page.is-now .talk-title {
+  color: var(--accent);
+}
+
+.talk-body {
+  display: grid;
+  gap: $space-xl;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  margin-top: $space-lg;
+}
+
+.talk-aside-title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: $text-xl;
+  font-weight: $weight-normal;
+  margin: 0 0 $space-sm;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.talk-share {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+}
+
+.content-container .talk-card {
+  border-radius: $radius-sm;
+  box-shadow: $shadow-md;
+  height: auto;
+  width: 100%;
+}
+
+.share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2xs;
+}
+
+.innerBody .talk-calendar {
+  align-self: flex-start;
+}
+
+.talk-speakers {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: $space-xl;
+  padding-top: $space-lg;
+}
+
+.speaker {
+  display: grid;
+  gap: $space-md;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  margin-bottom: $space-lg;
+
+  p {
+    color: var(--text-muted);
+    line-height: $leading-loose;
+  }
+}
+
+.content-container .speaker-photo {
+  aspect-ratio: 1;
+  border-radius: $radius-circle;
+  font-size: $text-2xl;
+  height: auto;
+  object-fit: cover;
+  width: 7.5rem;
+}
+
+.speaker-name {
+  color: var(--ink);
+  font-size: $text-xl;
+  margin: 0 0 $space-2xs;
+}
+
+.speaker--compact {
+  align-items: center;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  margin-bottom: $space-md;
+
+  .speaker-name {
+    margin: 0;
+  }
+}
+
+.content-container .speaker--compact .speaker-photo {
+  font-size: $text-sm;
+  width: 3.5rem;
+}
+
+.talk-source {
+  color: var(--text-subtle);
+  font-size: $text-sm;
+}
+
+@media (max-width: $bp-lg) {
+  .talk-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: $bp-sm) {
+  .speaker {
+    grid-template-columns: 4rem minmax(0, 1fr);
+  }
+
+  .content-container .speaker-photo {
+    font-size: $text-md;
+    width: 4rem;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Home: countdown, live panel and the sessions strip
+// -----------------------------------------------------------------------------
+.countdown {
+  display: flex;
+  gap: $space-md;
+  justify-content: center;
+  margin: 0 0 $space-lg;
+}
+
+.countdown-part {
+  display: flex;
+  flex-direction: column;
+  min-width: 4.5rem;
+}
+
+.countdown-value {
+  color: var(--ink);
+  font-family: var(--font-numeric);
+  font-size: $text-4xl;
+  font-variant-numeric: tabular-nums;
+  font-weight: $weight-bold;
+  line-height: 1;
+}
+
+.countdown-label {
+  color: var(--text-subtle);
+  font-size: $text-xs;
+  letter-spacing: 0.12em;
+  margin-top: $space-3xs;
+  text-transform: uppercase;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+  justify-content: center;
+}
+
+.innerBody .hero-btn--ghost,
+.hero-btn--ghost {
+  background: transparent;
+  border: 2px solid var(--accent);
+  color: var(--ink);
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.live-now {
+  margin: 0 auto $space-lg;
+  max-width: 44rem;
+  text-align: start;
+}
+
+.live-now-fallback {
+  text-align: center;
+}
+
+.live-list {
+  display: grid;
+  gap: $space-xs;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.live-item {
+  background: var(--surface-sunken);
+  border-left: 3px solid var(--border-subtle);
+  display: grid;
+  gap: $space-3xs;
+  padding: $space-xs $space-sm;
+
+  &--now {
+    border-left-color: var(--accent);
+  }
+
+  a {
+    color: var(--ink);
+    font-size: $text-lg;
+    font-weight: $weight-bold;
+  }
+}
+
+.live-tag {
+  color: var(--accent);
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.live-meta {
+  color: var(--text-subtle);
+  font-size: $text-sm;
+}
+
+.home-sessions {
+  margin: 0 auto;
+  max-width: $content-width;
+  padding: $space-xl $space-md;
+  width: 100%; // .innerBody is a flex column; without this it shrinks to fit
+}
+
+.home-sessions-header {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+  justify-content: space-between;
+  margin-bottom: $space-lg;
+}
+
+.home-sessions-title {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: $text-4xl;
+  font-weight: $weight-normal;
+  margin: 0;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.innerBody .home-sessions-all {
+  color: var(--ink);
+  font-weight: $weight-bold;
+}
+
+@media (max-width: $bp-md) {
+  .countdown {
+    gap: $space-xs;
+  }
+
+  .countdown-part {
+    min-width: 3.25rem;
+  }
+
+  .countdown-value {
+    font-size: $text-2xl;
+  }
+
+  .home-sessions-title {
+    font-size: $text-2xl;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-live,
+  .star-btn[aria-pressed='true'] svg {
+    animation: none;
+  }
+
+  .session-card:hover {
+    transform: none;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Badge maker
+// -----------------------------------------------------------------------------
+.badge-maker {
+  align-items: start;
+  display: grid;
+  gap: $space-xl;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  margin: $space-lg auto 0;
+  max-width: $content-width;
+}
+
+.badge-controls {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+}
+
+.badge-field {
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3xs;
+  margin: 0;
+  padding: 0;
+
+  > span,
+  legend {
+    color: var(--text-subtle);
+    font-size: $text-xs;
+    font-weight: $weight-bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  input[type='text'],
+  select,
+  input[type='file'] {
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
+    border-radius: $radius-xs;
+    color: var(--ink);
+    font-size: $text-md;
+    padding: $space-2xs $space-xs;
+    width: 100%;
+  }
+}
+
+.badge-radio {
+  align-items: center;
+  display: inline-flex;
+  gap: $space-2xs;
+  margin-right: $space-md;
+}
+
+.badge-buttons {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+}
+
+.content-container .badge-canvas {
+  border-radius: $radius-sm;
+  box-shadow: $shadow-lg;
+  height: auto;
+  max-height: 80vh;
+  object-fit: contain;
+  width: 100%;
+}
+
+@media (max-width: $bp-lg) {
+  .badge-maker {
+    grid-template-columns: 1fr;
+  }
+}
