@@ -225,5 +225,24 @@ def event_phase(now: dt.datetime | None = None) -> str:
     return "after"
 
 
+SPRINTS_START = dt.date(2027, 2, 20)
+
+
+def event_day(now: dt.datetime | None = None) -> dict | None:
+    """Which day of the conference it is in Innsbruck, for the companion's header; None outside it.
+
+    {"number": 2, "of": 5, "date": date(2027, 2, 18), "kind": "Conference"}
+    """
+    today = timezone.localdate(now or timezone.now())
+    if not EVENT_START <= today <= EVENT_END:
+        return None
+    return {
+        "number": (today - EVENT_START).days + 1,
+        "of": (EVENT_END - EVENT_START).days + 1,
+        "date": today,
+        "kind": "Sprints" if today >= SPRINTS_START else "Conference",
+    }
+
+
 def doors_open() -> dt.datetime:
     return timezone.make_aware(dt.datetime.combine(EVENT_START, DOORS_OPEN))

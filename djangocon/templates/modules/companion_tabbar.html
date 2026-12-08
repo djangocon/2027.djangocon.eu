@@ -1,0 +1,59 @@
+{% comment %}
+  The installed app's bottom tab bar during conference week. Rendered on every
+  page in that week, but only shown in companion mode (html.is-companion, set
+  in base.html when the site runs as an installed app); see _companion.scss.
+
+  "My schedule" is the schedule page with ?mine, which project.js opens with
+  the starred-only filter on. "More" opens the site menu from the header.
+{% endcomment %}
+{# "mine" in request.GET, not request.GET.mine: a bare ?mine is "", and so is a missing key. #}
+{% with path=request.path %}
+  <nav class="companion-tabbar" aria-label="App">
+    <a href="/"
+       class="companion-tab"
+       {% if path == "/" %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.5V12l3 2" />
+      </svg>
+      <span>Now</span>
+    </a>
+    <a href="{% url 'subpage' 'talks' 'schedule' %}"
+       class="companion-tab"
+       {% if path == "/talks/schedule/" and "mine" not in request.GET %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3.5" y="5" width="17" height="15" rx="2" />
+        <path d="M3.5 10h17M8 3v4M16 3v4" />
+      </svg>
+      <span>Schedule</span>
+    </a>
+    <a href="{% url 'subpage' 'talks' 'schedule' %}?mine"
+       class="companion-tab"
+       {% if path == "/talks/schedule/" and "mine" in request.GET %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+      </svg>
+      <span>My schedule</span>
+    </a>
+    <a href="{% url 'subpage' 'information' 'venue' %}"
+       class="companion-tab"
+       {% if path == "/information/venue/" %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </svg>
+      <span>Venue</span>
+    </a>
+    <button type="button"
+            class="companion-tab"
+            data-bs-toggle="collapse"
+            data-bs-target="#mobileNav"
+            aria-controls="mobileNav"
+            aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+      <span>More</span>
+    </button>
+  </nav>
+{% endwith %}

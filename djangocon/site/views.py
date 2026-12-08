@@ -25,6 +25,7 @@ from djangocon.site.utils.context_processors import request_now
 from djangocon.site.utils.schedule import Schedule
 from djangocon.site.utils.schedule import Session
 from djangocon.site.utils.schedule import doors_open
+from djangocon.site.utils.schedule import event_day
 from djangocon.site.utils.schedule import get_schedule
 
 
@@ -56,6 +57,8 @@ def home(request):
             "files": files,
             "sponsors": get_sponsors(),
             "hero": render_markdown_file(files["hero"])["meta"] if "hero" in files else {},
+            "companion": render_markdown_file(files["companion"])["meta"] if "companion" in files else {},
+            "event_day": event_day(now),
             "doors_open": doors_open(),
             "days_to_go": max(0, (doors_open() - now).days),
             "featured": featured_today(schedule, timezone.localdate(now)),

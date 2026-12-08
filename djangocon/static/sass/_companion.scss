@@ -1,0 +1,242 @@
+@use 'variables' as *;
+
+// =============================================================================
+// COMPANION MODE: the site as an app on the phone, during conference week.
+// =============================================================================
+// base.html adds .is-companion to <html> before first paint when the site runs
+// as an installed app (display-mode: standalone) and data-phase is "during".
+// Everywhere else this file changes nothing: the companion pieces are hidden.
+//
+// In companion mode the marketing parts go (hero, ticket cards, footer, the
+// Tickets button, the hamburger), the home page shows the "Now" screen
+// (modules/companion_home.html), and a bottom tab bar
+// (modules/companion_tabbar.html) takes over navigation. Its "More" tab opens
+// the same menu the hamburger did.
+// Preview in a normal tab with DEBUG on: ?now=2027-02-18T11:00&standalone=1
+
+$tabbar-height: 4rem;
+
+.companion-only,
+.companion-tabbar {
+  display: none;
+}
+
+.is-companion {
+  .companion-only {
+    display: block;
+  }
+
+  .companion-hide,
+  .custom-footer,
+  .install-app, // it is already installed
+  #navbar-hero-btn,
+  .navbar-toggler,
+  .main-nav {
+    display: none !important;
+  }
+
+  body {
+    padding-bottom: calc(#{$tabbar-height} + env(safe-area-inset-bottom));
+  }
+
+  .companion-tabbar {
+    display: grid;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Tab bar
+// -----------------------------------------------------------------------------
+.companion-tabbar {
+  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  border-top: 1px solid var(--border-subtle);
+  bottom: 0;
+  grid-template-columns: repeat(5, 1fr);
+  left: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  position: fixed;
+  right: 0;
+  z-index: 1030; // over Bootstrap's sticky header (1020)
+}
+
+.innerBody ~ .companion-tabbar .companion-tab,
+.companion-tab {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--text-subtle);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-main);
+  font-size: 0.6875rem; // 11px: five labels side by side on a 320px phone
+  font-weight: $weight-bold;
+  gap: 0.2rem;
+  height: $tabbar-height;
+  justify-content: center;
+  text-decoration: none;
+
+  svg {
+    fill: none;
+    height: 1.5rem;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    width: 1.5rem;
+  }
+
+  &[aria-current='page'] {
+    color: var(--accent);
+
+    :root[data-theme='dark'] & {
+      color: var(--accent-light);
+    }
+
+    svg {
+      stroke-width: 2.4;
+    }
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--ink);
+    text-decoration: none;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// "Now" screen
+// -----------------------------------------------------------------------------
+.companion {
+  margin: 0 auto;
+  max-width: 44rem;
+  padding: $space-md $space-sm $space-xl;
+  width: 100%; // .innerBody is a flex column
+
+  h2,
+  h3 {
+    color: var(--ink);
+    font-family: var(--font-main);
+    font-weight: $weight-bold;
+    margin: 0 0 $space-2xs;
+    text-align: start;
+  }
+
+  h2 {
+    font-size: $text-lg;
+  }
+
+  h3 {
+    font-size: $text-md;
+  }
+
+  p {
+    color: var(--text-muted);
+    margin: 0 0 $space-2xs;
+  }
+
+  a:not(.chip) {
+    color: var(--link);
+    font-weight: $weight-bold;
+  }
+}
+
+.companion-day {
+  margin-bottom: $space-md;
+
+  h1 {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: $text-3xl;
+    font-weight: $weight-normal;
+    line-height: $leading-tight;
+    margin: 0;
+    text-transform: uppercase;
+  }
+}
+
+.companion-kicker {
+  color: var(--accent) !important;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  letter-spacing: 0.08em;
+  margin: 0 !important;
+  text-transform: uppercase;
+
+  :root[data-theme='dark'] & {
+    color: var(--accent-light) !important;
+  }
+}
+
+.companion-card {
+  background: var(--surface-sunken);
+  border-left: 3px solid var(--border-subtle);
+  border-radius: 0 $radius-sm $radius-sm 0;
+  margin-bottom: $space-sm;
+  padding: $space-sm $space-md;
+
+  &--accent {
+    border-left-color: var(--accent);
+  }
+
+  // Inside a card the "on now" rows are plain lines, not cards of their own.
+  .live-item {
+    background: none;
+    border-left-width: 2px;
+    padding: $space-2xs $space-sm;
+
+    a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+  }
+}
+
+.companion-card-head {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+  gap: $space-sm;
+  margin-bottom: $space-2xs;
+
+  h2 {
+    margin: 0;
+  }
+
+  a {
+    font-size: $text-sm;
+    white-space: nowrap;
+  }
+}
+
+.companion-empty {
+  font-size: $text-sm;
+}
+
+.companion-section-title {
+  margin-top: $space-lg !important;
+}
+
+.companion-grid {
+  display: grid;
+  gap: 0 $space-sm;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+// Wi-Fi network and password: large and selectable, to copy into settings.
+.companion-copy {
+  color: var(--ink);
+  font-family: var(--font-numeric);
+  user-select: all;
+}
+
+.companion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2xs;
+}
+
+.companion-emergency {
+  font-weight: $weight-bold;
+}

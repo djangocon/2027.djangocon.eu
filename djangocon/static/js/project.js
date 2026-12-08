@@ -243,13 +243,17 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   if (filter && schedule) {
-    filter.hidden = false;
-    filter.addEventListener('click', () => {
-      const on = !schedule.classList.contains('is-filtered-mine');
+    const setFilter = (on) => {
       schedule.classList.toggle('is-filtered-mine', on);
       filter.setAttribute('aria-pressed', String(on));
       render();
+    };
+    filter.hidden = false;
+    filter.addEventListener('click', () => {
+      setFilter(!schedule.classList.contains('is-filtered-mine'));
     });
+    // /talks/schedule/?mine: the companion's "My schedule" tab.
+    if (new URLSearchParams(window.location.search).has('mine')) setFilter(true);
   }
 
   render();
@@ -264,6 +268,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!timed.length) return;
   const jump = document.querySelector('[data-jump-now]');
   const DAY = 86400000;
+  // In the installed app during the conference, the schedule opens at the
+  // current slot, unless the link already points somewhere (#day-thu).
+  let jumpOnLoad =
+    document.documentElement.classList.contains('is-companion') &&
+    !window.location.hash;
 
   const update = () => {
     const now = djcClock();
@@ -291,6 +300,8 @@ document.addEventListener('DOMContentLoaded', () => {
       jump.onclick = () => {
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
+      if (jumpOnLoad && !jump.hidden) target.scrollIntoView({ block: 'center' });
+      jumpOnLoad = false;
     }
   };
 
@@ -298,12 +309,16 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(update, 30000);
 });
 
-// The home page's "on now / up next" panel, from the <script id="live-sessions">
-// JSON the server embeds during the conference.
+// The home page during the conference, from the <script id="live-sessions">
+// JSON the server embeds: every [data-live-now] panel (the hero's, and the
+// companion's) gets what is on now, or up next, in each room; the
+// companion's [data-my-next] list gets the next starred sessions.
 document.addEventListener('DOMContentLoaded', () => {
-  const panel = document.querySelector('[data-live-now]');
+  const panels = document.querySelectorAll('[data-live-now]');
+  const mine = document.querySelector('[data-my-next]');
+  const mineEmpty = document.querySelector('[data-my-next-empty]');
   const source = document.getElementById('live-sessions');
-  if (!panel || !source) return;
+  if (!source || (!panels.length && !mine)) return;
   let sessions;
   try {
     sessions = JSON.parse(source.textContent);
@@ -311,20 +326,26 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
   const rooms = [...new Set(sessions.map((s) => s.room))];
+  const MY_NEXT = 3;
 
-  const time = (iso) =>
-    new Date(iso).toLocaleTimeString('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'Europe/Vienna',
-    });
+  const innsbruck = (iso, options) =>
+    new Date(iso).toLocaleString(
+      'en-GB',
+      Object.assign({ timeZone: 'Europe/Vienna' }, options),
+    );
+  // "14:30" today, "Thu 14:30" on another day.
+  const when = (iso, now) => {
+    const time = innsbruck(iso, { hour: '2-digit', minute: '2-digit' });
+    const day = (t) => innsbruck(t, { year: 'numeric', month: '2-digit', day: '2-digit' });
+    return day(iso) === day(now) ? time : `${innsbruck(iso, { weekday: 'short' })} ${time}`;
+  };
 
-  const item = (isLive, s) => {
+  const item = (label, isLive, s) => {
     const li = document.createElement('li');
     li.className = `live-item live-item--${isLive ? 'now' : 'next'}`;
     const tag = document.createElement('span');
     tag.className = 'live-tag';
-    tag.textContent = isLive ? 'On now' : `Next · ${time(s.start)}`;
+    tag.textContent = label;
     const link = document.createElement('a');
     link.href = s.url;
     link.textContent = s.title;
@@ -335,20 +356,36 @@ document.addEventListener('DOMContentLoaded', () => {
     return li;
   };
 
+  const isLive = (s, now) => Date.parse(s.start) <= now && now < Date.parse(s.end);
+
   const render = () => {
     const now = djcClock();
-    const list = document.createElement('ul');
-    list.className = 'live-list';
-    rooms.forEach((room) => {
-      const inRoom = sessions.filter((s) => s.room === room);
-      const live = inRoom.find(
-        (s) => Date.parse(s.start) <= now && now < Date.parse(s.end),
-      );
-      const next = inRoom.find((s) => Date.parse(s.start) > now);
-      if (live) list.append(item(true, live));
-      else if (next) list.append(item(false, next));
+    // Rebuilt per panel: a DOM node can only be in one place.
+    panels.forEach((panel) => {
+      const list = document.createElement('ul');
+      list.className = 'live-list';
+      rooms.forEach((room) => {
+        const inRoom = sessions.filter((s) => s.room === room);
+        const live = inRoom.find((s) => isLive(s, now));
+        const next = inRoom.find((s) => Date.parse(s.start) > now);
+        if (live) list.append(item('On now', true, live));
+        else if (next) list.append(item(`Next · ${when(next.start, now)}`, false, next));
+      });
+      // Nothing left anywhere: keep the panel's own message.
+      if (list.children.length) panel.replaceChildren(list);
     });
-    if (list.children.length) panel.replaceChildren(list);
+
+    if (mine) {
+      const next = sessions
+        .filter((s) => djcStars.has(s.code) && Date.parse(s.end) > now)
+        .slice(0, MY_NEXT);
+      mine.replaceChildren(
+        ...next.map((s) =>
+          item(isLive(s, now) ? 'On now' : when(s.start, now), isLive(s, now), s),
+        ),
+      );
+      if (mineEmpty) mineEmpty.hidden = next.length > 0;
+    }
   };
 
   render();

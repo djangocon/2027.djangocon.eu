@@ -16,7 +16,8 @@
 {% with title=content|meta:"title" parent=content|meta:"parent" %}
   <div class="container" id="pages">
     {% include "modules/page_title.html" %}
-    <div class="simple-content">{{ content.html|safe }}</div>
+    {# The intro is for planning ahead; in the app during the conference it only pushes the timetable down. #}
+    <div class="simple-content companion-hide">{{ content.html|safe }}</div>
     {% if schedule.sessions %}
       <div class="schedule{% if schedule.is_released %} schedule--timetable{% endif %}"
            data-schedule>

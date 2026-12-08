@@ -3,12 +3,16 @@
 <!DOCTYPE html>
 {# data-now: a ?now= preview moment (DEBUG only, see context_processors.request_now). #}
 {# data-sw: the service worker to register (production only, see views.service_worker). #}
+{# data-phase: before / during / after the conference (context_processors.event_clock). #}
 <html lang="en"
+      data-phase="{{ event_phase }}"
       {% if event_now_override %}data-now="{{ event_now_override }}"{% endif %}
       {% if offline_support %}data-sw="{% url 'service_worker' %}"{% endif %}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {# viewport-fit=cover lets the companion tab bar sit above the phone's home indicator (safe-area insets). #}
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     {# Analytics is opt-in: this only sets up the consent gate and fires the #}
     {# GA4 tag if the visitor already accepted. Google's gtag.js install guide #}
     {# puts the tag here, near the top; the banner UI sits at the end of body. #}
@@ -111,6 +115,22 @@
         document.documentElement.setAttribute('data-theme', theme);
       })();
     </script>
+    {# Companion mode (_companion.scss): the installed app during conference week. #}
+    {# Decided before first paint, like the theme, so the marketing layout never flashes. #}
+    <script>
+      (() => {
+        const root = document.documentElement;
+        let standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        {% if preview_tools %}
+        try {
+          const flag = new URLSearchParams(location.search).get('standalone');
+          if (flag !== null) sessionStorage.setItem('preview-standalone', flag);
+          standalone = standalone || sessionStorage.getItem('preview-standalone') === '1';
+        } catch (e) {}
+        {% endif %}
+        if (standalone && root.dataset.phase === 'during') root.classList.add('is-companion');
+      })();
+    </script>
     {% block javascript %}
       {# vendors.js is Bootstrap's bundle (includes Popper). #}
       <script defer src="{% static 'js/vendors.min.js' %}"></script>
@@ -132,6 +152,9 @@
     {% block inline_javascript %}
     {% endblock inline_javascript %}
     {% include "modules/footer.html" %}
+    {% if event_phase == "during" %}
+      {% include "modules/companion_tabbar.html" %}
+    {% endif %}
     {% if ga4_measurement_id %}
       {% include "modules/analytics_banner.html" %}
     {% endif %}
