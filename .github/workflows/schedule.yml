@@ -7,6 +7,14 @@
 # deploys it like any other change. If nothing changed, no PR. Close the PR
 # to hold a particular update back.
 #
+# THIS JOB MUST NEVER FAIL. A run started from the Actions tab is attached to
+# the commit at the tip of `main`, and the production host only deploys a
+# commit whose checks are all green. A red run here (no token yet, pretalx
+# down) would hold back every deploy until something else lands on `main`;
+# that happened once. So every step that can go wrong is allowed to, and the
+# last step reports what did as an error annotation and in the run summary,
+# which is where you look after pressing the button.
+#
 # Needs, once:
 #   * a repository secret SCHEDULE_BOT_TOKEN: a fine-grained token for this
 #     repository with Contents and Pull requests set to "Read and write".
@@ -44,34 +52,29 @@ jobs:
       DJANGO_SETTINGS_MODULE: config.settings.local
       DJANGO_READ_DOT_ENV_FILE: 'False'
     steps:
-      # Fail in the first second, with the fix in the log, rather than after
-      # installing everything and fetching pretalx.
-      - name: Check the token is set
+      # Whether to do anything at all. Stops in the first second, with the
+      # reason in the summary, rather than after installing everything.
+      - name: Ready to run?
+        id: go
         env:
           TOKEN: ${{ secrets.SCHEDULE_BOT_TOKEN }}
         run: |
           if [ -z "$TOKEN" ]; then
-            echo "::error::Add the SCHEDULE_BOT_TOKEN repository secret first (see the top of schedule.yml)."
-            exit 1
-          fi
-
-      # The cron lines, if re-enabled, would fire again next February; after
-      # this edition the job does nothing. Delete this workflow when the 2027
-      # site is archived.
-      - name: Is the 2027 programme still live?
-        id: live
-        run: |
-          if [ "$(date -u +%Y%m%d)" -le 20270228 ]; then
-            echo "live=true" >> "$GITHUB_OUTPUT"
+            echo "::error::Add the SCHEDULE_BOT_TOKEN repository secret first (see the top of schedule.yml). Nothing was fetched."
+            echo "**Nothing fetched:** the \`SCHEDULE_BOT_TOKEN\` repository secret is not set." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$(date -u +%Y%m%d)" -gt 20270228 ]; then
+            # The cron lines, if re-enabled, would fire again next February.
+            # Delete this workflow when the 2027 site is archived.
+            echo "DjangoCon Europe 2027 is over; nothing to fetch." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "DjangoCon Europe 2027 is over; nothing to fetch."
+            echo "run=true" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/checkout@v7
-        if: steps.live.outputs.live == 'true'
+        if: steps.go.outputs.run == 'true'
 
       - uses: actions/setup-python@v7
-        if: steps.live.outputs.live == 'true'
+        if: steps.go.outputs.run == 'true'
         with:
           python-version: '3.11'
           cache: pip
@@ -79,22 +82,29 @@ jobs:
 
       # local.txt, not production.txt: the photos and share cards need Pillow.
       - name: Install dependencies
-        if: steps.live.outputs.live == 'true'
+        id: install
+        if: steps.go.outputs.run == 'true'
+        continue-on-error: true
         run: pip install -r requirements/local.txt
 
       - name: Fetch from pretalx
-        if: steps.live.outputs.live == 'true'
+        id: fetch
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
         run: python manage.py fetch_schedule
 
-      # The same suite CI runs, so a malformed pretalx response fails here,
-      # visibly, instead of as a red PR nobody is watching.
+      # The same suite CI runs, so a malformed pretalx response stops here
+      # instead of becoming a PR.
       - name: Test the fetched programme
-        if: steps.live.outputs.live == 'true'
+        id: test
+        if: steps.fetch.outcome == 'success'
+        continue-on-error: true
         run: pytest -q tests/test_schedule.py
 
       - name: Open or update the PR
         id: pr
-        if: steps.live.outputs.live == 'true'
+        if: steps.test.outcome == 'success'
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.SCHEDULE_BOT_TOKEN }}
@@ -113,14 +123,46 @@ jobs:
             the next run opens a fresh one if pretalx still differs.
           labels: schedule
 
-      # With "Allow auto-merge" off this fails, and the run says so; the PR
-      # is open either way and can be merged by hand.
       - name: Merge once CI passes
+        id: merge
         if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.SCHEDULE_BOT_TOKEN }}
           PR: ${{ steps.pr.outputs.pull-request-number }}
+        run: gh pr merge --auto --squash "$PR"
+
+      # Says what happened. Errors are annotations on the run, but the job
+      # still ends green (see the top of this file).
+      - name: Report
+        if: always() && steps.go.outputs.run == 'true'
+        env:
+          INSTALL: ${{ steps.install.outcome }}
+          FETCH: ${{ steps.fetch.outcome }}
+          TEST: ${{ steps.test.outcome }}
+          PR_STEP: ${{ steps.pr.outcome }}
+          PR_OPERATION: ${{ steps.pr.outputs.pull-request-operation }}
+          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
+          MERGE: ${{ steps.merge.outcome }}
         run: |
-          if ! gh pr merge --auto --squash "$PR"; then
-            echo "::warning::Could not turn on auto-merge (is 'Allow auto-merge' enabled?). PR #$PR is open; merge it by hand."
+          report() { echo "$1" >> "$GITHUB_STEP_SUMMARY"; }
+          if [ "$INSTALL" != success ]; then
+            echo "::error::Installing the dependencies failed; see that step's log."
+            report "**Failed:** installing the dependencies."
+          elif [ "$FETCH" != success ]; then
+            echo "::error::Fetching from pretalx failed (pretalx down, or its pages changed); see that step's log. The site keeps the schedule it has."
+            report "**Failed:** fetching from pretalx. The site keeps the schedule it has."
+          elif [ "$TEST" != success ]; then
+            echo "::error::The fetched programme failed the schedule tests, so no PR was opened; see that step's log."
+            report "**Failed:** the fetched programme did not pass the schedule tests; no PR was opened."
+          elif [ "$PR_STEP" != success ]; then
+            echo "::error::Opening the PR failed; check the SCHEDULE_BOT_TOKEN permissions (Contents and Pull requests: read and write)."
+            report "**Failed:** opening the PR. Check the token's permissions."
+          elif [ -z "$PR_OPERATION" ] || [ "$PR_OPERATION" = none ]; then
+            report "No changes: the site already matches pretalx."
+          elif [ "$MERGE" != success ]; then
+            echo "::warning::PR opened, but auto-merge could not be turned on (is 'Allow auto-merge' enabled?). Merge it by hand: $PR_URL"
+            report "**PR $PR_OPERATION:** $PR_URL. Auto-merge could not be turned on; merge it by hand."
+          else
+            report "**PR $PR_OPERATION:** $PR_URL. It merges itself once CI passes."
           fi
