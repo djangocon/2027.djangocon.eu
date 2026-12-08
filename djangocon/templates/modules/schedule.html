@@ -1,0 +1,83 @@
+{% load markdown_extras schedule_tags %}
+
+{% comment %}
+  The schedule page (content/talks/schedule/, layout: schedule). The intro
+  text comes from the .md file; the sessions from content/schedule.json,
+  which `manage.py fetch_schedule` writes from pretalx.
+
+  Before pretalx publishes the timetable the file only has the featured
+  sessions, with no times: they are listed as a grid of cards. Once it is
+  published, the page becomes a timetable by day, one column per room.
+
+  Everything interactive (stars, "my schedule", "on now") is added by
+  project.js; with scripts off this is a complete, readable programme.
+{% endcomment %}
+{% get_schedule as schedule %}
+{% with title=content|meta:"title" parent=content|meta:"parent" %}
+  <div class="container" id="pages">
+    {% include "modules/page_title.html" %}
+    <div class="simple-content">{{ content.html|safe }}</div>
+    {% if schedule.sessions %}
+      <div class="schedule{% if schedule.is_released %} schedule--timetable{% endif %}"
+           data-schedule>
+        <div class="schedule-toolbar">
+          {% if schedule.is_released %}
+            <nav class="schedule-days" aria-label="Days">
+              {% for day in schedule.days %}<a href="#{{ day.anchor }}"
+                                               class="chip">{{ day.date|date:"D j" }}</a>{% endfor %}
+            </nav>
+          {% endif %}
+          <div class="schedule-actions">
+            <button type="button"
+                    class="chip chip--toggle"
+                    data-filter-mine
+                    aria-pressed="false"
+                    hidden>
+              ★ My schedule <span class="chip-count" data-star-count>0</span>
+            </button>
+            {% if schedule.is_released %}
+              <button type="button" class="chip" data-jump-now hidden>Jump to now</button>
+              <a class="chip" href="{% url 'schedule_ics' %}" download>Add all to calendar</a>
+              <a class="chip" href="{% url 'schedule_ics' %}" data-my-calendar hidden>Add my schedule to calendar</a>
+            {% endif %}
+          </div>
+        </div>
+        <p class="schedule-empty" data-mine-empty hidden>
+          You have not starred anything yet. Tap the ★ on a session to add it to your schedule; it is saved in this browser only.
+        </p>
+        {% if schedule.is_released %}
+          {% for day in schedule.days %}
+            <section class="schedule-day" id="{{ day.anchor }}">
+              <h3 class="schedule-day-title">{{ day.date|date:"l j F" }}</h3>
+              {% if schedule.rooms|length > 1 %}
+                <div class="schedule-rooms rooms-{{ schedule.rooms|length }}"
+                     aria-hidden="true">
+                  {% for room in schedule.rooms %}<span class="room-{{ forloop.counter }}">{{ room|title }}</span>{% endfor %}
+                </div>
+              {% endif %}
+              {% for slot in day.slots %}
+                <div class="schedule-slot">
+                  <time class="schedule-slot-time"
+                        datetime="{{ slot.start.isoformat }}">{{ slot.start|date:"H:i" }}</time>
+                  <div class="schedule-slot-sessions rooms-{{ schedule.rooms|length }}">
+                    {% for cell in slot.cells %}
+                      <div class="room-{{ cell.column }}">
+                        {% include "modules/session_card.html" with session=cell.session show_room=True %}
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endfor %}
+            </section>
+          {% endfor %}
+        {% else %}
+          <div class="session-grid">
+            {% for session in schedule.sessions %}
+              {% include "modules/session_card.html" %}
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% endwith %}

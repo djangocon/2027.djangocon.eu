@@ -1,6 +1,10 @@
+import datetime as dt
+
 from django.conf import settings
+from django.utils import timezone
 
 from djangocon.site.utils.content import get_navigation
+from djangocon.site.utils.schedule import event_phase
 
 SITE_DESCRIPTION = (
     "The official Django conference in Europe - run by the community for the community. "
@@ -26,4 +30,36 @@ def analytics(request):
     return {
         "ga4_measurement_id": settings.GA4_MEASUREMENT_ID,
         "pretix_host": settings.PRETIX_HOST,
+    }
+
+
+def request_now(request) -> tuple[dt.datetime, bool]:
+    """The time to render the page at, and whether it was overridden.
+
+    With DEBUG on, ``?now=2027-02-17T10:30`` renders any page as it will look
+    at that moment (Innsbruck time) -- the only way to check the conference-
+    week home page and the "on now" markers before February. project.js reads
+    the same moment from <html data-now> and keeps its clock running from there.
+    """
+    override = request.GET.get("now", "") if settings.DEBUG else ""
+    if override:
+        try:
+            moment = dt.datetime.fromisoformat(override)
+        except ValueError:
+            pass
+        else:
+            return (timezone.make_aware(moment) if timezone.is_naive(moment) else moment), True
+    return timezone.now(), False
+
+
+def event_clock(request):
+    """Where we are in the conference ("before", "during", "after"), for every template."""
+    now, overridden = request_now(request)
+    return {
+        "event_now": now,
+        "event_now_override": now.isoformat() if overridden else "",
+        "event_phase": event_phase(now),
+        # Only with hashed static names (production) can the worker cache
+        # assets safely; in development it would pin stale CSS and JS.
+        "offline_support": not settings.DEBUG,
     }

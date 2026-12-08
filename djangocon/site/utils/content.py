@@ -112,17 +112,18 @@ def page_description(files: dict[str, Path]) -> str:
         for paragraph in _PARAGRAPH.findall(content["html"]):
             text = " ".join(html.unescape(strip_tags(paragraph)).split())
             if len(text) >= MIN_DESCRIPTION_LENGTH:
-                return _truncate(text)
+                return truncate(text)
     return ""
 
 
-def _truncate(text: str) -> str:
+def truncate(text: str) -> str:
+    """Cut ``text`` to a meta description's length, on a word boundary."""
     if len(text) <= DESCRIPTION_LENGTH:
         return text
     return text[: DESCRIPTION_LENGTH - 1].rsplit(" ", 1)[0].rstrip(",;:-\u2013\u2014") + "\u2026"
 
 
-def _load_json(name: str) -> dict:
+def load_json(name: str) -> dict:
     """Parse a content .json file, re-reading only when it changes."""
     path = content_dir() / name
     mtime = path.stat().st_mtime
@@ -140,9 +141,9 @@ def _load_json(name: str) -> dict:
 
 def get_sponsors() -> dict:
     """Sponsors by tier, with empty tiers dropped so the template can loop blindly."""
-    return {tier: entries for tier, entries in _load_json("sponsors.json").items() if entries}
+    return {tier: entries for tier, entries in load_json("sponsors.json").items() if entries}
 
 
 def get_navigation() -> dict:
     """Menu structure and social links."""
-    return _load_json("navigation.json")
+    return load_json("navigation.json")

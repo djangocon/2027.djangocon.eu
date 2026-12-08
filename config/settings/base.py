@@ -39,6 +39,10 @@ USE_TZ = True
 # files in this directory. See djangocon/site/utils/content.py.
 CONTENT_DIR = APPS_DIR / "content"
 
+# The pretalx event the programme is managed in. `manage.py fetch_schedule`
+# copies it into content/schedule.json; nothing calls it at request time.
+PRETALX_EVENT_URL = "https://pretalx.evolutio.pt/djangocon-europe-2027/"
+
 # ANALYTICS
 # ------------------------------------------------------------------------------
 # Google Analytics 4 measurement ID. Empty by default so local development and
@@ -122,6 +126,7 @@ TEMPLATES = [
                 "django.template.context_processors.static",
                 "djangocon.site.utils.context_processors.links",
                 "djangocon.site.utils.context_processors.analytics",
+                "djangocon.site.utils.context_processors.event_clock",
             ],
         },
     }

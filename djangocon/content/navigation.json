@@ -20,7 +20,8 @@
         "Sprints": "/information/sprints/",
         "Hospitality": "/information/hospitality/",
         "Party": "/information/social_events/",
-        "T-Shirts": "/information/tshirts/"
+        "T-Shirts": "/information/tshirts/",
+        "Share your badge": "/information/badge/"
       }
     },
     "Sponsors/Jobs": {

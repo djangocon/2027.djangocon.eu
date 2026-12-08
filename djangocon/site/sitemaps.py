@@ -13,10 +13,13 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.sitemaps import Sitemap
+from django.urls import reverse
 from django.utils import timezone
 
 from djangocon.site.utils.content import content_dir
 from djangocon.site.utils.content import page_files
+from djangocon.site.utils.schedule import SCHEDULE_FILE
+from djangocon.site.utils.schedule import get_schedule
 
 _GIT = shutil.which("git")
 
@@ -108,4 +111,22 @@ class ContentSitemap(Sitemap):
         return timezone.datetime.fromtimestamp(newest, tz=timezone.get_current_timezone())
 
 
-SITEMAPS = {"content": ContentSitemap()}
+class TalkSitemap(Sitemap):
+    """One URL per session in content/schedule.json."""
+
+    protocol = "https"
+    changefreq = "daily"
+    priority = 0.5
+
+    def items(self) -> list[str]:
+        return [session.code for session in get_schedule().sessions]
+
+    def location(self, item: str) -> str:
+        return reverse("talk", args=[item])
+
+    def lastmod(self, item: str):
+        newest = last_changed([content_dir() / SCHEDULE_FILE])
+        return timezone.datetime.fromtimestamp(newest, tz=timezone.get_current_timezone())
+
+
+SITEMAPS = {"content": ContentSitemap(), "talks": TalkSitemap()}

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% load markdown_extras %}
+{% load schedule_tags %}
 {% load seo %}
 {% load static %}
 
@@ -10,12 +11,71 @@
 {% endblock structured_data %}
 {% block content %}
   {# HOME-INTRO #}
-  <div class="hero-section">
+  {% comment %}
+    The hero follows the calendar (event_phase, from the event_clock context
+    processor): a countdown before the conference, what is on right now
+    during it, and the recordings and photos after it. The links come from
+    content/home/hero.md. Preview a phase locally with ?now=2027-02-18T11:00.
+  {% endcomment %}
+  <div class="hero-section hero-section--{{ event_phase }}">
     <div class="hero-container">
       <div class="hero-content">
-        <h1>Five days of talks, sprints, and tutorials in Innsbruck</h1>
-        <span class="hero-date">February 17–21, 2027</span>
-        <a href="https://pretix.evolutio.pt/evolutio/djceu27/" class="hero-btn">Grab your ticket now</a>
+        {% if event_phase == "before" %}
+          <h1>Five days of talks, sprints, and tutorials in Innsbruck</h1>
+          <span class="hero-date">February 17–21, 2027</span>
+          {# The server renders the days left; project.js turns it into a live clock. #}
+          <div class="countdown"
+               data-countdown="{{ doors_open.isoformat }}"
+               role="timer"
+               aria-label="Time until DjangoCon Europe 2027 starts">
+            <span class="countdown-part"><span class="countdown-value"
+                                               data-unit="days">{{ days_to_go }}</span><span class="countdown-label">days</span></span>
+            <span class="countdown-part" hidden><span class="countdown-value"
+                                                      data-unit="hours">00</span><span class="countdown-label">hours</span></span>
+            <span class="countdown-part" hidden><span class="countdown-value"
+                                                      data-unit="minutes">00</span><span class="countdown-label">min</span></span>
+            <span class="countdown-part" hidden><span class="countdown-value"
+                                                      data-unit="seconds">00</span><span class="countdown-label">sec</span></span>
+          </div>
+          <a href="https://pretix.evolutio.pt/evolutio/djceu27/" class="hero-btn">Grab your ticket now</a>
+        {% elif event_phase == "during" %}
+          <h1>Live from Innsbruck</h1>
+          <span class="hero-date">{{ event_now|date:"l j F" }}</span>
+          {% if schedule.is_released %}
+            {{ schedule|live_data|json_script:"live-sessions" }}
+            <div class="live-now" data-live-now aria-live="polite">
+              <p class="live-now-fallback">
+                The conference is on. <a href="{% url 'subpage' 'talks' 'schedule' %}">See what is happening in each room</a>.
+              </p>
+            </div>
+          {% endif %}
+          <div class="hero-actions">
+            <a href="{% url 'subpage' 'talks' 'schedule' %}" class="hero-btn">Today's schedule</a>
+            {% if hero.livestream.0 %}
+              <a href="{{ hero.livestream.0 }}"
+                 class="hero-btn hero-btn--ghost"
+                 target="_blank"
+                 rel="noopener">Watch the livestream</a>
+            {% endif %}
+          </div>
+        {% else %}
+          <h1>Thank you, Innsbruck!</h1>
+          <span class="hero-date">See you at the next DjangoCon Europe</span>
+          <div class="hero-actions">
+            {% if hero.videos.0 %}
+              <a href="{{ hero.videos.0 }}"
+                 class="hero-btn"
+                 target="_blank"
+                 rel="noopener">Watch the talks</a>
+            {% endif %}
+            {% if hero.photos.0 %}
+              <a href="{{ hero.photos.0 }}"
+                 class="hero-btn hero-btn--ghost"
+                 target="_blank"
+                 rel="noopener">See the photos</a>
+            {% endif %}
+          </div>
+        {% endif %}
       </div>
     </div>
     <div class="hero-mountain">
@@ -37,6 +97,10 @@
   </div>
   {# HOME-ABOUT #}
   {% include "modules/default.html" with content=files.about|markdown %}
+  {# FEATURED SESSIONS: a different six each day, until the conference is over. #}
+  {% if featured and event_phase != "after" %}
+    {% include "modules/home_sessions.html" %}
+  {% endif %}
   {# TICKETS #}
   {% include "modules/default.html" with content=files.tickets|markdown %}
   {# IMPORTANT DATES #}

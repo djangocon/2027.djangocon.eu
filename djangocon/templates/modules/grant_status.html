@@ -38,39 +38,39 @@
   <div id="grantStatusResult" class="mt-3" role="status" aria-live="polite"></div>
 </div>
 <script>
-  (function() {
-    var form = document.getElementById('grantStatusForm');
+  (() => {
+    const form = document.getElementById('grantStatusForm');
     if (!form) return;
-    var button = document.getElementById('grantStatusButton');
-    var loading = document.getElementById('grantStatusLoading');
-    var result = document.getElementById('grantStatusResult');
+    const button = document.getElementById('grantStatusButton');
+    const loading = document.getElementById('grantStatusLoading');
+    const result = document.getElementById('grantStatusResult');
 
     // Builds the result with DOM nodes, never innerHTML: the values come
     // from a remote endpoint and must not be interpreted as markup.
-    function line(parts) {
-      var p = document.createElement('p');
-      parts.forEach(function(part) {
+    const line = (parts) => {
+      const p = document.createElement('p');
+      parts.forEach((part) => {
         if (typeof part === 'string') {
           p.appendChild(document.createTextNode(part));
         } else {
-          var strong = document.createElement('strong');
+          const strong = document.createElement('strong');
           strong.textContent = part.text;
           if (part.color) strong.style.color = part.color;
           p.appendChild(strong);
         }
       });
       return p;
-    }
+    };
 
-    function show(nodes) {
-      result.replaceChildren.apply(result, nodes);
-    }
+    const show = (nodes) => {
+      result.replaceChildren(...nodes);
+    };
 
-    form.addEventListener('submit', function(event) {
+    form.addEventListener('submit', (event) => {
       event.preventDefault();
-      var email = document.getElementById('grantEmail').value.trim();
-      var code = document.getElementById('grantCode').value.trim();
-      var url = form.dataset.statusUrl;
+      const email = document.getElementById('grantEmail').value.trim();
+      const code = document.getElementById('grantCode').value.trim();
+      const url = form.dataset.statusUrl;
 
       if (!email || !code) {
         show([line(['Please enter an email address and a code.'])]);
@@ -85,21 +85,21 @@
       loading.hidden = false;
       show([]);
 
-      var params = new URLSearchParams({
-        email: email,
-        code: code
+      const params = new URLSearchParams({
+        email,
+        code
       });
-      fetch(url + '?' + params.toString())
-        .then(function(response) {
+      fetch(`${url}?${params}`)
+        .then((response) => {
           if (!response.ok) throw new Error('Network response was not ok');
           return response.json();
         })
-        .then(function(data) {
+        .then((data) => {
           if (data.status === 'Not Found') {
             show([line(['Email not in our database. Please check and enter the correct email address.'])]);
             return;
           }
-          var accepted = data.status === 'Accepted';
+          const accepted = data.status === 'Accepted';
           show([
             line(['Hi 👋 ', {
               text: String(data.fullName || '') + ','
@@ -114,11 +114,11 @@
             }]),
           ]);
         })
-        .catch(function(error) {
+        .catch((error) => {
           console.error('Grant status lookup failed:', error);
-          show([line(['An error occurred while trying to retrieve the status: ' + error.message])]);
+          show([line([`An error occurred while trying to retrieve the status: ${error.message}`])]);
         })
-        .finally(function() {
+        .finally(() => {
           button.disabled = false;
           loading.hidden = true;
         });

@@ -536,7 +536,7 @@
   var config_default = Config;
 
   // node_modules/bootstrap/js/src/base-component.js
-  var VERSION = "5.3.8";
+  var VERSION = "5.3.9";
   var BaseComponent = class extends config_default {
     constructor(element, config) {
       super();
@@ -2526,7 +2526,7 @@
     }
     _createPopper() {
       if (typeof lib_exports === "undefined") {
-        throw new TypeError("Bootstrap's dropdowns require Popper (https://popper.js.org/docs/v2/)");
+        throw new TypeError("Bootstrap's dropdowns require Popper (https://github.com/floating-ui/popper-docs/blob/main/docs/v2/index.md)");
       }
       let referenceElement = this._element;
       if (this._config.reference === "parent") {

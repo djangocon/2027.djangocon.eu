@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% load static schedule_tags %}
+
+{% comment %}
+  One session, at /talks/CODE/ (the pretalx code). Its og:image is the share
+  card drawn by fetch_schedule, so a speaker posting this link announces their
+  talk with their name and title on the image. share_url and share_text come
+  from views.talk.
+
+  Keep angle brackets out of this comment: djLint reads them as a tag and
+  then gives up indenting the whole file.
+{% endcomment %}
+{% block content %}
+  <div class="container-fluid content-container odd-pages">
+    <div class="container talk-page"
+         data-code="{{ session.code }}"
+         {% if session.is_scheduled %}data-start="{{ session.start.isoformat }}" data-end="{{ session.end.isoformat }}"{% endif %}>
+      <a class="talk-back" href="{% url 'subpage' 'talks' 'schedule' %}">← Schedule</a>
+      <header class="talk-header">
+        <div class="session-meta">
+          {% if session.type %}<span class="session-type">{{ session.type }}</span>{% endif %}
+          <span class="session-live" hidden>On now</span>
+          {% include "modules/star_button.html" %}
+        </div>
+        <h1 class="talk-title">{{ session.title }}</h1>
+        {% if session.speakers %}<p class="talk-by">by {{ session.speaker_names }}</p>{% endif %}
+      </header>
+      <div class="fact-grid talk-facts">
+        {% if session.is_scheduled %}
+          <div class="fact">
+            <span class="fact-label">When</span>
+            <span class="fact-value">{{ session.start|date:"l j F" }}</span>
+            <span class="fact-note">{{ session.start|date:"H:i" }}–{{ session.end|date:"H:i" }} CET · {{ session.duration_minutes }} min</span>
+          </div>
+          <div class="fact">
+            <span class="fact-label">Where</span>
+            <span class="fact-value">{{ session.room|title|default:"To be announced" }}</span>
+            <span class="fact-note">SoWi University Innsbruck</span>
+          </div>
+        {% else %}
+          <div class="fact">
+            <span class="fact-label">When</span>
+            <span class="fact-value">17–19 February 2027</span>
+            <span class="fact-note">Time and room on 17 December</span>
+          </div>
+        {% endif %}
+        {# The featured list pretalx publishes first does not say; only the timetable does. #}
+        {% if schedule.is_released %}
+          <div class="fact">
+            <span class="fact-label">Recording</span>
+            <span class="fact-value">
+              {% if session.do_not_record %}
+                Not recorded
+              {% else %}
+                Recorded
+              {% endif %}
+            </span>
+          </div>
+        {% endif %}
+      </div>
+      <div class="talk-body">
+        <div class="talk-abstract simple-content">{{ session.abstract|linebreaks }}</div>
+        <aside class="talk-share" aria-labelledby="share-heading">
+          <h2 id="share-heading" class="talk-aside-title">Spread the word</h2>
+          <img src="{% static session.card %}"
+               alt="Share card: {{ session.title }}, by {{ session.speaker_names }}"
+               width="1200"
+               height="630"
+               loading="lazy"
+               decoding="async"
+               class="talk-card" />
+          <div class="share-buttons"
+               data-share-url="{{ share_url }}"
+               data-share-text="{{ share_text }}">
+            <button type="button" class="chip" data-share-native hidden>Share…</button>
+            <a class="chip"
+               target="_blank"
+               rel="noopener"
+               href="https://bsky.app/intent/compose?text={{ share_text|urlencode }}%20{{ share_url|urlencode }}">Bluesky</a>
+            <a class="chip"
+               target="_blank"
+               rel="noopener"
+               href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url|urlencode }}">LinkedIn</a>
+            <a class="chip"
+               target="_blank"
+               rel="noopener"
+               href="https://toot.kytta.dev/?text={{ share_text|urlencode }}%20{{ share_url|urlencode }}">Mastodon</a>
+            <a class="chip"
+               target="_blank"
+               rel="noopener"
+               href="https://twitter.com/intent/tweet?text={{ share_text|urlencode }}&amp;url={{ share_url|urlencode }}">X</a>
+            <button type="button" class="chip" data-copy-link hidden>Copy link</button>
+            <a class="chip"
+               href="{% static session.card %}"
+               download="djangocon-europe-2027-{{ session.code }}.png">Download image</a>
+          </div>
+          {% if session.is_scheduled %}
+            <a class="chip talk-calendar"
+               href="{% url 'schedule_ics' %}?talks={{ session.code }}"
+               download="{{ session.code }}.ics">Add to calendar</a>
+          {% endif %}
+        </aside>
+      </div>
+      {% if session.speakers %}
+        <section class="talk-speakers" aria-labelledby="speakers-heading">
+          <h2 id="speakers-heading" class="talk-aside-title">
+            {% if session.speakers|length > 1 %}
+              Speakers
+            {% else %}
+              Speaker
+            {% endif %}
+          </h2>
+          {% for speaker in session.speakers %}
+            {# Without a bio there is nothing to sit beside a large photo: a single compact row. #}
+            <div class="speaker{% if not speaker.biography %} speaker--compact{% endif %}">
+              {% if speaker.avatar %}
+                <img src="{% static speaker.avatar %}"
+                     alt="{{ speaker.name }}"
+                     width="120"
+                     height="120"
+                     loading="lazy"
+                     decoding="async"
+                     class="speaker-photo" />
+              {% else %}
+                <span class="speaker-photo speaker-avatar--initials"
+                      aria-hidden="true">{{ speaker.name|initials }}</span>
+              {% endif %}
+              <div>
+                <h3 class="speaker-name">{{ speaker.name }}</h3>
+                {% if speaker.biography %}{{ speaker.biography|linebreaks }}{% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </section>
+      {% endif %}
+      <p class="talk-source">
+        <a href="{{ session.url }}" target="_blank" rel="noopener">This session on pretalx</a>
+      </p>
+    </div>
+  </div>
+{% endblock content %}

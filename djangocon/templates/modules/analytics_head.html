@@ -56,12 +56,12 @@
     guide: no gtag means the listener returns before doing anything.
 {% endcomment %}
 <script>
-  window.djcConsent = (function() {
-    var KEY = 'cookie-consent';
-    var MEASUREMENT_ID = '{{ ga4_measurement_id|escapejs }}';
-    var PRETIX_HOST = '{{ pretix_host|escapejs }}';
+  window.djcConsent = (() => {
+    const KEY = 'cookie-consent';
+    const MEASUREMENT_ID = '{{ ga4_measurement_id|escapejs }}';
+    const PRETIX_HOST = '{{ pretix_host|escapejs }}';
 
-    var read = function() {
+    const read = () => {
       try {
         return localStorage.getItem(KEY);
       } catch (e) {
@@ -69,35 +69,32 @@
       }
     };
 
-    var write = function(value) {
+    const write = (value) => {
       try {
         localStorage.setItem(KEY, value);
       } catch (e) {}
     };
 
-    var load = function() {
+    const load = () => {
       if (!MEASUREMENT_ID || window.__ga4Loaded) return;
       window.__ga4Loaded = true;
 
       window.dataLayer = window.dataLayer || [];
-      var gtag = function() {
+      window.gtag = function gtag() {
         window.dataLayer.push(arguments);
       };
-      window.gtag = gtag;
-      gtag('js', new Date());
-      gtag('config', MEASUREMENT_ID, {
+      window.gtag('js', new Date());
+      window.gtag('config', MEASUREMENT_ID, {
         anonymize_ip: true
       });
 
-      var s = document.createElement('script');
+      const s = document.createElement('script');
       s.async = true;
-      s.src =
-        'https://www.googletagmanager.com/gtag/js?id=' +
-        encodeURIComponent(MEASUREMENT_ID);
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(MEASUREMENT_ID)}`;
       document.head.appendChild(s);
     };
 
-    var isTicketLink = function(link) {
+    const isTicketLink = (link) => {
       if (!PRETIX_HOST || !link) return false;
       try {
         return new URL(link.href, window.location.href).host === PRETIX_HOST;
@@ -106,10 +103,10 @@
       }
     };
 
-    document.addEventListener('click', function(event) {
+    document.addEventListener('click', (event) => {
       if (!window.gtag) return;
-      var target = event.target;
-      var link = target && target.closest ? target.closest('a') : null;
+      const target = event.target;
+      const link = target && target.closest ? target.closest('a') : null;
       if (!isTicketLink(link)) return;
 
       window.gtag('event', 'select_ticket_link', {
@@ -120,12 +117,12 @@
       });
     });
 
-    var stored = read();
+    const stored = read();
     if (stored === 'accepted') load();
 
     return {
-      stored: stored,
-      decide: function(value) {
+      stored,
+      decide(value) {
         write(value);
         if (value === 'accepted') load();
       }

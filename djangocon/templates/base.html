@@ -1,7 +1,11 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html lang="en">
+{# data-now: a ?now= preview moment (DEBUG only, see context_processors.request_now). #}
+{# data-sw: the service worker to register (production only, see views.service_worker). #}
+<html lang="en"
+      {% if event_now_override %}data-now="{{ event_now_override }}"{% endif %}
+      {% if offline_support %}data-sw="{% url 'service_worker' %}"{% endif %}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -40,15 +44,18 @@
           content="{{ description|default:site_description }}" />
     <meta property="og:url"
           content="https://2027.djangocon.eu{{ request.path }}" />
+    {# A page can pass its own og_image (a static path) and og_image_type: each #}
+    {# talk has a 1200x630 PNG card drawn by fetch_schedule. #}
     <meta property="og:image"
-          content="https://2027.djangocon.eu{% static 'images/other/opengraph.jpg' %}" />
+          content="https://2027.djangocon.eu{% if og_image %}{% static og_image %}{% else %}{% static 'images/other/opengraph.jpg' %}{% endif %}" />
     {# Declaring the size lets crawlers render the card on first share, without #}
     {# downloading the image first. Keep in step with the file (1200x630). #}
-    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:type"
+          content="{{ og_image_type|default:'image/jpeg' }}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt"
-          content="DjangoCon Europe 2027 Innsbruck logo over the mountains of Innsbruck" />
+          content="{{ og_image_alt|default:'DjangoCon Europe 2027 Innsbruck logo over the mountains of Innsbruck' }}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@DjangoConEurope" />
     {% block structured_data %}
@@ -71,6 +78,7 @@
           sizes="180x180"
           href="{% static 'images/favicons/apple-touch-icon.png' %}" />
     <link rel="manifest" href="{% static 'images/favicons/site.webmanifest' %}" />
+    <meta name="theme-color" content="#b72b35" />
     {# The two faces every page sets above the fold: Anton SC (nav links, hero) #}
     {# and Lato (body). Preloading starts them with the stylesheet instead of #}
     {# after it; crossorigin is required for font preloads even on our origin. #}
@@ -94,12 +102,12 @@
     {# Default follows the OS preference; a toggle choice is remembered. #}
     <meta name="color-scheme" content="light dark" />
     <script>
-      (function() {
-        var stored = null;
+      (() => {
+        let stored = null;
         try {
           stored = localStorage.getItem('theme');
         } catch (e) {}
-        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        const theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', theme);
       })();
     </script>
@@ -113,7 +121,7 @@
     {# Every page gets exactly one h1; section titles are h2s. The home page's #}
     {# hero carries a visible one, so only the other pages need this. Error #}
     {# pages have no menu and carry their own. #}
-    {% if menu and menu != "Home" %}<h1 class="visually-hidden">{{ menu }}</h1>{% endif %}
+    {% if menu and menu != "Home" and not own_h1 %}<h1 class="visually-hidden">{{ menu }}</h1>{% endif %}
     {% include "modules/header.html" %}
     <div class="innerBody">
       {% block content %}

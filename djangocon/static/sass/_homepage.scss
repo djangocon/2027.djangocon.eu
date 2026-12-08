@@ -844,6 +844,11 @@
     max-height: 80px;
   }
 
+  // sponsors.json `"filter": true`: a dark logo drawn white
+  img.sponsor-logo__invert {
+    filter: brightness(0) invert(1);
+  }
+
   // sponsors with a `logo_dark` render both files; show the one for the theme
   img.sponsor-logo__dark {
     display: none;

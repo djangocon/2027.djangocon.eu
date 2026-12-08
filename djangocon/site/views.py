@@ -1,18 +1,31 @@
 import datetime as dt
+import hashlib
+import json
 
 from django.http import Http404
+from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.shortcuts import render
+from django.templatetags.static import static
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_safe
 
 from djangocon.site.templatetags.seo import TICKETS_URL
 from djangocon.site.templatetags.seo import home_graph
+from djangocon.site.utils import ics
 from djangocon.site.utils.content import content_dir
 from djangocon.site.utils.content import get_navigation
 from djangocon.site.utils.content import get_sponsors
 from djangocon.site.utils.content import page_description
 from djangocon.site.utils.content import page_files
+from djangocon.site.utils.content import render_markdown_file
+from djangocon.site.utils.content import truncate
+from djangocon.site.utils.context_processors import request_now
+from djangocon.site.utils.schedule import Schedule
+from djangocon.site.utils.schedule import Session
+from djangocon.site.utils.schedule import doors_open
+from djangocon.site.utils.schedule import get_schedule
 
 
 def _title(path: str, slug: str) -> str:
@@ -33,7 +46,117 @@ def _title(path: str, slug: str) -> str:
 @require_safe
 def home(request):
     files = page_files(content_dir() / "home")
-    return render(request, "pages/home.html", {"menu": "Home", "files": files, "sponsors": get_sponsors()})
+    now, _ = request_now(request)
+    schedule = get_schedule()
+    return render(
+        request,
+        "pages/home.html",
+        {
+            "menu": "Home",
+            "files": files,
+            "sponsors": get_sponsors(),
+            "hero": render_markdown_file(files["hero"])["meta"] if "hero" in files else {},
+            "doors_open": doors_open(),
+            "days_to_go": max(0, (doors_open() - now).days),
+            "featured": featured_today(schedule, timezone.localdate(now)),
+            "schedule": schedule,
+        },
+    )
+
+
+# How many sessions the home page shows. Six fills two rows of three.
+HOME_FEATURED = 6
+
+
+def featured_today(schedule: Schedule, today: dt.date) -> list[Session]:
+    """A handful of sessions for the home page, a different handful each day.
+
+    Seeded by the date rather than random per request, so the page stays the
+    same all day (and cacheable) while a returning visitor still sees new
+    talks. Sessions with a speaker photo go first: a row of faces says
+    "people" in a way a row of titles does not.
+    """
+
+    def order(session: Session):
+        digest = hashlib.sha256(f"{today.isoformat()}:{session.code}".encode()).hexdigest()
+        return (not any(speaker.avatar for speaker in session.speakers), digest)
+
+    return sorted(schedule.sessions, key=order)[:HOME_FEATURED]
+
+
+@require_safe
+def talk(request, code):
+    """One session: abstract, speakers, time and room, and a share card of its own."""
+    schedule = get_schedule()
+    session = schedule.get(code)
+    if session is None:
+        raise Http404
+    return render(
+        request,
+        "pages/talk.html",
+        {
+            "menu": session.title,
+            "own_h1": True,
+            "session": session,
+            "schedule": schedule,
+            "description": truncate(" ".join(session.abstract.split())) or session.speaker_names,
+            "og_image": session.card,
+            "og_image_type": "image/png",
+            "og_image_alt": f"{session.title}, by {session.speaker_names}, at DjangoCon Europe 2027",
+            "share_url": f"https://2027.djangocon.eu{request.path}",
+            "share_text": f"“{session.title}” at #DjangoConEurope 2027 in Innsbruck",
+        },
+    )
+
+
+@require_safe
+def schedule_ics(request):
+    """The programme as a calendar: all of it, or ``?talks=CODE,CODE`` for one person's picks.
+
+    The picks live in the visitor's browser (localStorage), so the codes ride
+    in the URL; subscribing to that URL keeps their calendar in step with room
+    and time changes. Unknown codes are dropped rather than rejected: a talk
+    may have been withdrawn since the link was made.
+    """
+    schedule = get_schedule()
+    sessions = schedule.scheduled
+    picked = [code for code in request.GET.get("talks", "").split(",") if code]
+    name = "DjangoCon Europe 2027"
+    if picked:
+        wanted = set(picked)
+        sessions = [session for session in sessions if session.code in wanted]
+        name = "My DjangoCon Europe 2027"
+    response = HttpResponse(
+        ics.calendar(sessions, name=name, stamp=timezone.now()),
+        content_type="text/calendar; charset=utf-8",
+    )
+    response["Content-Disposition"] = 'inline; filename="djangocon-europe-2027.ics"'
+    return response
+
+
+@require_safe
+def service_worker(request):
+    """/sw.js, the offline support. It must be served from the root to control every page.
+
+    Its cache name carries the hashed URLs of the stylesheet and script, so a
+    deploy that changes either installs a fresh cache and drops the old one.
+    """
+    assets = [static("css/project.min.css"), static("js/project.min.js"), static("js/vendors.min.js")]
+    version = hashlib.sha256("".join(assets).encode()).hexdigest()[:12]
+    response = render(
+        request,
+        "sw.js",
+        {
+            "version": version,
+            "assets": json.dumps(assets),
+            "pages": json.dumps(["/", reverse("subpage", args=["talks", "schedule"])]),
+        },
+        content_type="text/javascript; charset=utf-8",
+    )
+    # Browsers re-check the worker at most daily anyway; no-cache makes sure
+    # that check reaches us instead of an intermediate cache.
+    response["Cache-Control"] = "no-cache"
+    return response
 
 
 @require_safe
