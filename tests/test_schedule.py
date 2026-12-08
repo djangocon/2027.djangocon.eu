@@ -270,6 +270,40 @@ class TestOffline:
         assert response["Cache-Control"] == "no-cache"
         assert '"/talks/schedule/"' in response.content.decode()
 
+    def test_manifest_icons_exist_at_their_declared_sizes(self):
+        from PIL import Image  # noqa: PLC0415 -- dev-only dependency
+
+        favicons = Path("djangocon/static/images/favicons")
+        manifest = json.loads((favicons / "site.webmanifest").read_text(encoding="utf-8"))
+        purposes = set()
+        for icon in manifest["icons"]:
+            path = Path("djangocon") / icon["src"].lstrip("/")
+            width, height = (int(n) for n in icon["sizes"].split("x"))
+            assert Image.open(path).size == (width, height), icon["src"]
+            purposes.add(icon.get("purpose", "any"))
+        assert purposes == {"any", "maskable"}
+
+    def test_maskable_icon_keeps_the_logo_in_the_safe_zone(self):
+        """Android may crop a maskable icon to a circle of 80% of its width; nothing may sit outside it."""
+        from PIL import Image  # noqa: PLC0415
+
+        icon = Image.open("djangocon/static/images/favicons/maskable-512x512.png").convert("RGB")
+        background = icon.getpixel((0, 0))
+        radius = 0.4 * icon.width
+        centre = icon.width / 2
+        outside = [
+            (x, y)
+            for y in range(0, icon.height, 4)
+            for x in range(0, icon.width, 4)
+            if (x - centre) ** 2 + (y - centre) ** 2 > radius**2 and icon.getpixel((x, y)) != background
+        ]
+        assert not outside
+
+    def test_install_button_is_on_the_schedule(self, client: Client):
+        html = client.get("/talks/schedule/").content.decode()
+        assert "data-install" in html
+        assert "data-install-hint" in html
+
     def test_registered_only_outside_debug(self, client: Client, settings):
         settings.DEBUG = False
         assert 'data-sw="/sw.js"' in client.get("/").content.decode()

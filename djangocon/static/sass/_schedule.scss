@@ -51,6 +51,34 @@
   }
 }
 
+// Install the app (modules/install_button.html): the one filled chip, as it
+// is the only call to action in the toolbar.
+.install-app {
+  align-items: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: $space-2xs;
+}
+
+.innerBody .chip--install,
+.chip--install {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: #fff;
+  }
+}
+
+.install-hint {
+  color: var(--text-muted);
+  font-size: $text-sm;
+}
+
 .chip-count {
   background: var(--ink);
   border-radius: $radius-pill;

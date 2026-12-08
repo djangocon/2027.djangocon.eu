@@ -118,6 +118,60 @@ if ('serviceWorker' in navigator) {
 }
 
 // ---------------------------------------------------------------------------
+// "Install the app" (modules/install_button.html). Chromium browsers announce
+// that the site can be installed with beforeinstallprompt; the event is kept
+// so the button can open the install dialog later. Safari on iOS has no such
+// event, so there the button explains the Share-menu route instead. The
+// listener is added here, at the top level, rather than on DOMContentLoaded:
+// the event can fire early and is not repeated.
+// ---------------------------------------------------------------------------
+(() => {
+  let deferred = null;
+  const standalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    navigator.standalone === true;
+  const ios =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  const show = (visible) => {
+    document.querySelectorAll('[data-install]').forEach((btn) => {
+      btn.hidden = !visible;
+    });
+  };
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault(); // keep Chrome's own mini-infobar out of the way
+    deferred = event;
+    show(true);
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferred = null;
+    show(false);
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (standalone()) return;
+    if (deferred || ios) show(true);
+    document.querySelectorAll('[data-install]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (deferred) {
+          deferred.prompt();
+          deferred.userChoice.finally(() => {
+            deferred = null; // a prompt can only be shown once
+            show(false);
+          });
+        } else if (ios) {
+          const hint = btn.parentElement.querySelector('[data-install-hint]');
+          if (hint) hint.hidden = !hint.hidden;
+        }
+      });
+    });
+  });
+})();
+
+// ---------------------------------------------------------------------------
 // "My schedule": starred sessions, kept in this browser only. The stars are
 // in the markup but hidden, since without this script they could do nothing.
 // ---------------------------------------------------------------------------

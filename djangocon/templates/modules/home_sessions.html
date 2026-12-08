@@ -2,6 +2,7 @@
 <div class="home-sessions">
   <div class="home-sessions-header">
     <h2 class="home-sessions-title">On the programme</h2>
+    {% include "modules/install_button.html" %}
     <a class="home-sessions-all"
        href="{% url 'subpage' 'talks' 'schedule' %}">All {{ schedule.sessions|length }} sessions →</a>
   </div>

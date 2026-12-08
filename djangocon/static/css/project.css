@@ -8840,6 +8840,37 @@ h2 {
   color: #fff;
 }
 
+.install-app {
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.innerBody .chip--install,
+.chip--install {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.innerBody .chip--install:hover, .innerBody .chip--install:focus-visible,
+.chip--install:hover,
+.chip--install:focus-visible {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #fff;
+}
+
+.install-hint {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
 .chip-count {
   background: var(--ink);
   border-radius: 50px;
