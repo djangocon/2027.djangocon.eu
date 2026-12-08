@@ -311,6 +311,21 @@ class TestOffline:
         assert "data-sw" not in client.get("/").content.decode()
 
 
+def test_session_cards_use_the_small_speaker_photo():
+    """Cards show photos at 32px; sending the 320px original wasted ~150 KB per schedule page."""
+    from django.template.loader import render_to_string  # noqa: PLC0415
+
+    from djangocon.site.utils.schedule import Session  # noqa: PLC0415
+    from djangocon.site.utils.schedule import Speaker  # noqa: PLC0415
+
+    speaker = Speaker(name="Ada", avatar="images/speakers/ada.webp", avatar_thumb="images/speakers/ada-64.webp")
+    html = render_to_string(
+        "modules/session_card.html", {"session": Session(code="AAA111", title="T", speakers=(speaker,))}
+    )
+    assert "images/speakers/ada-64.webp" in html
+    assert "images/speakers/ada.webp" not in html
+
+
 @pytest.mark.parametrize(
     ("name", "expected"),
     [("Ada Lovelace", "AL"), ("Hugo", "H"), ("Jean-Luc Picard", "JP"), ("Dr. Fabian Braun", "DB"), ("", "?")],

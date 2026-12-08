@@ -9959,6 +9959,8 @@ h2 {
 }
 .cookie-banner-text a {
   color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 .cookie-banner-text a:hover, .cookie-banner-text a:focus {
   color: var(--link-hover);

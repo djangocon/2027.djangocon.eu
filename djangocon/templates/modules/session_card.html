@@ -30,7 +30,7 @@
       {% for speaker in session.speakers %}
         <li>
           {% if speaker.avatar %}
-            <img src="{% static speaker.avatar %}"
+            <img src="{% if speaker.avatar_thumb %}{% static speaker.avatar_thumb %}{% else %}{% static speaker.avatar %}{% endif %}"
                  alt=""
                  width="32"
                  height="32"

@@ -37,8 +37,13 @@
   margin: 0;
   max-width: 60ch;
 
+  // Underlined, not only coloured: against the body text the link tint is
+  // under the 3:1 a link in running text needs (WCAG 1.4.1, Lighthouse
+  // "link-in-text-block"), so colour alone does not mark it as a link.
   a {
     color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
 
     &:hover,
     &:focus {

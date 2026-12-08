@@ -38,7 +38,8 @@ DOORS_OPEN = dt.time(8, 30)
 class Speaker:
     name: str
     code: str = ""
-    avatar: str = ""  # a static path, e.g. "images/speakers/ABC123.webp"
+    avatar: str = ""  # a static path, e.g. "images/speakers/ABC123.webp" (320px)
+    avatar_thumb: str = ""  # its 64px copy, for the 32px avatars on session cards
     biography: str = ""
 
 
@@ -105,6 +106,7 @@ def _session(data: dict) -> Session:
                 name=speaker["name"],
                 code=speaker.get("code", ""),
                 avatar=speaker.get("avatar", ""),
+                avatar_thumb=speaker.get("avatar_thumb", ""),
                 biography=speaker.get("biography", ""),
             )
             for speaker in data.get("speakers", [])
