@@ -62,4 +62,6 @@ def event_clock(request):
         # Only with hashed static names (production) can the worker cache
         # assets safely; in development it would pin stale CSS and JS.
         "offline_support": not settings.DEBUG,
+        # DEBUG only: ?standalone=1 previews the installed-app layout in a tab.
+        "preview_tools": settings.DEBUG,
     }

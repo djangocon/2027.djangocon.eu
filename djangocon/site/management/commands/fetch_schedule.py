@@ -43,7 +43,10 @@ USER_AGENT = "djangocon-eu-website (+https://2027.djangocon.eu/)"
 STATIC = Path(settings.APPS_DIR) / "static"
 AVATAR_DIR = STATIC / "images" / "speakers"
 CARD_DIR = STATIC / "images" / "og" / "talks"
-AVATAR_SIZE = 320  # px square; shown at up to 160 CSS px
+AVATAR_SIZE = 320  # px square; the talk page shows it at 120 CSS px
+# The session cards show photos at 32 CSS px; a 64px copy covers 2x screens.
+# Lighthouse counted ~150 KB wasted on the schedule page sending them 320px.
+THUMB_SIZE = 64
 
 
 def _get(url: str) -> bytes | None:
@@ -285,6 +288,7 @@ class Command(BaseCommand):
             for speaker in session["speakers"]:
                 speaker.pop("avatar_url", None)
                 speaker.setdefault("avatar", "")
+                speaker.setdefault("avatar_thumb", "")
                 speaker.setdefault("biography", "")
 
         self._write(data)
@@ -320,7 +324,8 @@ class Command(BaseCommand):
                 if not url or not key:
                     continue
                 out = AVATAR_DIR / f"{key}.webp"
-                wanted.add(out.name)
+                thumb = AVATAR_DIR / f"{key}-{THUMB_SIZE}.webp"
+                wanted.update((out.name, thumb.name))
                 if not out.exists():
                     body = _get(url)
                     try:
@@ -330,7 +335,13 @@ class Command(BaseCommand):
                         self.stderr.write(f"Skipped the photo of {speaker['name']}: not an image Pillow can read.")
                         continue
                     ImageOps.fit(image, (AVATAR_SIZE, AVATAR_SIZE)).save(out, "WEBP", quality=80, method=6)
+                if not thumb.exists():
+                    with Image.open(out) as photo:
+                        photo.resize((THUMB_SIZE, THUMB_SIZE), Image.Resampling.LANCZOS).save(
+                            thumb, "WEBP", quality=80, method=6
+                        )
                 speaker["avatar"] = out.relative_to(STATIC).as_posix()
+                speaker["avatar_thumb"] = thumb.relative_to(STATIC).as_posix()
         self._prune(AVATAR_DIR, wanted, "*.webp")
 
     def _cards(self) -> None:

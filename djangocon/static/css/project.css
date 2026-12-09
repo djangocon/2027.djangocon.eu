@@ -8840,6 +8840,37 @@ h2 {
   color: #fff;
 }
 
+.install-app {
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.innerBody .chip--install,
+.chip--install {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.innerBody .chip--install:hover, .innerBody .chip--install:focus-visible,
+.chip--install:hover,
+.chip--install:focus-visible {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #fff;
+}
+
+.install-hint {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
 .chip-count {
   background: var(--ink);
   border-radius: 50px;
@@ -9529,6 +9560,18 @@ h2 {
   text-transform: uppercase;
 }
 
+.home-sessions-actions {
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
 .innerBody .home-sessions-all {
   color: var(--ink);
   font-weight: 700;
@@ -9653,6 +9696,226 @@ h2 {
     grid-template-columns: 1fr;
   }
 }
+.companion-only,
+.companion-tabbar {
+  display: none;
+}
+
+.is-companion .companion-only {
+  display: block;
+}
+.is-companion .companion-hide,
+.is-companion .custom-footer,
+.is-companion .install-app,
+.is-companion #navbar-hero-btn,
+.is-companion .navbar-toggler,
+.is-companion .main-nav {
+  display: none !important;
+}
+.is-companion body {
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+.is-companion .companion-tabbar {
+  display: grid;
+}
+
+.companion-tabbar {
+  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  border-top: 1px solid var(--border-subtle);
+  bottom: 0;
+  grid-template-columns: repeat(5, 1fr);
+  left: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  position: fixed;
+  right: 0;
+  z-index: 1030;
+}
+
+.innerBody ~ .companion-tabbar .companion-tab,
+.companion-tab {
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  background: none;
+  border: 0;
+  color: var(--text-subtle);
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  font-family: var(--font-main);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  gap: 0.2rem;
+  height: 4rem;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  text-decoration: none;
+}
+.innerBody ~ .companion-tabbar .companion-tab svg,
+.companion-tab svg {
+  fill: none;
+  height: 1.5rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 1.5rem;
+}
+.innerBody ~ .companion-tabbar .companion-tab[aria-current=page],
+.companion-tab[aria-current=page] {
+  color: var(--accent);
+}
+:root[data-theme=dark] .innerBody ~ .companion-tabbar .companion-tab[aria-current=page],
+:root[data-theme=dark] .companion-tab[aria-current=page] {
+  color: var(--accent-light);
+}
+.innerBody ~ .companion-tabbar .companion-tab[aria-current=page] svg,
+.companion-tab[aria-current=page] svg {
+  stroke-width: 2.4;
+}
+.innerBody ~ .companion-tabbar .companion-tab:hover, .innerBody ~ .companion-tabbar .companion-tab:focus-visible,
+.companion-tab:hover,
+.companion-tab:focus-visible {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.companion {
+  margin: 0 auto;
+  max-width: 44rem;
+  padding: 1.5rem 1rem 3rem;
+  width: 100%;
+}
+.companion h2,
+.companion h3 {
+  color: var(--ink);
+  font-family: var(--font-main);
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  text-align: start;
+}
+.companion h2 {
+  font-size: 1.25rem;
+}
+.companion h3 {
+  font-size: 1.125rem;
+}
+.companion p {
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+.companion a:not(.chip) {
+  color: var(--link);
+  font-weight: 700;
+}
+
+.companion-day {
+  margin-bottom: 1.5rem;
+}
+.companion-day h1 {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.companion-kicker {
+  color: var(--accent) !important;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 !important;
+  text-transform: uppercase;
+}
+:root[data-theme=dark] .companion-kicker {
+  color: var(--accent-light) !important;
+}
+
+.companion-card {
+  background: var(--surface-sunken);
+  border-left: 3px solid var(--border-subtle);
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 1rem;
+  padding: 1rem 1.5rem;
+}
+.companion-card--accent {
+  border-left-color: var(--accent);
+}
+.companion-card .live-item {
+  background: none;
+  border-left-width: 2px;
+  padding: 0.5rem 1rem;
+}
+.companion-card .live-item a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.companion-card-head {
+  -webkit-box-align: baseline;
+      -ms-flex-align: baseline;
+          align-items: baseline;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: justify;
+      -ms-flex-pack: justify;
+          justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+.companion-card-head h2 {
+  margin: 0;
+}
+.companion-card-head a {
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.companion-empty {
+  font-size: 0.875rem;
+}
+
+.companion-section-title {
+  margin-top: 2rem !important;
+}
+
+.companion-grid {
+  display: grid;
+  gap: 0 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.companion-copy {
+  color: var(--ink);
+  font-family: var(--font-numeric);
+  -webkit-user-select: all;
+     -moz-user-select: all;
+          user-select: all;
+}
+
+.companion-actions {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.companion-emergency {
+  font-weight: 700;
+}
+
 .cookie-banner {
   position: fixed;
   inset: auto 0 0 0;
@@ -9696,6 +9959,8 @@ h2 {
 }
 .cookie-banner-text a {
   color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 .cookie-banner-text a:hover, .cookie-banner-text a:focus {
   color: var(--link-hover);

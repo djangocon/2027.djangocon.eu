@@ -20,7 +20,8 @@
           "code": "",
           "name": "Ronny Vedrilla",
           "biography": "My name is Ronny, I'm born Austrian and grew up, studied and started working with Django in Cologne, Germany.\n\nI studied Business Information Systems at the University of Cologne I tried hard to avoid getting a regular consulting job after I got my diploma. Ending up (and staying) at Ambient Digital - now Beyonder Deutschland - in 2012 as a web developer, I've done and seen many things but Django was always an essential part of all of it.\n\nMy first DjangoCon experience was in Heidelberg in 2018 where I expected... something different. I was honestly astonished that it's possible to sit and listen to talks all day and not getting bored. #notuni Ever since, I attended all European cons, either in person or remotely (due to the pandemic).",
-          "avatar": "images/speakers/ronny-vedrilla.webp"
+          "avatar": "images/speakers/ronny-vedrilla.webp",
+          "avatar_thumb": "images/speakers/ronny-vedrilla-64.webp"
         }
       ]
     },
@@ -40,7 +41,8 @@
           "code": "",
           "name": "Juliana Nicacio",
           "biography": "Juliana is a Brazilian software developer with Italian roots, now living in Italy, who found programming through sea turtles. While working in wildlife conservation, she started mapping their satellite tracking data with GeoDjango and PostGIS in 2020, and her curiosity has kept her coding ever since. She was a Djangonaut in the first session of Djangonaut Space, became a DSF member, and is now a co-author of the upcoming Django 6 By Example book.\n\nMaps have stayed with her since the sea turtles, including two she made for the community, the events map for Django's 20th birthday and the 3D map of Djangonaut talks. She also volunteered on the DjangoCon Europe 2026 crew.\n\nMore about her work:https://fosstodon.org/@jnicaciohttps://www.linkedin.com/in/juliana-nicacio/",
-          "avatar": "images/speakers/juliana-nicacio.webp"
+          "avatar": "images/speakers/juliana-nicacio.webp",
+          "avatar_thumb": "images/speakers/juliana-nicacio-64.webp"
         }
       ]
     },
@@ -60,7 +62,8 @@
           "code": "",
           "name": "Jon Gould",
           "biography": "Jon Gould has spent nearly 20 years recruiting Python and Django developers across the UK, Europe and the US, and runs Foxley Talent. He’s an individual DSF member, a regular at DjangoCon US and PyCon US, and has been a guest on Django Chat twice.\n\nJon has worked with developers and teams across Europe, the UK and the United States and regularly shares insights on the changing realities of tech hiring online and at conferences.",
-          "avatar": ""
+          "avatar": "",
+          "avatar_thumb": ""
         }
       ]
     },
@@ -80,7 +83,8 @@
           "code": "",
           "name": "Nikita Karamov",
           "biography": "Nikita is a self-proclaimed π-shaped developer, proficient in Python in JavaScript, and enthusiastic about everything else. He works as a Full Stack Web Developer, but wishes he could spend all that time contributing to open-source projects.\n\nNikita lives in a small town in Germany and, apart from programming, enjoys cycling and cooking.",
-          "avatar": "images/speakers/nikita-karamov.webp"
+          "avatar": "images/speakers/nikita-karamov.webp",
+          "avatar_thumb": "images/speakers/nikita-karamov-64.webp"
         }
       ]
     },
@@ -100,7 +104,8 @@
           "code": "",
           "name": "Mariusz Felisiak",
           "biography": "I'm an ambitious and self-motivated software developer with almost 20 years of experience in designing and implementing web applications. I'm a Django 💚 and Python 🐍 contributor, a member of the Django Mergers, Releasers, Security, Operations, and Triage & Review teams. I'm also a Django 3.1, 4.0, and 4.2 release manager, and a former Django Fellow (2019-2024).",
-          "avatar": "images/speakers/mariusz-felisiak.webp"
+          "avatar": "images/speakers/mariusz-felisiak.webp",
+          "avatar_thumb": "images/speakers/mariusz-felisiak-64.webp"
         }
       ]
     },
@@ -120,7 +125,8 @@
           "code": "",
           "name": "Paolo Melchiorre",
           "biography": "I’m Paolo Melchiorre (aka paulox), an independent consultant working with Python and Django, and a contributor to Django and the wider Python ecosystem.\n\nI’m a Fellow of the Python Software Foundation and a board member of the Django Software Foundation. I’m also a co-founder of Python Pescara and Django on the Med.\n\nMy technical expertise includes Django internals, especially the ORM, Python and its standard library, code modernization and testing, and database features, with long-standing experience in PostgreSQL.\n\nI’m a conference speaker and technical blogger at www.paulox.net, where I write about Python, Django, PostgreSQL, and Free Software, and more recently about the impact of AI-assisted development on Open Source.",
-          "avatar": "images/speakers/paolo-melchiorre.webp"
+          "avatar": "images/speakers/paolo-melchiorre.webp",
+          "avatar_thumb": "images/speakers/paolo-melchiorre-64.webp"
         }
       ]
     },
@@ -140,7 +146,8 @@
           "code": "",
           "name": "Theresa Seyram Agbenyegah",
           "biography": "Theresa Seyram Agbenyegah is a software engineer, social entrepreneur, and open-source advocate passionate about building scalable technology solutions and strengthening developer communities across Africa.\n\nShe specializes in backend engineering with Python and Django, with experience working on backend systems, application architecture, and building reliable services. Beyond software development, Theresa is actively involved in the global Python and Django ecosystems.\n\nShe is a member of the Django Software Foundation and contributes to its Events Support Working Group, supporting Django-related events and initiatives around the world. She also serves as Programmes and Events Lead for PyLadies Ghana and has held programme leadership roles at PyCon Ghana and PyCon Africa.\n\nThrough her technical work, community leadership, and public speaking, Theresa is passionate about making open-source technology more accessible and helping developers build practical, scalable solutions.",
-          "avatar": "images/speakers/theresa-seyram-agbenyegah.webp"
+          "avatar": "images/speakers/theresa-seyram-agbenyegah.webp",
+          "avatar_thumb": "images/speakers/theresa-seyram-agbenyegah-64.webp"
         }
       ]
     },
@@ -160,7 +167,8 @@
           "code": "",
           "name": "Dr. Fabian Braun",
           "biography": "Fabian Braun has worked on django CMS for many years, starting as a contributor and now as a django CMS Fellow shaping its architecture and product direction. He builds reusable Django apps such as django-xrechnung, mentors new contributors as a Djangonaut Space navigator, and is the founder and managing director of A.IX Capital, where he turns investment ideas into automated systems.",
-          "avatar": "images/speakers/dr-fabian-braun.webp"
+          "avatar": "images/speakers/dr-fabian-braun.webp",
+          "avatar_thumb": "images/speakers/dr-fabian-braun-64.webp"
         }
       ]
     },
@@ -180,7 +188,8 @@
           "code": "",
           "name": "Sanika Kotgire",
           "biography": "Sanika Kotgire is a software engineer working in data engineering and AI, with a focus on building reliable production data systems. She is an open-source contributor, an AWS Community Builder, and a technical writer with 100+ published articles covering Python, cloud, AI, and software engineering. She is also an international conference speaker and most recently presented at ValkeyConf 2026, a Linux Foundation event in Prague.",
-          "avatar": "images/speakers/sanika-kotgire.webp"
+          "avatar": "images/speakers/sanika-kotgire.webp",
+          "avatar_thumb": "images/speakers/sanika-kotgire-64.webp"
         }
       ]
     },
@@ -200,7 +209,8 @@
           "code": "",
           "name": "Annabelle Wiegart",
           "biography": "Annabelle Wiegart is a Python developer, PyLadies Zurich organizer and Django contributor. She has participated in the Djangonaut Space program first as a mentee, then as a mentor. Annabelle is currently working on her third ORM ticket. She is passionate about sharing her knowledge and encouraging new Django contributors.",
-          "avatar": "images/speakers/annabelle-wiegart.webp"
+          "avatar": "images/speakers/annabelle-wiegart.webp",
+          "avatar_thumb": "images/speakers/annabelle-wiegart-64.webp"
         }
       ]
     },
@@ -220,7 +230,8 @@
           "code": "",
           "name": "Sarah Boyce",
           "biography": "Hello 👋 I'm Sarah Boyce, one of the Django Fellows who is paid to help maintain the project. I have been using Django for about 6 years and love the community and project. I play badminton, occasionally paint, and seem to have adopted my neighbors cat. Feel free to say hello to me. I like meeting people 😁",
-          "avatar": ""
+          "avatar": "",
+          "avatar_thumb": ""
         }
       ]
     },
@@ -240,7 +251,8 @@
           "code": "",
           "name": "Sofia Fischer",
           "biography": "Software Engineer with a special passion for Team enablement, Testing, and diving into complex problems. Working for Kraken Technologies (the green energy IT service provider).\n\nLearn more about what I am interested in at https://philodev.com",
-          "avatar": "images/speakers/sofia-fischer.webp"
+          "avatar": "images/speakers/sofia-fischer.webp",
+          "avatar_thumb": "images/speakers/sofia-fischer-64.webp"
         }
       ]
     },
@@ -260,7 +272,8 @@
           "code": "",
           "name": "Varun Kasyap Pentamaraju",
           "biography": "I’m a Software Engineer at WebMD, a member of the DSF Google Summer of Code (GSoC) Working Group, a GSoC 2026 mentee with DSF, and Djangonaut Space Session 7 Captain.\n\nhttps://www.linkedin.com/in/varunkasyap/",
-          "avatar": "images/speakers/varun-kasyap-pentamaraju.webp"
+          "avatar": "images/speakers/varun-kasyap-pentamaraju.webp",
+          "avatar_thumb": "images/speakers/varun-kasyap-pentamaraju-64.webp"
         }
       ]
     },
@@ -280,7 +293,8 @@
           "code": "",
           "name": "Jens-Erik Weber",
           "biography": "I studied physics at the universities of Constance and Augsburg.\n\nSince 2013 I have been working for the Passive House Institute in Darmstadt as a web developer. Originally hired as a PHP developer, I soon felt that this is not my cup of tea and remembered a fellow member of a European students organisation recommending Django. The colleagues gave me freedom to choose the technology I prefer, so I took a look at the Django documentation, started a CRUD app for certifiers and designers of Passive Houses.\n\nIn the meantime most websites of our institute run on Django CMS or plain Django and we have five Django developers in our IT team.",
-          "avatar": "images/speakers/jens-erik-weber.webp"
+          "avatar": "images/speakers/jens-erik-weber.webp",
+          "avatar_thumb": "images/speakers/jens-erik-weber-64.webp"
         }
       ]
     },
@@ -300,13 +314,15 @@
           "code": "",
           "name": "Paris Kasidiaris",
           "biography": "I am co-founder at LOGIC, where we love creating Python and Django products for our clients and ourselves. I love Django, Python and open source. In the past I also created xterm.js; the terminal used in VS Code and most web-based terminal applications.",
-          "avatar": "images/speakers/paris-kasidiaris.webp"
+          "avatar": "images/speakers/paris-kasidiaris.webp",
+          "avatar_thumb": "images/speakers/paris-kasidiaris-64.webp"
         },
         {
           "code": "",
           "name": "Antonis Kalipetis",
           "biography": "I’m a co-founder at LOGIC, the company behind Xterm.js, Ceryx, Django Prose and many more interesting projects. I’ve been working with Python and Django for more than a decade, building anything from Online IDEs to digital work card applications. When I'm not fiddling with developer environments, I'm experimenting with AI to build all kinds of fun stuff.",
-          "avatar": "images/speakers/antonis-kalipetis.webp"
+          "avatar": "images/speakers/antonis-kalipetis.webp",
+          "avatar_thumb": "images/speakers/antonis-kalipetis-64.webp"
         }
       ]
     },
@@ -326,7 +342,8 @@
           "code": "",
           "name": "Daniele Procida",
           "biography": "I am a Director of Engineering at Canonical in Engineering Excellence. My work is concerned with engineering practice leadership and transformation.\n\nI enjoy helping organise community conferences for Python and Django. That includes multiple editions of DjangoCon Europe, as well as the first editions of PyCon Africa and DjangoCon Africa.\n\nI also enjoy helping people and open-source projects improve their documentation.",
-          "avatar": ""
+          "avatar": "",
+          "avatar_thumb": ""
         }
       ]
     },
@@ -346,13 +363,15 @@
           "code": "",
           "name": "Lilian",
           "biography": "I am a member of the Django Triage & Review Team. I found my way into open source with the help of the Djangonaut Space Mentorship Program, where I have been involved as a mentee and mentor. I love helping others start their open source journey.",
-          "avatar": ""
+          "avatar": "",
+          "avatar_thumb": ""
         },
         {
           "code": "",
           "name": "Raffaella",
           "biography": "I'm an open source contributor and community organizer. I'm part of the Django Triage and Review Team and an Admin at Djangonaut Space. I enjoy helping people find their place in open source and making the community a welcoming space for newcomers.\n\nSelf-proclaimed fiber artist, I love crocheting little hats and scarves for my cats. 🧶🐈",
-          "avatar": "images/speakers/raffaella.webp"
+          "avatar": "images/speakers/raffaella.webp",
+          "avatar_thumb": "images/speakers/raffaella-64.webp"
         }
       ]
     },
@@ -372,7 +391,8 @@
           "code": "",
           "name": "Sneha Mavuri",
           "biography": "Sneha Mavuri is a Senior Software Development Engineer In Test at HighLevel with three years of experience helping teams ship reliable web, mobile, and backend systems. Her work focuses on test automation, edge-case discovery, and regression testing, with an emphasis on verifying real user outcomes not just whether a feature appears to work.\n\nShe has spoken at PyCon APAC 2025 and PyCon US 2025, and her talks have been selected for PyCon Sweden, PyCon Spain, PyCon Colombia, and the Swiss Python Summit. She enjoys sharing practical engineering lessons and exchanging perspectives with developers across the global Python community.\n\nBeyond her engineering work, Sneha creates educational content for a community of more than 33,000 followers on LinkedIn, covering software careers, practical AI applications, and everyday technical problem-solving. She is passionate about making complex ideas approachable and helping developers build confidence in their software through thoughtful, meaningful tests.",
-          "avatar": "images/speakers/sneha-mavuri.webp"
+          "avatar": "images/speakers/sneha-mavuri.webp",
+          "avatar_thumb": "images/speakers/sneha-mavuri-64.webp"
         }
       ]
     },
@@ -392,7 +412,8 @@
           "code": "",
           "name": "Rishabh Bisht",
           "biography": "Rishabh Bisht is a software engineer turned product manager. At MongoDB he is a Senior Product Manager for the client libraries and framework integrations developers use to talk to the database, including the official Django MongoDB Backend. He spends his time between the engineers who build the drivers and the teams who run them in production, which is where most of the \"what breaks\" slides in this talk come from. Before MongoDB he spent six years as an engineer at Autodesk writing cloud-connected CAD software used by millions of people. He lives in Dublin, is fond of cars and animals, and once taught 3D design at an all-girls school in Rwanda.",
-          "avatar": "images/speakers/rishabh-bisht.webp"
+          "avatar": "images/speakers/rishabh-bisht.webp",
+          "avatar_thumb": "images/speakers/rishabh-bisht-64.webp"
         }
       ]
     },
@@ -412,7 +433,8 @@
           "code": "",
           "name": "Johannes Maron",
           "biography": "Johannes is a software engineer, entrepreneur, and community maintainer. He is an DSF member and part of the review and triage team. You can meet Johannes and his dog Murmel every Friday in the Django Discord hosting FOSS-Fridays.",
-          "avatar": "images/speakers/johannes-maron.webp"
+          "avatar": "images/speakers/johannes-maron.webp",
+          "avatar_thumb": "images/speakers/johannes-maron-64.webp"
         }
       ]
     },
@@ -432,7 +454,8 @@
           "code": "",
           "name": "Dr. Fabian Braun",
           "biography": "Fabian Braun has worked on django CMS for many years, starting as a contributor and now as a django CMS Fellow shaping its architecture and product direction. He builds reusable Django apps such as django-xrechnung, mentors new contributors as a Djangonaut Space navigator, and is the founder and managing director of A.IX Capital, where he turns investment ideas into automated systems.",
-          "avatar": "images/speakers/dr-fabian-braun.webp"
+          "avatar": "images/speakers/dr-fabian-braun.webp",
+          "avatar_thumb": "images/speakers/dr-fabian-braun-64.webp"
         }
       ]
     },
@@ -452,7 +475,8 @@
           "code": "",
           "name": "Daniele Procida",
           "biography": "I am a Director of Engineering at Canonical in Engineering Excellence. My work is concerned with engineering practice leadership and transformation.\n\nI enjoy helping organise community conferences for Python and Django. That includes multiple editions of DjangoCon Europe, as well as the first editions of PyCon Africa and DjangoCon Africa.\n\nI also enjoy helping people and open-source projects improve their documentation.",
-          "avatar": ""
+          "avatar": "",
+          "avatar_thumb": ""
         }
       ]
     },
@@ -472,7 +496,8 @@
           "code": "",
           "name": "Hugo",
           "biography": "Hugo Leyton is a software engineer based in Edmonton, Canada. He has built web applications, cloud infrastructure and back-end systems for the airline, retail and technology sectors in Chile and Canada, including SKY Airline and a role as CTO of an early-stage startup. He also built an automated code evaluation platform for a large programming course at one of Chile's top universities, which has been running since 2017 and has processed more than 425,000 submissions from over 16,000 students. He has spoken about hardware interoperability at PyCon US 2026 and JSConf MX 2026.",
-          "avatar": "images/speakers/hugo.webp"
+          "avatar": "images/speakers/hugo.webp",
+          "avatar_thumb": "images/speakers/hugo-64.webp"
         }
       ]
     }

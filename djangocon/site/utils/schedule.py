@@ -38,7 +38,8 @@ DOORS_OPEN = dt.time(8, 30)
 class Speaker:
     name: str
     code: str = ""
-    avatar: str = ""  # a static path, e.g. "images/speakers/ABC123.webp"
+    avatar: str = ""  # a static path, e.g. "images/speakers/ABC123.webp" (320px)
+    avatar_thumb: str = ""  # its 64px copy, for the 32px avatars on session cards
     biography: str = ""
 
 
@@ -105,6 +106,7 @@ def _session(data: dict) -> Session:
                 name=speaker["name"],
                 code=speaker.get("code", ""),
                 avatar=speaker.get("avatar", ""),
+                avatar_thumb=speaker.get("avatar_thumb", ""),
                 biography=speaker.get("biography", ""),
             )
             for speaker in data.get("speakers", [])
@@ -223,6 +225,25 @@ def event_phase(now: dt.datetime | None = None) -> str:
     if today <= EVENT_END:
         return "during"
     return "after"
+
+
+SPRINTS_START = dt.date(2027, 2, 20)
+
+
+def event_day(now: dt.datetime | None = None) -> dict | None:
+    """Which day of the conference it is in Innsbruck, for the companion's header; None outside it.
+
+    {"number": 2, "of": 5, "date": date(2027, 2, 18), "kind": "Conference"}
+    """
+    today = timezone.localdate(now or timezone.now())
+    if not EVENT_START <= today <= EVENT_END:
+        return None
+    return {
+        "number": (today - EVENT_START).days + 1,
+        "of": (EVENT_END - EVENT_START).days + 1,
+        "date": today,
+        "kind": "Sprints" if today >= SPRINTS_START else "Conference",
+    }
 
 
 def doors_open() -> dt.datetime:

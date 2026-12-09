@@ -1,0 +1,91 @@
+{% comment %}
+  The companion's "Now" screen: the home page of the installed app during
+  conference week. Hidden everywhere else by _companion.scss (it only shows
+  under html.is-companion). The Wi-Fi, help and Code of Conduct details come
+  from content/home/companion.md; the sessions from the live-sessions JSON
+  that home.html embeds, read by project.js.
+{% endcomment %}
+<section class="companion companion-only" aria-labelledby="companion-day">
+  <header class="companion-day">
+    {% if event_day %}<p class="companion-kicker">Day {{ event_day.number }} of {{ event_day.of }} · {{ event_day.kind }}</p>{% endif %}
+    <h1 id="companion-day">{{ event_now|date:"l j F" }}</h1>
+  </header>
+  {% if event_day.kind == "Sprints" %}
+    <section class="companion-card companion-card--accent">
+      <h2>Sprints today</h2>
+      <p>9:00–18:00 in the conference room. Bring a laptop; experienced contributors are there to help you get started.</p>
+      <a href="{% url 'subpage' 'information' 'sprints' %}">About the sprints →</a>
+    </section>
+  {% endif %}
+  {% if schedule.is_released %}
+    <section class="companion-card" aria-labelledby="companion-now">
+      <div class="companion-card-head">
+        <h2 id="companion-now">Happening now</h2>
+        <a href="{% url 'subpage' 'talks' 'schedule' %}">Schedule →</a>
+      </div>
+      <div data-live-now aria-live="polite">
+        <p class="companion-empty">Nothing is running right now.</p>
+      </div>
+    </section>
+    <section class="companion-card" aria-labelledby="companion-mine">
+      <div class="companion-card-head">
+        <h2 id="companion-mine">Next in my schedule</h2>
+        <a href="{% url 'subpage' 'talks' 'schedule' %}?mine">All →</a>
+      </div>
+      <ul class="live-list" data-my-next>
+      </ul>
+      <p class="companion-empty" data-my-next-empty>
+        Nothing starred coming up. Tap the ★ on a session in the <a href="{% url 'subpage' 'talks' 'schedule' %}">schedule</a> and it shows up here.
+      </p>
+    </section>
+  {% endif %}
+  <section id="need-to-know" aria-labelledby="need-to-know-title">
+    <h2 id="need-to-know-title" class="companion-section-title">Need to know</h2>
+    <div class="companion-grid">
+      <div class="companion-card">
+        <h3>Wi-Fi</h3>
+        {% if companion.wifi_network.0 %}
+          <p>
+            Network <strong class="companion-copy">{{ companion.wifi_network.0 }}</strong>
+            {% if companion.wifi_password.0 %}
+              <br />
+              Password <strong class="companion-copy">{{ companion.wifi_password.0 }}</strong>
+            {% endif %}
+          </p>
+        {% else %}
+          <p>Ask at the registration desk.</p>
+        {% endif %}
+      </div>
+      <div class="companion-card">
+        <h3>Finding your way</h3>
+        <p>SoWi University Innsbruck, Universitätsstrasse 15. Talks and sprints are in the same room.</p>
+        <a href="{% url 'subpage' 'information' 'venue' %}">Venue and map →</a>
+      </div>
+      <div class="companion-card">
+        <h3>Help</h3>
+        <p>{{ companion.help_desk.0|default:"Ask at the registration desk, or any volunteer." }}</p>
+      </div>
+      <div class="companion-card companion-card--accent">
+        <h3>Code of Conduct</h3>
+        <p>If something happens that makes you or someone else feel unsafe, tell us. We will listen.</p>
+        <p class="companion-actions">
+          {% if companion.coc_phone.0 %}
+            <a class="chip" href="tel:{{ companion.coc_phone.0|cut:' ' }}">Call {{ companion.coc_phone.0 }}</a>
+          {% endif %}
+          {% if companion.coc_email.0 %}
+            <a class="chip" href="mailto:{{ companion.coc_email.0 }}">{{ companion.coc_email.0 }}</a>
+          {% endif %}
+          <a class="chip" href="{% url 'subpage' 'conduct' 'code_of_conduct' %}">Read the Code</a>
+        </p>
+        <p class="companion-emergency">
+          Emergency: <a href="tel:112">call 112</a>
+        </p>
+      </div>
+      <div class="companion-card">
+        <h3>The party</h3>
+        <p>One evening of the conference, with your badge as the ticket.</p>
+        <a href="{% url 'subpage' 'information' 'social_events' %}">Where and when →</a>
+      </div>
+    </div>
+  </section>
+</section>
