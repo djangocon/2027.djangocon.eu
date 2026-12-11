@@ -1,16 +1,17 @@
 {
-  "_comment": "Sponsor logos by tier, in the order the Figma template shows them. Add a sponsor by copying an entry into the right tier. 'logo' is a path under djangocon/static/: an SVG, or a WebP about 160px tall (twice the largest size it is shown at). 'width' and 'height' are the logo file's own pixel size, so the page can reserve its space before it loads. Set 'filter' to true when the logo is dark and needs inverting to white on the dark band. 'size_class' is logo-small, logo-normal or logo-large (taller, for boxy logos). Optionally set 'logo_dark' to a second logo file shown instead in dark mode, for logos that only read well on one background. Empty tiers are hidden automatically.",
+  "_comment": "Sponsor logos by tier, in the order the Figma template shows them. Add a sponsor by copying an entry into the right tier. 'logo' is a path under djangocon/static/: an SVG, or a WebP about 160px tall (twice the largest size it is shown at). 'width' and 'height' are the logo file's own pixel size, so the page can reserve its space before it loads. Set 'filter' to true when the logo is dark and needs inverting to white on the dark band. 'size_class' is logo-small, logo-normal or logo-large (taller, for boxy logos). Optionally set 'logo_dark' to a second logo file shown instead in dark mode, for logos that only read well on one background. Optionally set 'description' to a short paragraph about the sponsor, shown under its logo on the sponsors page only (not on the home page). Tiers show in the order they appear in this file; empty tiers are hidden automatically.",
   "Platinum": [],
-  "Gold": [],
-  "Media Partner": [
+  "Gold": [
     {
-      "name": "GermanTechJobs",
-      "url": "https://germantechjobs.de/",
-      "logo": "images/sponsors/gtj-rectangle.webp",
-      "width": 288,
-      "height": 160,
-      "size_class": "logo-large",
-      "filter": false
+      "name": "Laravel Cloud",
+      "url": "https://laravel.com/cloud",
+      "logo": "images/sponsors/Laravel-Cloud-dark.svg",
+      "logo_dark": "images/sponsors/Laravel-Cloud-white.svg",
+      "width": 6634,
+      "height": 663,
+      "size_class": "logo-normal",
+      "filter": false,
+      "description": "Laravel Cloud is the fully managed, secure platform that understands your framework, including Django. Connect your repo, and Cloud detects your setup, getting you live in under 60 seconds. You get autoscaling compute, Serverless Postgres, managed queues, and preview environments for every pull request. Idle apps sleep and wake in a median of 500 ms, so quiet projects cost less."
     }
   ],
   "Grants": [
@@ -41,6 +42,29 @@
       "logo_dark": "images/sponsors/logo-uibk-blau.svg",
       "width": 246,
       "height": 64,
+      "size_class": "logo-normal",
+      "filter": false
+    }
+  ],
+  "Media Partner": [
+    {
+      "name": "GermanTechJobs",
+      "url": "https://germantechjobs.de/",
+      "logo": "images/sponsors/gtj-rectangle.webp",
+      "width": 288,
+      "height": 160,
+      "size_class": "logo-large",
+      "filter": false
+    }
+  ],
+  "Organizer": [
+    {
+      "name": "Evolutio",
+      "url": "https://evolutio.pt",
+      "logo": "images/sponsors/evolutio-logo-dark.svg",
+      "logo_dark": "images/sponsors/evolutio-logo-white.svg",
+      "width": 168,
+      "height": 35,
       "size_class": "logo-normal",
       "filter": false
     }
