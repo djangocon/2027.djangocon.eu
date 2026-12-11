@@ -8593,15 +8593,68 @@ h2 {
 }
 
 .sponsor-row {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
+  --sponsor-columns: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--sponsor-columns), -webkit-max-content);
+  grid-template-columns: repeat(var(--sponsor-columns), max-content);
   -webkit-box-pack: center;
       -ms-flex-pack: center;
           justify-content: center;
-  gap: 60px;
-  -ms-flex-wrap: wrap;
-      flex-wrap: wrap;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  gap: 32px 48px;
+}
+.sponsor-row:has(> :nth-child(2):last-child) {
+  --sponsor-columns: 2;
+}
+.sponsor-row:has(> :only-child) {
+  --sponsor-columns: 1;
+}
+
+.sponsors-grid {
+  -webkit-box-align: start;
+      -ms-flex-align: start;
+          align-items: flex-start;
+  margin-inline: auto;
+  max-width: 68rem;
+  text-align: left;
+  width: 100%;
+}
+.sponsors-grid .sponsor-row {
+  -webkit-box-pack: start;
+      -ms-flex-pack: start;
+          justify-content: start;
+  -webkit-box-align: start;
+      -ms-flex-align: start;
+          align-items: start;
+}
+.sponsors-grid .sponsor-logo {
+  -webkit-box-pack: start;
+      -ms-flex-pack: start;
+          justify-content: flex-start;
+}
+
+.sponsor-card {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 24px;
+}
+.sponsor-card:has(.sponsor-description) {
+  width: 320px;
+  max-width: 100%;
+}
+
+.sponsor-description {
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin: 0;
 }
 
 .sponsors-categories {
@@ -8625,6 +8678,7 @@ h2 {
   -webkit-box-pack: center;
       -ms-flex-pack: center;
           justify-content: center;
+  max-width: 200px;
 }
 .sponsor-logo img {
   height: auto;
@@ -8653,11 +8707,13 @@ h2 {
 
 @media (max-width: 990px) {
   .sponsor-row {
-    -webkit-box-orient: vertical;
-    -webkit-box-direction: normal;
-        -ms-flex-direction: column;
-            flex-direction: column;
-    gap: 40px;
+    --sponsor-columns: 2;
+  }
+}
+@media (max-width: 576px) {
+  .sponsor-row {
+    grid-template-columns: minmax(0, -webkit-max-content);
+    grid-template-columns: minmax(0, max-content);
   }
 }
 @media (max-width: 768px) {
@@ -8681,12 +8737,12 @@ h2 {
   }
 }
 .logo-normal {
-  max-width: 2000px;
+  max-width: 100%;
   height: auto;
 }
 
 .logo-small {
-  max-width: 150px;
+  max-width: min(150px, 100%);
   height: auto;
 }
 

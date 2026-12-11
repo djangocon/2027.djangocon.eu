@@ -808,10 +808,66 @@
 }
 
 .sponsor-row {
-  display: flex;
+  --sponsor-columns: 3;
+
+  // A grid of content-sized columns: at most three sponsors to a row, each
+  // column only as wide as its logo, so small logos sit close together
+  // instead of floating in wide, equal slots.
+  display: grid;
+  grid-template-columns: repeat(var(--sponsor-columns), max-content);
   justify-content: center;
-  gap: 60px;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px 48px;
+
+  // A tier with fewer sponsors gets fewer columns, so an empty track (and
+  // its gap) does not pull a centred row off-centre.
+  &:has(> :nth-child(2):last-child) {
+    --sponsor-columns: 2;
+  }
+
+  &:has(> :only-child) {
+    --sponsor-columns: 1;
+  }
+}
+
+// sponsors page: everything flush left, in the same reading column as the
+// page title and intro text above it
+.sponsors-grid {
+  align-items: flex-start;
+  margin-inline: auto;
+  max-width: $reading-width;
+  text-align: left;
+  width: 100%;
+
+  .sponsor-row {
+    justify-content: start;
+    align-items: start;
+  }
+
+  .sponsor-logo {
+    justify-content: flex-start;
+  }
+}
+
+// sponsors page: logo with an optional short text under it, as wide as that
+// sponsor's own column
+.sponsor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  &:has(.sponsor-description) {
+    // three of these and their gaps still fit the reading column
+    width: 320px;
+    max-width: 100%;
+  }
+}
+
+.sponsor-description {
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin: 0;
 }
 
 .sponsors-categories {
@@ -831,7 +887,9 @@
   justify-content: center;
 
   // The width/height attributes only reserve the aspect ratio; the box itself
-  // is set by the max-height caps below.
+  // is set by the max-height caps below, and no logo grows past 200px wide.
+  max-width: 200px;
+
   img {
     height: auto;
     max-height: 50px;
@@ -867,8 +925,13 @@
 
 @media (max-width: 990px) {
   .sponsor-row {
-    flex-direction: column;
-    gap: 40px;
+    --sponsor-columns: 2;
+  }
+}
+
+@media (max-width: 576px) {
+  .sponsor-row {
+    grid-template-columns: minmax(0, max-content);
   }
 }
 
@@ -894,12 +957,12 @@
 }
 
 .logo-normal {
-  max-width: 2000px;
+  max-width: 100%; // never wider than its column
   height: auto;
 }
 
 .logo-small {
-  max-width: 150px;
+  max-width: min(150px, 100%);
   height: auto;
 }
 

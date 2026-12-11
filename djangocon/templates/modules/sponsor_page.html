@@ -9,21 +9,24 @@
       <p class="sponsors-categories">{{ category }}</p>
       <div class="sponsor-row">
         {% for sponsor in sponsors_list %}
-          <a href="{{ sponsor.url }}"
-             target="_blank"
-             rel="noopener"
-             class="sponsor-logo">
-            <img src="{% static sponsor.logo %}"
-                 alt="{{ sponsor.name }}"
-                 class="{{ sponsor.size_class|default:'logo-normal' }}{% if sponsor.logo_dark %} sponsor-logo__light{% endif %}{% if sponsor.filter %} sponsor-logo__invert{% endif %}"
-                 {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
-            {% if sponsor.logo_dark %}
-              <img src="{% static sponsor.logo_dark %}"
+          <div class="sponsor-card">
+            <a href="{{ sponsor.url }}"
+               target="_blank"
+               rel="noopener"
+               class="sponsor-logo">
+              <img src="{% static sponsor.logo %}"
                    alt="{{ sponsor.name }}"
-                   class="{{ sponsor.size_class|default:'logo-normal' }} sponsor-logo__dark"
+                   class="{{ sponsor.size_class|default:'logo-normal' }}{% if sponsor.logo_dark %} sponsor-logo__light{% endif %}{% if sponsor.filter %} sponsor-logo__invert{% endif %}"
                    {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
-            {% endif %}
-          </a>
+              {% if sponsor.logo_dark %}
+                <img src="{% static sponsor.logo_dark %}"
+                     alt="{{ sponsor.name }}"
+                     class="{{ sponsor.size_class|default:'logo-normal' }} sponsor-logo__dark"
+                     {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
+              {% endif %}
+            </a>
+            {% if sponsor.description %}<p class="sponsor-description">{{ sponsor.description }}</p>{% endif %}
+          </div>
         {% endfor %}
       </div>
     {% endfor %}
