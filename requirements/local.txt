@@ -11,6 +11,6 @@ Pillow==13.0.0  # https://github.com/python-pillow/Pillow
 
 # Code quality
 # ------------------------------------------------------------------------------
-ruff==0.17.6  # replaces black + isort + flake8 + pyupgrade
-djlint==1.54.5  # https://github.com/Riverside-Healthcare/djLint
+ruff==0.17.7  # replaces black + isort + flake8 + pyupgrade
+djlint==1.54.9 # https://github.com/Riverside-Healthcare/djLint
 pre-commit==4.7.0  # https://github.com/pre-commit/pre-commit
