@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from django.test import Client
 from django.utils import timezone
+from django.utils.text import slugify
 
 from djangocon.site.management.commands.fetch_schedule import from_export
 from djangocon.site.management.commands.fetch_schedule import from_featured
@@ -91,19 +92,29 @@ EXPORT = {
 }
 
 
+def _content_with_schedule(tmp_path, settings, data: dict) -> Path:
+    root = tmp_path / "content"
+    shutil.copytree(content_dir(), root)
+    (root / "schedule.json").write_text(json.dumps(data), encoding="utf-8")
+    settings.CONTENT_DIR = root
+    return root
+
+
 @pytest.fixture
 def released(tmp_path, settings):
     """A copy of the content tree with a published timetable in schedule.json."""
-    root = tmp_path / "content"
-    shutil.copytree(content_dir(), root)
     data = from_export(EXPORT)
     for session in data["sessions"]:
         for speaker in session["speakers"]:
             speaker.pop("avatar_url")
             speaker["avatar"] = ""
-    (root / "schedule.json").write_text(json.dumps(data), encoding="utf-8")
-    settings.CONTENT_DIR = root
-    return root
+    return _content_with_schedule(tmp_path, settings, data)
+
+
+@pytest.fixture
+def unreleased(tmp_path, settings):
+    """A copy of the content tree with only the featured talks in schedule.json."""
+    return _content_with_schedule(tmp_path, settings, from_featured(FEATURED_PAGE, "https://pretalx.example/djc/"))
 
 
 class TestPretalxImport:
@@ -256,6 +267,7 @@ class TestEventPhase:
         settings.DEBUG = True
         assert text in client.get(f"/?now={moment}").content.decode()
 
+    @pytest.mark.usefixtures("unreleased")
     def test_hero_links_the_talks_before_the_timetable(self, client: Client, settings):
         settings.DEBUG = True
         html = client.get("/?now=2026-12-08T12:00").content.decode()
@@ -401,9 +413,9 @@ class TestTypeFilter:
         types = get_schedule().types
         assert len(types) > 1
         for session_type in types:
-            assert f'data-filter-type="{session_type.lower()}"' in html
+            assert f'data-filter-type="{slugify(session_type)}"' in html
 
     def test_cards_carry_the_class_the_filter_matches(self, client: Client):
         html = client.get("/talks/schedule/").content.decode()
         for session_type in get_schedule().types:
-            assert f"session-card--{session_type.lower()}" in html
+            assert f"session-card--{slugify(session_type)}" in html
