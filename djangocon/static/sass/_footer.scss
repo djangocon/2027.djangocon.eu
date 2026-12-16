@@ -72,6 +72,17 @@ footer {
       }
     }
 
+    // The deployed commit: there for whoever needs it, quiet for everyone else.
+    .footer-version {
+      font-size: 0.75rem;
+      opacity: 0.7;
+
+      code {
+        color: inherit;
+        font-size: inherit;
+      }
+    }
+
     a {
       color: #fff;
       font-weight: 700;
