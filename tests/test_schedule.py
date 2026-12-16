@@ -266,6 +266,21 @@ class TestEventPhase:
         assert "Browse the talks" in html
         assert "See the schedule" not in html
 
+    @pytest.mark.parametrize("moment", ["2027-02-18T11:00", "2027-03-01T11:00"])
+    def test_later_heroes_keep_the_height_with_an_inert_ghost(self, client: Client, settings, moment):
+        """The invisible copy of the "before" hero that holds the height (modules/hero_before.html)."""
+        settings.DEBUG = True
+        html = client.get(f"/?now={moment}").content.decode()
+        start = html.index('<div class="hero-ghost" aria-hidden="true">')
+        ghost = html[start : html.index('<div class="hero-copy">', start)]
+        assert "Five days of talks" in ghost
+        for live in ("<h1", "<a ", "data-countdown", 'role="timer"'):
+            assert live not in ghost
+
+    def test_the_before_hero_has_no_ghost(self, client: Client, settings):
+        settings.DEBUG = True
+        assert "hero-ghost" not in client.get("/?now=2026-12-08T12:00").content.decode()
+
     @pytest.mark.usefixtures("released")
     def test_hero_links_the_timetable_once_it_is_out(self, client: Client, settings):
         settings.DEBUG = True

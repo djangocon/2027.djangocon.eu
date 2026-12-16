@@ -128,7 +128,9 @@
 // its own, so (unlike the plain-Anton headings below) this deliberately
 // does not force text-transform: uppercase, which would just flatten the
 // font's small-caps glyphs into plain full-height capitals.
-.hero-content h1 {
+// .hero-title, not h1: the invisible copy behind the later phases' hero is a
+// <p> (the page keeps one h1) and must be set exactly like the real title.
+.hero-content .hero-title {
   font-family: var(--font-hero);
   font-size: 5rem;
   line-height: 1.1;
@@ -227,7 +229,7 @@
 }
 
 @media (max-width: 991px) {
-  .hero-content h1 {
+  .hero-content .hero-title {
     font-size: 3rem;
   }
 }
@@ -237,7 +239,7 @@
     padding-top: 2rem;
   }
 
-  .hero-content h1 {
+  .hero-content .hero-title {
     font-size: 2.25rem;
   }
 
@@ -248,36 +250,26 @@
 
 // One hero height in every phase. Before the conference the copy is title,
 // date, countdown and two buttons; during and after it there is no
-// countdown, and the mountain would climb ~100px. So the later phases keep
-// the room the "before" copy takes at each width. The widths below 768px are
-// where that copy wraps: the two buttons stack at 582px, the title takes a
-// third line at 458px and a fourth at 389px. Measured December 2026;
-// re-measure if the "before" copy changes. A taller "on now" panel during the
-// conference still grows the hero rather than being cut off. The installed
-// app shows its own screen in conference week, without this hero.
+// countdown, and the mountain would climb ~100px. So the later phases draw
+// the "before" copy again, invisible (.hero-ghost, modules/hero_before.html),
+// in the same grid cell as their own (.hero-copy): the cell is as tall as
+// the taller of the two, at every width, whatever either says. A taller
+// "on now" panel during the conference still grows the hero rather than
+// being cut off. The installed app shows its own screen in conference week,
+// without this hero.
 .hero-section--during .hero-content,
 .hero-section--after .hero-content {
-  min-height: 414px;
+  display: grid;
+}
 
-  @media (max-width: 991px) {
-    min-height: 344px;
-  }
+.hero-ghost,
+.hero-copy {
+  grid-area: 1 / 1;
+  align-self: start;
+}
 
-  @media (max-width: 768px) {
-    min-height: 293px;
-  }
-
-  @media (max-width: 582px) {
-    min-height: 359px;
-  }
-
-  @media (max-width: 458px) {
-    min-height: 398px;
-  }
-
-  @media (max-width: 389px) {
-    min-height: 438px;
-  }
+.hero-ghost {
+  visibility: hidden;
 }
 // end of hero section
 
