@@ -65,9 +65,10 @@ $overlay-heavy: rgba(0, 0, 0, 0.6);
 
 $font-main: 'Lato', sans-serif; // body and UI
 $font-display: 'Anton', sans-serif; // section headings, ticket tier labels
-$font-hero: 'Anton SC', sans-serif; // hero headline + nav links only — confirmed
-// against Figma nodes 5:11 (hero) and 5:50 (nav "Talks"); every other heading
-// (GRAB YOUR TICKET, SPONSORS, RUN BY THE COMMUNITY...) came back plain Anton.
+// Hero headline + nav links only. Confirmed against Figma nodes 5:11 (hero)
+// and 5:50 (nav "Talks"); every other heading (GRAB YOUR TICKET, SPONSORS,
+// RUN BY THE COMMUNITY...) came back plain Anton.
+$font-hero: 'Anton SC', sans-serif;
 $font-numeric: 'Lexend Deca', sans-serif; // ticket price numbers only
 $font-alt: 'Manrope', sans-serif; // secondary accent face
 
