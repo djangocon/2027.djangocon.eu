@@ -94,9 +94,9 @@ class TestNeedToKnow:
 class TestStandalonePreview:
     def test_offered_only_with_debug(self, client: Client, settings):
         settings.DEBUG = True
-        assert "preview-standalone" in client.get("/").content.decode()
+        assert "data-preview-tools" in client.get("/").content.decode()
         settings.DEBUG = False
-        assert "preview-standalone" not in client.get("/").content.decode()
+        assert "data-preview-tools" not in client.get("/").content.decode()
 
 
 class TestDebugBar:

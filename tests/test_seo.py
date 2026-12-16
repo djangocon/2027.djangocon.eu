@@ -4,6 +4,7 @@ import json
 import re
 import shutil
 from http import HTTPStatus
+from pathlib import Path
 
 import pytest
 from django.contrib.staticfiles import finders
@@ -104,9 +105,7 @@ class TestAnalytics:
         settings.GA4_MEASUREMENT_ID = "G-TESTID1234"
         html = client.get("/").content.decode()
         head = html[: html.index("</head>")]
-        assert "window.djcConsent" in head
-        # escapejs encodes the hyphen, which JS decodes back to "G-TESTID1234".
-        assert "G\\u002DTESTID1234" in head
+        assert re.search(r'<script src="[^"]*consent\.min\.js"\s+data-measurement-id="G-TESTID1234"', head)
 
     def test_banner_markup_is_in_the_body(self, client: Client, settings):
         """A <div> cannot live in <head>, so the UI half goes after it."""
@@ -114,17 +113,13 @@ class TestAnalytics:
         html = client.get("/").content.decode()
         assert html.index('id="cookie-banner"') > html.index("</head>")
 
-    def test_inline_scripts_carry_no_comments(self, client: Client, settings):
-        """Explanatory comments belong in the template, not in what the browser is served.
-
-        {% comment %} blocks are stripped server-side; a // comment inside the
-        <script> is not, and shows up in view-source.
-        """
+    def test_no_inline_scripts(self, client: Client, settings):
+        """The Content-Security-Policy allows scripts from files only; JSON data blocks are not run."""
         settings.GA4_MEASUREMENT_ID = "G-TESTID1234"
-        html = client.get("/").content.decode()
-        for block in re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.S):
-            for line in block.splitlines():
-                assert not line.strip().startswith(("//", "/*")), f"comment served to browser: {line.strip()}"
+        for path in ContentSitemap().items():
+            html = client.get(path).content.decode()
+            for attributes in re.findall(r"<script\b([^>]*)>", html):
+                assert "src=" in attributes or 'type="application/' in attributes, f"inline script on {path}"
 
     def test_no_noscript_fallback(self, client: Client, settings):
         """That is a GTM pattern; GA4 measures only in JS, so it would be dead markup."""
@@ -138,35 +133,32 @@ class TestAnalytics:
 
 
 class TestTicketLinkTracking:
-    """Clicks through to the Pretix shop, measured as select_ticket_link."""
+    """Clicks through to the Pretix shop, measured as select_ticket_link (static/js/consent.js)."""
 
-    def test_tracker_is_set_up_when_configured(self, client: Client, settings):
-        settings.GA4_MEASUREMENT_ID = "G-TESTID1234"
-        html = client.get("/").content.decode()
-        assert "select_ticket_link" in html
+    SCRIPT = Path(finders.find("js/consent.js")).read_text(encoding="utf-8")
+
+    def test_tracker_is_part_of_the_consent_script(self):
+        assert "select_ticket_link" in self.SCRIPT
 
     def test_absent_when_no_measurement_id_is_configured(self, client: Client, settings):
-        """No tag means nothing to report to, so the listener must not ship either."""
+        """No tag means nothing to report to, so the script must not ship either."""
         settings.GA4_MEASUREMENT_ID = ""
-        assert "select_ticket_link" not in client.get("/").content.decode()
+        assert "consent.min.js" not in client.get("/").content.decode()
 
     def test_matches_the_configured_shop_host(self, client: Client, settings):
         settings.GA4_MEASUREMENT_ID = "G-TESTID1234"
         settings.PRETIX_HOST = "pretix.example.org"
         html = client.get("/").content.decode()
-        assert "const PRETIX_HOST = 'pretix.example.org'" in html
+        assert 'data-pretix-host="pretix.example.org"' in html
 
-    def test_sends_the_hit_by_beacon(self, client: Client, settings):
+    def test_sends_the_hit_by_beacon(self):
         """A plain request would be cancelled when the click navigates away."""
-        settings.GA4_MEASUREMENT_ID = "G-TESTID1234"
-        assert "'beacon'" in client.get("/").content.decode()
+        assert "'beacon'" in self.SCRIPT
 
-    def test_does_not_use_the_ecommerce_funnel_events(self, client: Client, settings):
+    def test_does_not_use_the_ecommerce_funnel_events(self):
         """The purchase happens on Pretix, so we cannot honestly report a checkout."""
-        settings.GA4_MEASUREMENT_ID = "G-TESTID1234"
-        html = client.get("/").content.decode()
-        assert "begin_checkout" not in html
-        assert "purchase" not in html
+        assert "begin_checkout" not in self.SCRIPT
+        assert "purchase" not in self.SCRIPT
 
     def test_the_home_page_actually_links_to_that_host(self, client: Client, settings):
         """The tracker matches on the host, so a drifted link would go unmeasured."""

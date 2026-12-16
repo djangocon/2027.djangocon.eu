@@ -6,6 +6,7 @@ from django.views import defaults as default_views
 from django.views.generic import RedirectView
 
 from djangocon.site import views
+from djangocon.site.security_headers import csp_report
 from djangocon.site.sitemaps import SITEMAPS
 
 urlpatterns = [
@@ -41,3 +42,4 @@ if settings.DEBUG:
         path("404/", default_views.page_not_found, kwargs={"exception": Exception("Page not Found")}),
         path("500/", default_views.server_error),
     ]
+    urlpatterns.insert(0, path("csp-report/", csp_report))

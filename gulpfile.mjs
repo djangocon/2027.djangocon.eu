@@ -84,7 +84,9 @@ function styles() {
 
 // Javascript minification
 function scripts() {
-  return src(`${paths.js}/project.js`)
+  return src(
+    ['project', 'head', 'consent'].map((name) => `${paths.js}/${name}.js`),
+  )
     .pipe(plumber()) // Checks for errors
     .pipe(uglify()) // Minifies the js
     .pipe(rename({ suffix: '.min' }))
@@ -147,6 +149,14 @@ function initBrowserSync() {
             proxyReq.setHeader('Host', req.headers.host);
           },
         ],
+      },
+      // The default snippet is an inline script, which the CSP refuses.
+      snippetOptions: {
+        rule: {
+          match: /<\/head>/i,
+          fn: (snippet, match) =>
+            `<script async src="/browser-sync/browser-sync-client.js"></script>${match}`,
+        },
       },
     },
   );

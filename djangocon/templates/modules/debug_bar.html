@@ -6,9 +6,20 @@
   while clicking around; a ?now= in the URL still wins for that one page.
   "Installed app" makes this tab behave as the PWA (the companion layout in
   conference week, no install button); it lasts for the tab, like
-  ?standalone=1. Its CSS and JS live here so none of it reaches production.
+  ?standalone=1.
+
+  Its CSS and JS are files in static/debug/, not inline, so the
+  Content-Security-Policy is the same here as in production. Only this
+  template links them, and it is only rendered with DEBUG on.
 {% endcomment %}
-<details class="debug-bar" data-debug-bar>
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'debug/debug_bar.css' %}" />
+<script defer src="{% static 'debug/debug_bar.js' %}"></script>
+<details class="debug-bar"
+         data-debug-bar
+         data-cookie="{{ preview_now_cookie }}"
+         data-current="{{ event_now_override|slice:':16' }}">
   <summary>
     Preview · <strong>{{ event_phase }}</strong>
     {% if event_now_override %}
@@ -47,138 +58,3 @@
     </label>
   </div>
 </details>
-<style>
-  .debug-bar {
-    position: fixed;
-    left: 0.75rem;
-    bottom: 0.75rem;
-    z-index: 2000;
-    max-width: min(26rem, calc(100vw - 1.5rem));
-    background: #111;
-    color: #eee;
-    border: 1px solid #444;
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-    font: 13px/1.4 system-ui, sans-serif;
-  }
-
-  /* Clear of the companion tab bar in the installed-app layout. */
-  .is-companion .debug-bar {
-    bottom: calc(5rem + env(safe-area-inset-bottom));
-  }
-
-  .debug-bar summary {
-    cursor: pointer;
-    padding: 0.4rem 0.7rem;
-    user-select: none;
-  }
-
-  .debug-bar strong {
-    color: #ffcc4d;
-    font-weight: 600;
-  }
-
-  .debug-bar-body {
-    display: grid;
-    gap: 0.6rem;
-    padding: 0 0.7rem 0.7rem;
-  }
-
-  .debug-bar-presets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-  }
-
-  .debug-bar button {
-    background: #2a2a2a;
-    color: #eee;
-    border: 1px solid #555;
-    border-radius: 4px;
-    padding: 0.2rem 0.5rem;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .debug-bar button:hover,
-  .debug-bar button[aria-pressed='true'] {
-    background: #ffcc4d;
-    border-color: #ffcc4d;
-    color: #111;
-  }
-
-  .debug-bar-custom {
-    display: flex;
-    gap: 0.4rem;
-    align-items: end;
-  }
-
-  .debug-bar-custom label {
-    display: grid;
-    flex: 1;
-  }
-
-  .debug-bar input[type='datetime-local'] {
-    background: #222;
-    color: #eee;
-    border: 1px solid #555;
-    border-radius: 4px;
-    padding: 0.15rem 0.3rem;
-    font: inherit;
-    color-scheme: dark;
-  }
-
-  .debug-bar-app {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 0.4rem;
-    cursor: pointer;
-  }
-
-  .debug-bar-app small {
-    grid-column: 2;
-    color: #999;
-  }
-</style>
-<script>
-  (() => {
-    const bar = document.querySelector('[data-debug-bar]');
-    const cookie = '{{ preview_now_cookie }}';
-    const current = '{{ event_now_override|slice:":16" }}';
-
-    // Reload without a ?now= (it would beat the cookie) and without the
-    // ?standalone= the old preview links carry (sessionStorage has it now).
-    const reload = () => {
-      const url = new URL(location.href);
-      url.searchParams.delete('now');
-      url.searchParams.delete('standalone');
-      location.replace(url);
-    };
-    const setNow = (value) => {
-      document.cookie = value ?
-        `${cookie}=${value}; path=/; SameSite=Lax` :
-        `${cookie}=; path=/; max-age=0; SameSite=Lax`;
-      reload();
-    };
-
-    bar.open = localStorage.getItem('debug-bar-open') === '1';
-    bar.addEventListener('toggle', () => localStorage.setItem('debug-bar-open', bar.open ? '1' : '0'));
-
-    bar.querySelectorAll('[data-debug-now]').forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.debugNow === current));
-      btn.addEventListener('click', () => setNow(btn.dataset.debugNow));
-    });
-    bar.querySelector('[data-debug-form]').addEventListener('submit', (event) => {
-      event.preventDefault();
-      setNow(event.target.elements.now.value);
-    });
-
-    const app = bar.querySelector('[data-debug-standalone]');
-    app.checked = 'previewStandalone' in document.documentElement.dataset;
-    bar.querySelector('[data-debug-app]').hidden = !app.checked;
-    app.addEventListener('change', () => {
-      sessionStorage.setItem('preview-standalone', app.checked ? '1' : '0');
-      reload();
-    });
-  })();
-</script>

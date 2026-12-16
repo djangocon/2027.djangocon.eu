@@ -4,9 +4,11 @@
 {# data-now: a ?now= preview moment (DEBUG only, see context_processors.request_now). #}
 {# data-sw: the service worker to register (production only, see views.service_worker). #}
 {# data-phase: before / during / after the conference (context_processors.event_clock). #}
+{# data-preview-tools: DEBUG only; lets head.js honour ?standalone=1 and the debug bar. #}
 <html lang="en"
       data-phase="{{ event_phase }}"
       {% if event_now_override %}data-now="{{ event_now_override }}"{% endif %}
+      {% if preview_tools %}data-preview-tools{% endif %}
       {% if offline_support %}data-sw="{% url 'service_worker' %}"{% endif %}>
   <head>
     <meta charset="utf-8" />
@@ -103,39 +105,12 @@
       {# builds are what gets served; the plain files are kept for reading diffs. #}
       <link href="{% static 'css/project.min.css' %}" rel="stylesheet" />
     {% endblock css %}
-    {# Sets the theme before first paint so there's no light->dark flash; #}
-    {# project.js only needs to handle the toggle click from here on. #}
-    {# Default follows the OS preference; a toggle choice is remembered. #}
     <meta name="color-scheme" content="light dark" />
-    <script>
-      (() => {
-        let stored = null;
-        try {
-          stored = localStorage.getItem('theme');
-        } catch (e) {}
-        const theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', theme);
-      })();
-    </script>
-    {# Companion mode (_companion.scss): the installed app during conference week. #}
-    {# Decided before first paint, like the theme, so the marketing layout never flashes. #}
-    <script>
-      (() => {
-        const root = document.documentElement;
-        let standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-        {% if preview_tools %}
-        try {
-          const flag = new URLSearchParams(location.search).get('standalone');
-          if (flag !== null) sessionStorage.setItem('preview-standalone', flag);
-          if (sessionStorage.getItem('preview-standalone') === '1') {
-            standalone = true;
-            root.dataset.previewStandalone = ''; // project.js treats the tab as installed
-          }
-        } catch (e) {}
-        {% endif %}
-        if (standalone && root.dataset.phase === 'during') root.classList.add('is-companion');
-      })();
-    </script>
+    {# The theme and companion mode (the installed app in conference week), #}
+    {# set before first paint so neither flashes in: deliberately not defer. #}
+    {# There are no inline scripts: the Content-Security-Policy is #}
+    {# script-src 'self' (see djangocon/site/csp.py). #}
+    <script src="{% static 'js/head.min.js' %}"></script>
     {% block javascript %}
       {# vendors.js is Bootstrap's bundle (includes Popper). #}
       <script defer src="{% static 'js/vendors.min.js' %}"></script>
