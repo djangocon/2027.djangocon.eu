@@ -64,6 +64,14 @@ function styles() {
       // includePaths is called loadPaths.
       sass({
         loadPaths: [paths.sass, paths.vendorsRoot],
+        // Bootstrap 5.3's own SCSS uses what Dart Sass 3 will drop (global
+        // functions, red()/green()/blue(), the old if()): ~285 warnings a
+        // build that are not ours to fix. quietDeps hides warnings inside
+        // files loaded from node_modules; ours still show.
+        quietDeps: true,
+        // _bootstrap.scss has to @import Bootstrap: 5.3 cannot be loaded
+        // with @use, which needs Bootstrap 6. Drop this when upgrading.
+        silenceDeprecations: ['import'],
       }).on('error', sass.logError),
     )
     .pipe(plumber()) // Checks for errors

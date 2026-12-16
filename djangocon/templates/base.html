@@ -125,7 +125,10 @@
         try {
           const flag = new URLSearchParams(location.search).get('standalone');
           if (flag !== null) sessionStorage.setItem('preview-standalone', flag);
-          standalone = standalone || sessionStorage.getItem('preview-standalone') === '1';
+          if (sessionStorage.getItem('preview-standalone') === '1') {
+            standalone = true;
+            root.dataset.previewStandalone = ''; // project.js treats the tab as installed
+          }
         } catch (e) {}
         {% endif %}
         if (standalone && root.dataset.phase === 'during') root.classList.add('is-companion');
@@ -157,6 +160,9 @@
     {% endif %}
     {% if ga4_measurement_id %}
       {% include "modules/analytics_banner.html" %}
+    {% endif %}
+    {% if preview_tools %}
+      {% include "modules/debug_bar.html" %}
     {% endif %}
   </body>
 </html>

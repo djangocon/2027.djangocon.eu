@@ -245,6 +245,40 @@
     margin-top: 1rem;
   }
 }
+
+// One hero height in every phase. Before the conference the copy is title,
+// date, countdown and two buttons; during and after it there is no
+// countdown, and the mountain would climb ~100px. So the later phases keep
+// the room the "before" copy takes at each width. The widths below 768px are
+// where that copy wraps: the two buttons stack at 582px, the title takes a
+// third line at 458px and a fourth at 389px. Measured December 2026;
+// re-measure if the "before" copy changes. A taller "on now" panel during the
+// conference still grows the hero rather than being cut off. The installed
+// app shows its own screen in conference week, without this hero.
+.hero-section--during .hero-content,
+.hero-section--after .hero-content {
+  min-height: 414px;
+
+  @media (max-width: 991px) {
+    min-height: 344px;
+  }
+
+  @media (max-width: 768px) {
+    min-height: 293px;
+  }
+
+  @media (max-width: 582px) {
+    min-height: 359px;
+  }
+
+  @media (max-width: 458px) {
+    min-height: 398px;
+  }
+
+  @media (max-width: 389px) {
+    min-height: 438px;
+  }
+}
 // end of hero section
 
 // About section styles — flat two-column layout on the page background, no
