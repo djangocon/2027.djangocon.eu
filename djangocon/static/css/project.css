@@ -8048,6 +8048,41 @@ h2 {
     margin-top: 1rem;
   }
 }
+.hero-section--during .hero-content,
+.hero-section--after .hero-content {
+  min-height: 414px;
+}
+@media (max-width: 991px) {
+  .hero-section--during .hero-content,
+  .hero-section--after .hero-content {
+    min-height: 344px;
+  }
+}
+@media (max-width: 768px) {
+  .hero-section--during .hero-content,
+  .hero-section--after .hero-content {
+    min-height: 293px;
+  }
+}
+@media (max-width: 582px) {
+  .hero-section--during .hero-content,
+  .hero-section--after .hero-content {
+    min-height: 359px;
+  }
+}
+@media (max-width: 458px) {
+  .hero-section--during .hero-content,
+  .hero-section--after .hero-content {
+    min-height: 398px;
+  }
+}
+@media (max-width: 389px) {
+  .hero-section--during .hero-content,
+  .hero-section--after .hero-content {
+    min-height: 438px;
+  }
+}
+
 .about-container {
   display: -webkit-box;
   display: -ms-flexbox;
