@@ -31,7 +31,7 @@ repos:
         types: [text]
         additional_dependencies: ['prettier@3.10.3']
         args: ['--tab-width', '2', '--single-quote', '--log-level', 'warn']
-        exclude: '^djangocon/templates/'
+        exclude: '^djangocon/(templates/|content/schedule\.json$)'
 
   - repo: https://github.com/adamchainz/django-upgrade
     rev: '1.33.0'
