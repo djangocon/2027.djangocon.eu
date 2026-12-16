@@ -206,14 +206,19 @@ class TestCalendar:
             assert len(part.encode()) <= ics.LINE_LIMIT
 
 
-class TestFeaturedSessions:
-    """Before the timetable, the committed schedule.json holds pretalx's featured list."""
+class TestCommittedSchedule:
+    """The committed schedule.json: pretalx's featured list, then the published timetable.
+
+    The Schedule workflow runs these against what it just fetched, so they must
+    pass in both states, or the timetable's release would never open a PR.
+    """
 
     def test_schedule_page_lists_them(self, client: Client):
         schedule = get_schedule()
         html = client.get("/talks/schedule/").content.decode()
-        assert schedule.sessions, "content/schedule.json should hold the featured sessions"
-        assert 'class="session-grid"' in html
+        assert schedule.sessions, "content/schedule.json should hold the sessions"
+        layout = "schedule--timetable" if schedule.is_released else 'class="session-grid"'
+        assert layout in html
         assert f'href="/talks/{schedule.sessions[0].code}/"' in html
 
     def test_every_session_has_a_share_card(self):
