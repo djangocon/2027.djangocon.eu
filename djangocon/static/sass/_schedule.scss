@@ -381,15 +381,22 @@ $time-column: 4.5rem;
   padding-top: $space-sm;
 }
 
-// "My schedule": only starred sessions, and no empty time rows between them.
-.schedule.is-filtered-mine {
-  .session-card:not(.is-starred),
-  .schedule-slot-sessions > :not(:has(.is-starred)),
-  .schedule-slot:not(:has(.is-starred)),
-  .schedule-day:not(:has(.is-starred)),
+// Filters (my schedule, session type): project.js marks the cards left out
+// with .is-out; rows, days and room headers with nothing left go too.
+.schedule.is-filtering {
+  .session-card.is-out,
+  .schedule-slot-sessions > :not(:has(.session-card:not(.is-out))),
+  .schedule-slot:not(:has(.session-card:not(.is-out))),
+  .schedule-day:not(:has(.session-card:not(.is-out))),
   .schedule-rooms {
     display: none;
   }
+}
+
+.schedule-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2xs;
 }
 
 @media (max-width: $bp-md) {
@@ -543,6 +550,54 @@ $time-column: 4.5rem;
 .content-container .speaker--compact .speaker-photo {
   font-size: $text-sm;
   width: 3.5rem;
+}
+
+.speaker-list {
+  list-style: none;
+  margin: $space-lg 0 0;
+  padding: 0;
+
+  .speaker {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: $space-lg;
+    scroll-margin-top: 8rem;
+  }
+
+  .speaker-name {
+    font-size: $text-xl;
+    text-align: start;
+  }
+
+  .speaker:target .speaker-photo {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+.speaker-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2xs;
+  list-style: none;
+  margin: 0 0 $space-sm;
+  padding: 0;
+
+  .session-type {
+    font-size: $text-xs;
+    margin-right: $space-2xs;
+  }
+
+  a {
+    color: var(--ink);
+    font-weight: $weight-bold;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+  }
 }
 
 .talk-source {

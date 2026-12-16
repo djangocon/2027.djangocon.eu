@@ -153,7 +153,9 @@
                       aria-hidden="true">{{ speaker.name|initials }}</span>
               {% endif %}
               <div>
-                <h3 class="speaker-name">{{ speaker.name }}</h3>
+                <h3 class="speaker-name">
+                  <a href="{% url 'subpage' 'talks' 'speakers' %}#{{ speaker.name|slugify }}">{{ speaker.name }}</a>
+                </h3>
                 {% if speaker.biography %}{{ speaker.biography|linebreaks }}{% endif %}
               </div>
             </div>

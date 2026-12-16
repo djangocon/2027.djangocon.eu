@@ -216,6 +216,11 @@ class Schedule:
         return tuple(days)
 
     @cached_property
+    def types(self) -> tuple[str, ...]:
+        """The session types (Talk, Workshop, ...), for the schedule's filter."""
+        return tuple(sorted({session.type for session in self.sessions if session.type}))
+
+    @cached_property
     def speakers(self) -> tuple[Speaker, ...]:
         """Every speaker once, those with a photo first, then by name."""
         seen: dict[str, Speaker] = {}
@@ -223,6 +228,19 @@ class Schedule:
             for speaker in session.speakers:
                 seen.setdefault(speaker.code or speaker.name, speaker)
         return tuple(sorted(seen.values(), key=lambda s: (not s.avatar, s.name.casefold())))
+
+    @cached_property
+    def lineup(self) -> tuple[tuple[Speaker, tuple[Session, ...]], ...]:
+        """Every speaker with their sessions, by name, for the speakers page."""
+        sessions: dict[str, list[Session]] = {}
+        people: dict[str, Speaker] = {}
+        for session in self.sessions:
+            for speaker in session.speakers:
+                key = speaker.code or speaker.name
+                people.setdefault(key, speaker)
+                sessions.setdefault(key, []).append(session)
+        order = sorted(people, key=lambda key: people[key].name.casefold())
+        return tuple((people[key], tuple(sessions[key])) for key in order)
 
 
 EMPTY = Schedule(sessions=(), rooms=(), source="featured")

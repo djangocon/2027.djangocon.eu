@@ -7,7 +7,8 @@
       "submenu": {
         "Call for Participation": "/talks/cfp/",
         "Selection Process": "/talks/selection_process/",
-        "Schedule": "/talks/schedule/"
+        "Schedule": "/talks/schedule/",
+        "Speakers": "/talks/speakers/"
       }
     },
     "Information": {

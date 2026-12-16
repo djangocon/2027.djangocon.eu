@@ -1,0 +1,39 @@
+{% load markdown_extras schedule_tags static %}
+
+{% get_schedule as schedule %}
+{% with title=content|meta:"title" parent=content|meta:"parent" %}
+  <div class="container" id="pages">
+    {% include "modules/page_title.html" %}
+    <div class="simple-content">{{ content.html|safe }}</div>
+    <ul class="speaker-list">
+      {% for speaker, sessions in schedule.lineup %}
+        <li class="speaker{% if not speaker.biography %} speaker--compact{% endif %}"
+            id="{{ speaker.name|slugify }}">
+          {% if speaker.avatar %}
+            <img src="{% static speaker.avatar %}"
+                 alt=""
+                 width="120"
+                 height="120"
+                 loading="lazy"
+                 decoding="async"
+                 class="speaker-photo" />
+          {% else %}
+            <span class="speaker-photo speaker-avatar--initials" aria-hidden="true">{{ speaker.name|initials }}</span>
+          {% endif %}
+          <div>
+            <h2 class="speaker-name">{{ speaker.name }}</h2>
+            <ul class="speaker-sessions">
+              {% for session in sessions %}
+                <li>
+                  {% if session.type %}<span class="session-type">{{ session.type }}</span>{% endif %}
+                  <a href="{% url 'talk' session.code %}">{{ session.title }}</a>
+                </li>
+              {% endfor %}
+            </ul>
+            {% if speaker.biography %}{{ speaker.biography|linebreaks }}{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endwith %}

@@ -372,3 +372,41 @@ def test_badge_page_is_in_the_menu(client: Client):
     html = client.get("/information/badge/").content.decode()
     assert "data-badge" in html
     assert 'href="/information/badge/"' in html
+
+
+class TestSpeakersPage:
+    def test_lists_every_speaker_with_their_sessions(self, client: Client):
+        schedule = get_schedule()
+        html = client.get("/talks/speakers/").content.decode()
+        for speaker, sessions in schedule.lineup:
+            assert speaker.name in html
+            for session in sessions:
+                assert f'href="/talks/{session.code}/"' in html
+
+    def test_a_speaker_with_two_sessions_is_listed_once(self, released):
+        lineup = get_schedule().lineup
+        names = [speaker.name for speaker, _ in lineup]
+        assert len(names) == len(set(names))
+
+    def test_is_in_the_talks_menu_and_the_sitemap(self, client: Client):
+        assert 'href="/talks/speakers/"' in client.get("/").content.decode()
+        assert "/talks/speakers/</loc>" in client.get("/sitemap.xml").content.decode()
+
+    def test_talk_pages_link_their_speakers_to_it(self, client: Client):
+        session = get_schedule().sessions[0]
+        html = client.get(f"/talks/{session.code}/").content.decode()
+        assert f'href="/talks/speakers/#{session.speakers[0].name.lower().replace(" ", "-")}"' in html
+
+
+class TestTypeFilter:
+    def test_one_button_per_session_type(self, client: Client):
+        html = client.get("/talks/schedule/").content.decode()
+        types = get_schedule().types
+        assert len(types) > 1
+        for session_type in types:
+            assert f'data-filter-type="{session_type.lower()}"' in html
+
+    def test_cards_carry_the_class_the_filter_matches(self, client: Client):
+        html = client.get("/talks/schedule/").content.decode()
+        for session_type in get_schedule().types:
+            assert f"session-card--{session_type.lower()}" in html

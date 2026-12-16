@@ -16,14 +16,16 @@
     location.replace(url);
   };
   const setNow = (value) => {
-    document.cookie = value ?
-      `${cookie}=${value}; path=/; SameSite=Lax` :
-      `${cookie}=; path=/; max-age=0; SameSite=Lax`;
+    document.cookie = value
+      ? `${cookie}=${value}; path=/; SameSite=Lax`
+      : `${cookie}=; path=/; max-age=0; SameSite=Lax`;
     reload();
   };
 
   bar.open = localStorage.getItem('debug-bar-open') === '1';
-  bar.addEventListener('toggle', () => localStorage.setItem('debug-bar-open', bar.open ? '1' : '0'));
+  bar.addEventListener('toggle', () =>
+    localStorage.setItem('debug-bar-open', bar.open ? '1' : '0'),
+  );
 
   bar.querySelectorAll('[data-debug-now]').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(btn.dataset.debugNow === current));

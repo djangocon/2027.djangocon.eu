@@ -28,6 +28,17 @@
                                                class="chip">{{ day.date|date:"D j" }}</a>{% endfor %}
             </nav>
           {% endif %}
+          {% if schedule.types|length > 1 %}
+            <div class="schedule-types" role="group" aria-label="Session type">
+              {% for type in schedule.types %}
+                <button type="button"
+                        class="chip chip--toggle"
+                        data-filter-type="{{ type|slugify }}"
+                        aria-pressed="false"
+                        hidden>{{ type }}s</button>
+              {% endfor %}
+            </div>
+          {% endif %}
           <div class="schedule-actions">
             {% include "modules/install_button.html" %}
             <button type="button"
@@ -47,6 +58,7 @@
         <p class="schedule-empty" data-mine-empty hidden>
           You have not starred anything yet. Tap the ★ on a session to add it to your schedule; it is saved in this browser only.
         </p>
+        <p class="schedule-empty" data-filter-empty hidden>No sessions match these filters.</p>
         {% if schedule.is_released %}
           {% for day in schedule.days %}
             <section class="schedule-day" id="{{ day.anchor }}">

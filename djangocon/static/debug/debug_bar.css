@@ -9,7 +9,9 @@
   border: 1px solid #444;
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-  font: 13px/1.4 system-ui, sans-serif;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
 }
 
 /* Clear of the companion tab bar in the installed-app layout. */

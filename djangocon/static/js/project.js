@@ -213,6 +213,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const filter = document.querySelector('[data-filter-mine]');
   const myCalendar = document.querySelector('[data-my-calendar]');
   const empty = document.querySelector('[data-mine-empty]');
+  const noMatch = document.querySelector('[data-filter-empty]');
+  const typeButtons = [...document.querySelectorAll('[data-filter-type]')];
+  const state = { mine: false, type: '' };
+
+  const applyFilters = () => {
+    if (!schedule) return;
+    const cards = [...schedule.querySelectorAll('.session-card')];
+    cards.forEach((card) => {
+      const typeOk = !state.type || card.classList.contains(`session-card--${state.type}`);
+      const mineOk = !state.mine || card.classList.contains('is-starred');
+      card.classList.toggle('is-out', !(typeOk && mineOk));
+    });
+    const filtering = state.mine || Boolean(state.type);
+    schedule.classList.toggle('is-filtering', filtering);
+    const mineEmpty = state.mine && djcStars.all().length === 0;
+    if (empty) empty.hidden = !mineEmpty;
+    if (noMatch) noMatch.hidden = !filtering || mineEmpty || cards.some((card) => !card.classList.contains('is-out'));
+  };
 
   const render = () => {
     buttons.forEach((btn) => {
@@ -230,9 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
       myCalendar.hidden = mine.length === 0;
       myCalendar.href = `${myCalendar.pathname}?talks=${encodeURIComponent(mine.join(','))}`;
     }
-    const filtering =
-      schedule && schedule.classList.contains('is-filtered-mine');
-    if (empty) empty.hidden = !(filtering && mine.length === 0);
+    applyFilters();
   };
 
   buttons.forEach((btn) => {
@@ -243,19 +259,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  const params = new URLSearchParams(window.location.search);
+
   if (filter && schedule) {
-    const setFilter = (on) => {
-      schedule.classList.toggle('is-filtered-mine', on);
+    const setMine = (on) => {
+      state.mine = on;
       filter.setAttribute('aria-pressed', String(on));
       render();
     };
     filter.hidden = false;
-    filter.addEventListener('click', () => {
-      setFilter(!schedule.classList.contains('is-filtered-mine'));
-    });
-    // /talks/schedule/?mine: the companion's "My schedule" tab.
-    if (new URLSearchParams(window.location.search).has('mine')) setFilter(true);
+    filter.addEventListener('click', () => setMine(!state.mine));
+    // ?mine: the companion's "My schedule" tab.
+    if (params.has('mine')) setMine(true);
   }
+
+  const setType = (type) => {
+    state.type = type;
+    typeButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.filterType === type)));
+    applyFilters();
+  };
+  typeButtons.forEach((btn) => {
+    btn.hidden = false;
+    btn.addEventListener('click', () => setType(state.type === btn.dataset.filterType ? '' : btn.dataset.filterType));
+  });
+  if (typeButtons.some((btn) => btn.dataset.filterType === params.get('type'))) setType(params.get('type'));
 
   render();
 });
