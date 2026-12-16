@@ -8173,8 +8173,12 @@ h2 {
   top: 7.125rem;
   z-index: 5;
 }
+.schedule-toolbar .chip {
+  padding-inline: 0.75rem;
+}
 
 .schedule-days,
+.schedule-types,
 .schedule-actions {
   display: -webkit-box;
   display: -ms-flexbox;
@@ -8287,18 +8291,8 @@ h2 {
 .schedule.is-filtering .session-card.is-out,
 .schedule.is-filtering .schedule-slot-sessions > :not(:has(.session-card:not(.is-out))),
 .schedule.is-filtering .schedule-slot:not(:has(.session-card:not(.is-out))),
-.schedule.is-filtering .schedule-day:not(:has(.session-card:not(.is-out))),
-.schedule.is-filtering .schedule-rooms {
+.schedule.is-filtering .schedule-day:not(:has(.session-card:not(.is-out))) {
   display: none;
-}
-
-.schedule-types {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -ms-flex-wrap: wrap;
-      flex-wrap: wrap;
-  gap: 0.5rem;
 }
 
 @media (max-width: 768px) {
@@ -8438,6 +8432,16 @@ h2 {
   color: var(--ink);
   font-size: 1.5rem;
   margin: 0 0 0.5rem;
+}
+.speaker-name a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.15em;
+}
+.speaker-name a:hover, .speaker-name a:focus-visible {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 .speaker--compact {
@@ -8588,6 +8592,16 @@ h2 {
 .talk-source {
   color: var(--text-subtle);
   font-size: 0.875rem;
+}
+.talk-source a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.15em;
+}
+.talk-source a:hover, .talk-source a:focus-visible {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 .talk-video {

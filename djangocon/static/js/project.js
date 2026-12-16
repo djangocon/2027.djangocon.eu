@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!buttons.length) return;
   const schedule = document.querySelector('[data-schedule]');
   const filter = document.querySelector('[data-filter-mine]');
-  const myCalendar = document.querySelector('[data-my-calendar]');
+  const calendar = document.querySelector('[data-calendar]');
   const empty = document.querySelector('[data-mine-empty]');
   const noMatch = document.querySelector('[data-filter-empty]');
   const typeButtons = [...document.querySelectorAll('[data-filter-type]')];
@@ -214,9 +214,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-star-count]').forEach((el) => {
       el.textContent = String(mine.length);
     });
-    if (myCalendar) {
-      myCalendar.hidden = mine.length === 0;
-      myCalendar.href = `${myCalendar.pathname}?talks=${encodeURIComponent(mine.join(','))}`;
+    if (calendar) {
+      const onlyMine = state.mine && mine.length > 0;
+      calendar.href = onlyMine ? `${calendar.pathname}?talks=${encodeURIComponent(mine.join(','))}` : calendar.pathname;
+      calendar.title = onlyMine ? 'The sessions in my schedule' : 'Every session';
     }
     applyFilters();
   };
