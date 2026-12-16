@@ -7,31 +7,34 @@
     <div class="simple-content">{{ content.html|safe }}</div>
     <ul class="speaker-list">
       {% for speaker, sessions in schedule.lineup %}
-        <li class="speaker{% if not speaker.biography %} speaker--compact{% endif %}"
-            id="{{ speaker.name|slugify }}">
-          {% if speaker.avatar %}
-            <img src="{% static speaker.avatar %}"
-                 alt=""
-                 width="120"
-                 height="120"
-                 loading="lazy"
-                 decoding="async"
-                 class="speaker-photo" />
-          {% else %}
-            <span class="speaker-photo speaker-avatar--initials" aria-hidden="true">{{ speaker.name|initials }}</span>
-          {% endif %}
-          <div>
-            <h2 class="speaker-name">{{ speaker.name }}</h2>
-            <ul class="speaker-sessions">
-              {% for session in sessions %}
-                <li>
-                  {% if session.type %}<span class="session-type">{{ session.type }}</span>{% endif %}
-                  <a href="{% url 'talk' session.code %}">{{ session.title }}</a>
-                </li>
-              {% endfor %}
-            </ul>
-            {% if speaker.biography %}{{ speaker.biography|linebreaks }}{% endif %}
+        <li class="speaker-entry" id="{{ speaker.name|slugify }}">
+          <div class="speaker-entry-head">
+            {% if speaker.avatar %}
+              <img src="{% static speaker.avatar %}"
+                   alt=""
+                   width="96"
+                   height="96"
+                   loading="lazy"
+                   decoding="async"
+                   class="speaker-entry-photo" />
+            {% else %}
+              <span class="speaker-entry-photo speaker-avatar--initials"
+                    aria-hidden="true">{{ speaker.name|initials }}</span>
+            {% endif %}
+            <h2 class="speaker-entry-name">{{ speaker.name }}</h2>
           </div>
+          <ul class="speaker-sessions">
+            {% for session in sessions %}
+              <li>
+                <a class="speaker-session{% if session.type %} speaker-session--{{ session.type|slugify }}{% endif %}"
+                   href="{% url 'talk' session.code %}">
+                  {% if session.type %}<span class="session-type">{{ session.type }}</span>{% endif %}
+                  <span class="speaker-session-title">{{ session.title }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+          {% if speaker.biography %}<div class="speaker-entry-bio">{{ speaker.biography|linebreaks }}</div>{% endif %}
         </li>
       {% endfor %}
     </ul>

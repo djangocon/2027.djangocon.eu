@@ -55,9 +55,7 @@
             {% endif %}
           </div>
         </div>
-        <p class="schedule-empty" data-mine-empty hidden>
-          You have not starred anything yet. Tap the ★ on a session to add it to your schedule; it is saved in this browser only.
-        </p>
+        <p class="schedule-empty" data-mine-empty hidden>You have not starred any sessions yet.</p>
         <p class="schedule-empty" data-filter-empty hidden>No sessions match these filters.</p>
         {% if schedule.is_released %}
           {% for day in schedule.days %}

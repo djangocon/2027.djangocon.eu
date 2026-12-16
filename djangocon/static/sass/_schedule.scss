@@ -553,25 +553,55 @@ $time-column: 4.5rem;
 }
 
 .speaker-list {
+  display: grid;
+  gap: $space-md;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
   list-style: none;
   margin: $space-lg 0 0;
   padding: 0;
+}
 
-  .speaker {
-    border-top: 1px solid var(--border-subtle);
-    padding-top: $space-lg;
-    scroll-margin-top: 8rem;
-  }
+.speaker-entry {
+  background: var(--surface-sunken);
+  border-radius: $radius-sm;
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+  padding: $space-md;
+  scroll-margin-top: 8rem;
 
-  .speaker-name {
-    font-size: $text-xl;
-    text-align: start;
+  &:target {
+    box-shadow: 0 0 0 2px var(--accent);
   }
+}
 
-  .speaker:target .speaker-photo {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
-  }
+.speaker-entry-head {
+  align-items: center;
+  display: flex;
+  gap: $space-sm;
+}
+
+.content-container .speaker-entry-photo {
+  align-items: center;
+  border-radius: $radius-circle;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: $text-lg;
+  height: 4.5rem;
+  justify-content: center;
+  object-fit: cover;
+  width: 4.5rem;
+}
+
+.innerBody .speaker-entry-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: $text-2xl;
+  font-weight: $weight-normal;
+  line-height: 1.1;
+  margin: 0;
+  text-align: start;
+  text-transform: uppercase;
 }
 
 .speaker-sessions {
@@ -579,24 +609,52 @@ $time-column: 4.5rem;
   flex-direction: column;
   gap: $space-2xs;
   list-style: none;
-  margin: 0 0 $space-sm;
+  margin: 0;
   padding: 0;
+}
+
+.innerBody .speaker-session {
+  background: var(--paper);
+  border-left: 3px solid var(--border-subtle);
+  border-radius: 0 $radius-xs $radius-xs 0;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: $space-3xs;
+  padding: $space-xs $space-sm;
+  text-decoration: none;
+  transition: border-color $duration-fast $ease-base;
+
+  &:hover,
+  &:focus-visible {
+    border-left-color: var(--accent);
+
+    .speaker-session-title {
+      text-decoration: underline;
+    }
+  }
+
+  &--keynote {
+    border-left-color: var(--golden);
+  }
 
   .session-type {
     font-size: $text-xs;
-    margin-right: $space-2xs;
   }
+}
 
-  a {
-    color: var(--ink);
-    font-weight: $weight-bold;
-    text-decoration: none;
+.speaker-session-title {
+  font-weight: $weight-bold;
+  line-height: $leading-tight;
+}
 
-    &:hover,
-    &:focus-visible {
-      color: var(--accent);
-      text-decoration: underline;
-    }
+.speaker-entry-bio {
+  color: var(--text-muted);
+  font-size: $text-sm;
+  line-height: $leading-loose;
+
+  p:last-child {
+    margin-bottom: 0;
   }
 }
 
