@@ -48,6 +48,13 @@ RUN groupadd --gid 1000 dev-user \
 RUN apt-get update && apt-get install --no-install-recommends -y \
   # Translations dependencies
   gettext \
+  # Pillow kerns text (raqm) only when it finds FriBiDi. Without it, the
+  # share cards fetch_schedule draws come out laid out differently from the
+  # ones CI draws, and every run rewrites all of them.
+  libfribidi0 \
+  # The Node.js pre-commit downloads for prettier needs it; without it
+  # `just lint` fails before running a single hook.
+  libatomic1 \
   # cleaning up unused files
   && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
   && rm -rf /var/lib/apt/lists/*
