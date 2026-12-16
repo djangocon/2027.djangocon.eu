@@ -81,7 +81,10 @@ Production settings live in `config/settings/production.py` and are driven by
 environment variables: `DJANGO_SECRET_KEY` (required), `DJANGO_ALLOWED_HOSTS`
 (default `2027.djangocon.eu`), `DJANGO_SECURE_HSTS_SECONDS`
 (default one year), `DJANGO_GA4_MEASUREMENT_ID` (default
-`G-C4K64NWHSN`; set it empty to turn analytics off). Static files are collected
+`G-C4K64NWHSN`; set it empty to turn analytics off), and optionally
+`DJANGO_GIT_COMMIT`, the commit the footer shows as the site's version: it is
+read from the checkout's `.git` when that exists, so only a deploy without one
+(a container image, an archive) needs to set it. Static files are collected
 into `staticfiles/` by `manage.py collectstatic`, with fingerprinted names and
 pre-compressed `.gz` copies. WhiteNoise serves them with a one-year cache when
 requests reach Django; a front server that serves `/static/` itself has to set

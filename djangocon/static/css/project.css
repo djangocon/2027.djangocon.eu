@@ -7430,6 +7430,14 @@ footer {
     width: auto;
   }
 }
+.custom-footer .footer-end .footer-version {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+.custom-footer .footer-end .footer-version code {
+  color: inherit;
+  font-size: inherit;
+}
 .custom-footer .footer-end a {
   color: #fff;
   font-weight: 700;
