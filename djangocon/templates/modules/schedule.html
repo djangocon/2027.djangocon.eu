@@ -1,22 +1,9 @@
 {% load markdown_extras schedule_tags %}
 
-{% comment %}
-  The schedule page (content/talks/schedule/, layout: schedule). The intro
-  text comes from the .md file; the sessions from content/schedule.json,
-  which `manage.py fetch_schedule` writes from pretalx.
-
-  Before pretalx publishes the timetable the file only has the featured
-  sessions, with no times: they are listed as a grid of cards. Once it is
-  published, the page becomes a timetable by day, one column per room.
-
-  Everything interactive (stars, "my schedule", "on now") is added by
-  project.js; with scripts off this is a complete, readable programme.
-{% endcomment %}
 {% get_schedule as schedule %}
 {% with title=content|meta:"title" parent=content|meta:"parent" %}
   <div class="container" id="pages">
     {% include "modules/page_title.html" %}
-    {# The intro is for planning ahead; in the app during the conference it only pushes the timetable down. #}
     <div class="simple-content companion-hide">{{ content.html|safe }}</div>
     {% if schedule.sessions %}
       <div class="schedule{% if schedule.is_released %} schedule--timetable{% endif %}"

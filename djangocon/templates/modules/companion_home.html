@@ -1,10 +1,3 @@
-{% comment %}
-  The companion's "Info" screen: the home page of the installed app during
-  conference week. Hidden everywhere else by _companion.scss (it only shows
-  under html.is-companion). The Wi-Fi, help and Code of Conduct details come
-  from content/home/companion.md; the sessions from the live-sessions JSON
-  that home.html embeds, read by project.js.
-{% endcomment %}
 <section class="companion companion-only" aria-labelledby="companion-day">
   <header class="companion-day">
     {% if event_day %}<p class="companion-kicker">Day {{ event_day.number }} of {{ event_day.of }} · {{ event_day.kind }}</p>{% endif %}

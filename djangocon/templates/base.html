@@ -1,10 +1,6 @@
 {% load static seo %}
 
 <!DOCTYPE html>
-{# data-now: a ?now= preview moment (DEBUG only, see context_processors.request_now). #}
-{# data-sw: the service worker to register (production only, see views.service_worker). #}
-{# data-phase: before / during / after the conference (context_processors.event_clock). #}
-{# data-preview-tools: DEBUG only; lets head.js honour ?standalone=1 and the debug bar. #}
 <html lang="en"
       data-phase="{{ event_phase }}"
       {% if event_now_override %}data-now="{{ event_now_override }}"{% endif %}
@@ -12,16 +8,11 @@
       {% if offline_support %}data-sw="{% url 'service_worker' %}"{% endif %}>
   <head>
     <meta charset="utf-8" />
-    {# viewport-fit=cover lets the companion tab bar sit above the phone's home indicator (safe-area insets). #}
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    {# Analytics is opt-in: this only sets up the consent gate and fires the #}
-    {# GA4 tag if the visitor already accepted. Google's gtag.js install guide #}
-    {# puts the tag here, near the top; the banner UI sits at the end of body. #}
     {% if ga4_measurement_id %}
       {% include "modules/analytics_head.html" %}
     {% endif %}
-    {# The home title carries the place and dates: that is what people search for. #}
     <title>
       {% block title %}
         {% if menu == "Home" %}
@@ -31,16 +22,11 @@
         {% endif %}
       {% endblock title %}
     </title>
-    {# Content pages pass their own description (see page_description); the #}
-    {# home page and error pages use the site-wide sentence. #}
     <meta name="description"
           content="{{ description|default:site_description }}" />
     <link rel="canonical" href="https://2027.djangocon.eu{{ request.path }}" />
-    {# Proves ownership of the domain to Google Search Console, which is where #}
-    {# the sitemap is submitted. Must stay in the head for verification to pass. #}
     <meta name="google-site-verification"
           content="uiI76vHBbpi49tt35izGgwiLvlMTHgM8OKQsM-N2feQ" />
-    {# Social cards #}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="DjangoCon Europe 2027" />
     <meta property="og:title"
@@ -50,12 +36,8 @@
           content="{{ description|default:site_description }}" />
     <meta property="og:url"
           content="https://2027.djangocon.eu{{ request.path }}" />
-    {# A page can pass its own og_image (a static path) and og_image_type: each #}
-    {# talk has a 1200x630 PNG card drawn by fetch_schedule. #}
     <meta property="og:image"
           content="https://2027.djangocon.eu{% if og_image %}{% static og_image %}{% else %}{% static 'images/other/opengraph.jpg' %}{% endif %}" />
-    {# Declaring the size lets crawlers render the card on first share, without #}
-    {# downloading the image first. Keep in step with the file (1200x630). #}
     <meta property="og:image:type"
           content="{{ og_image_type|default:'image/jpeg' }}" />
     <meta property="og:image:width" content="1200" />
@@ -64,7 +46,6 @@
           content="{{ og_image_alt|default:'DjangoCon Europe 2027 Innsbruck logo over the mountains of Innsbruck' }}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@DjangoConEurope" />
-    {# schema.org JSON-LD (templatetags/seo.py): the home page describes the event, every other page itself. #}
     {% block structured_data %}
       {% page_json_ld %}
     {% endblock structured_data %}
@@ -87,9 +68,6 @@
           href="{% static 'images/favicons/apple-touch-icon.png' %}" />
     <link rel="manifest" href="{% static 'images/favicons/site.webmanifest' %}" />
     <meta name="theme-color" content="#b72b35" />
-    {# The two faces every page sets above the fold: Anton SC (nav links, hero) #}
-    {# and Lato (body). Preloading starts them with the stylesheet instead of #}
-    {# after it; crossorigin is required for font preloads even on our origin. #}
     <link rel="preload"
           href="{% static 'fonts/anton-sc-400-latin.woff2' %}"
           as="font"
@@ -111,26 +89,16 @@
           type="font/woff2"
           crossorigin />
     {% block css %}
-      {# Bootstrap is compiled into project.css — no CDN, one version. The .min #}
-      {# builds are what gets served; the plain files are kept for reading diffs. #}
       <link href="{% static 'css/project.min.css' %}" rel="stylesheet" />
     {% endblock css %}
     <meta name="color-scheme" content="light dark" />
-    {# The theme and companion mode (the installed app in conference week), #}
-    {# set before first paint so neither flashes in: deliberately not defer. #}
-    {# There are no inline scripts: the Content-Security-Policy is #}
-    {# script-src 'self' (see djangocon/site/csp.py). #}
     <script src="{% static 'js/head.min.js' %}"></script>
     {% block javascript %}
-      {# vendors.js is Bootstrap's bundle (includes Popper). #}
       <script defer src="{% static 'js/vendors.min.js' %}"></script>
       <script defer src="{% static 'js/project.min.js' %}"></script>
     {% endblock javascript %}
   </head>
   <body>
-    {# Every page gets exactly one h1; section titles are h2s. The home page's #}
-    {# hero carries a visible one, so only the other pages need this. Error #}
-    {# pages have no menu and carry their own. #}
     {% if menu and menu != "Home" and not own_h1 %}<h1 class="visually-hidden">{{ menu }}</h1>{% endif %}
     {% include "modules/header.html" %}
     <div class="innerBody">

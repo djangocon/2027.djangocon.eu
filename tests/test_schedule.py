@@ -135,7 +135,6 @@ class TestPretalxImport:
             "biography": "First.\n\nSecond & last.",
             "avatar_url": "https://pretalx.example/media/avatars/ada.jpg",
         }
-        # pretalx's placeholder avatar is not a photo.
         assert grace == {"name": "Grace Hopper", "biography": "", "avatar_url": ""}
 
     def test_reads_the_published_schedule(self):
@@ -156,7 +155,6 @@ class TestSchedule:
         assert [day.date for day in schedule.days] == [dt.date(2027, 2, 17), dt.date(2027, 2, 18)]
         slots = schedule.days[0].slots
         assert [len(slot.cells) for slot in slots] == [1, 2]
-        # Parallel sessions are placed in their room's column.
         assert [(cell.column, cell.session.code) for cell in slots[1].cells] == [(1, "TLK002"), (2, "WRK003")]
 
     def test_page_is_a_timetable(self, client: Client):
@@ -173,7 +171,6 @@ class TestSchedule:
         assert '<meta property="og:image:type"\n          content="image/png" />' in html
         assert 'property="og:title"' in html
         assert "Not recorded" in html
-        # The page brings its own h1; the base template must not add a second.
         assert html.count("<h1") == 1
 
     def test_unknown_talk_is_404(self, client: Client):
@@ -191,7 +188,7 @@ class TestCalendar:
         body = response.content.decode()
         assert body.count("BEGIN:VEVENT") == len(get_schedule().scheduled)
         assert "\r\n" in body
-        assert "DTSTART:20270217T080000Z" in body  # 09:00 in Innsbruck is 08:00 UTC
+        assert "DTSTART:20270217T080000Z" in body
         assert r"SUMMARY:Workshop\, with\; commas" in body
 
     def test_only_the_picked_sessions(self, client: Client):
@@ -305,7 +302,7 @@ class TestOffline:
         assert '"/talks/schedule/"' in response.content.decode()
 
     def test_manifest_icons_exist_at_their_declared_sizes(self):
-        from PIL import Image  # noqa: PLC0415 -- dev-only dependency
+        from PIL import Image  # noqa: PLC0415
 
         favicons = Path("djangocon/static/images/favicons")
         manifest = json.loads((favicons / "site.webmanifest").read_text(encoding="utf-8"))

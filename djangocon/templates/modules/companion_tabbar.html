@@ -1,12 +1,3 @@
-{% comment %}
-  The installed app's bottom tab bar during conference week. Rendered on every
-  page in that week, but only shown in companion mode (html.is-companion, set
-  in base.html when the site runs as an installed app); see _companion.scss.
-
-  "My schedule" is the schedule page with ?mine, which project.js opens with
-  the starred-only filter on. "More" opens the site menu from the header.
-{% endcomment %}
-{# "mine" in request.GET, not request.GET.mine: a bare ?mine is "", and so is a missing key. #}
 {% with path=request.path %}
   <nav class="companion-tabbar" aria-label="App">
     <a href="/"

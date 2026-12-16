@@ -1,11 +1,5 @@
 {% load markdown_extras static %}
 
-{% comment %}
-  The badge maker (content/information/badge/, layout: badge). project.js
-  draws the image on the canvas from the form, entirely client side: the
-  photo is read with FileReader and never leaves the browser, which is why
-  there is no <form> action. The mountain and fonts are the site's own.
-{% endcomment %}
 {% with title=content|meta:"title" parent=content|meta:"parent" %}
   <div class="container" id="pages">
     {% include "modules/page_title.html" %}

@@ -67,7 +67,6 @@ def home(request):
     )
 
 
-# How many sessions the home page shows. Six fills two rows of three.
 HOME_FEATURED = 6
 
 
@@ -156,8 +155,6 @@ def service_worker(request):
         },
         content_type="text/javascript; charset=utf-8",
     )
-    # Browsers re-check the worker at most daily anyway; no-cache makes sure
-    # that check reaches us instead of an intermediate cache.
     response["Cache-Control"] = "no-cache"
     return response
 
@@ -205,7 +202,7 @@ def _event_facts() -> dict:
     end = dt.date.fromisoformat(event["endDate"])
     place = next(loc for loc in event["location"] if loc["@type"] == "Place")
     address = place["address"]
-    dash = chr(0x2013)  # en dash, for a range of days
+    dash = chr(0x2013)
     if start.month == end.month:
         dates = f"{start.day}{dash}{end.day} {end:%B %Y}"
     else:
@@ -235,7 +232,7 @@ def llms_txt(request):
             parts = [part for part in href.split("/") if part]
             files = page_files(content_dir().joinpath(*parts)) if parts else {}
             if not files and href != reverse("sponsors"):
-                continue  # a menu entry with no page behind it would be a dead link
+                continue
             links.append(
                 {
                     "title": label,

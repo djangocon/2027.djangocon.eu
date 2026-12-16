@@ -45,7 +45,6 @@ class TestConferenceWeek:
 
     def test_marketing_sections_can_be_hidden(self, at):
         html = at("/", DURING)
-        # Everything from the hero to past editions is wrapped; sponsors stay.
         assert html.index('class="companion-hide"') < html.index("hero-section")
 
     def test_sprint_days_say_so(self, at):
@@ -76,7 +75,7 @@ def _current_tab(html: str) -> str:
     tabbar = html[html.index('class="companion-tabbar"') :]
     current = tabbar[: tabbar.index('aria-current="page"')]
     after = tabbar[tabbar.index('aria-current="page"') :]
-    assert current  # a tab is marked
+    assert current
     return after.split("<span>")[1].split("</span>")[0]
 
 

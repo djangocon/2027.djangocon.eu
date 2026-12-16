@@ -26,7 +26,7 @@ def _from_git(git_dir: Path) -> str:
     try:
         head = (git_dir / "HEAD").read_text(encoding="utf-8").strip()
         if not head.startswith("ref: "):
-            return head  # a detached HEAD holds the commit itself
+            return head
         ref = head.removeprefix("ref: ")
         ref_file = git_dir / ref
         if ref_file.exists():

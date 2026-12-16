@@ -14,7 +14,6 @@
     sans-serif;
 }
 
-/* Clear of the companion tab bar in the installed-app layout. */
 .is-companion .debug-bar {
   bottom: calc(5rem + env(safe-area-inset-bottom));
 }

@@ -16,7 +16,6 @@ if __name__ == "__main__":
         )
         raise ImportError(msg) from exc
 
-    # This allows easy placement of apps within the interior djangocon directory.
     current_path = Path(__file__).parent.resolve()
     sys.path.append(str(current_path / "djangocon"))
 

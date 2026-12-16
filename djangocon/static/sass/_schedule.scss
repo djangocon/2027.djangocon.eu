@@ -1,21 +1,9 @@
 @use 'variables' as *;
 
-// =============================================================================
-// PROGRAMME: schedule page, session cards, talk pages, the live home hero and
-// the badge maker. Everything here is new with the pretalx integration; the
-// markup is in templates/modules/{schedule,session_card,badge}.html and
-// templates/pages/talk.html.
-// =============================================================================
-
-// Anything that sets its own `display` would otherwise beat the `hidden`
-// attribute the scripts toggle.
 [hidden] {
   display: none !important;
 }
 
-// -----------------------------------------------------------------------------
-// Chips: the small pill buttons and links of the toolbars and share boxes.
-// -----------------------------------------------------------------------------
 .innerBody .chip,
 .chip {
   align-items: center;
@@ -51,8 +39,6 @@
   }
 }
 
-// Install the app (modules/install_button.html): the one filled chip, as it
-// is the only call to action in the toolbar.
 .install-app {
   align-items: center;
   display: inline-flex;
@@ -89,9 +75,6 @@
   text-align: center;
 }
 
-// -----------------------------------------------------------------------------
-// Session cards
-// -----------------------------------------------------------------------------
 .session-grid {
   display: grid;
   gap: $space-md;
@@ -193,7 +176,6 @@
     color: var(--ink);
     text-decoration: none;
 
-    // The whole card is the click target, not just the words.
     &::after {
       content: '';
       inset: 0;
@@ -242,7 +224,6 @@
   justify-content: center;
 }
 
-// Above the card's full-size link, so it stays clickable.
 .star-btn {
   background: none;
   border: 0;
@@ -282,9 +263,6 @@
   }
 }
 
-// -----------------------------------------------------------------------------
-// Schedule page
-// -----------------------------------------------------------------------------
 .schedule {
   margin: $space-xl auto 0;
   max-width: $content-width;
@@ -299,9 +277,9 @@
   justify-content: space-between;
   margin-bottom: $space-lg;
   padding: $space-2xs 0;
-  // Stays under the sticky header while the long timetable scrolls past.
+
   position: sticky;
-  top: 7.125rem; // the sticky header's height (114px on desktop)
+  top: 7.125rem;
   z-index: 5;
 }
 
@@ -319,7 +297,7 @@
 
 .schedule-day {
   margin-bottom: $space-2xl;
-  // Clears the sticky header and toolbar when jumped to from the day chips.
+
   scroll-margin-top: 10rem;
 }
 
@@ -334,7 +312,6 @@
   text-transform: uppercase;
 }
 
-// Room columns. One time column, then one per room; rooms-N says how many.
 $time-column: 4.5rem;
 
 .schedule-rooms,
@@ -348,7 +325,6 @@ $time-column: 4.5rem;
     grid-template-columns: repeat($n, minmax(0, 1fr));
   }
 
-  // room-N, not col-N: that is Bootstrap's grid, and it sets a width.
   @for $i from 1 through $n {
     .rooms-#{$n} > .room-#{$i} {
       grid-column: $i;
@@ -381,8 +357,6 @@ $time-column: 4.5rem;
   padding-top: $space-sm;
 }
 
-// Filters (my schedule, session type): project.js marks the cards left out
-// with .is-out; rows, days and room headers with nothing left go too.
 .schedule.is-filtering {
   .session-card.is-out,
   .schedule-slot-sessions > :not(:has(.session-card:not(.is-out))),
@@ -408,7 +382,6 @@ $time-column: 4.5rem;
     display: none;
   }
 
-  // On a phone the rooms stack; each card already names its room.
   .schedule-slot {
     grid-template-columns: 1fr;
     gap: $space-2xs;
@@ -428,9 +401,6 @@ $time-column: 4.5rem;
   }
 }
 
-// -----------------------------------------------------------------------------
-// Talk page
-// -----------------------------------------------------------------------------
 .talk-page {
   max-width: $content-width;
 }
@@ -663,7 +633,6 @@ $time-column: 4.5rem;
   font-size: $text-sm;
 }
 
-// The recording: a 16:9 link that becomes the YouTube embed (project.js).
 .talk-video {
   margin-top: $space-lg;
 }
@@ -686,7 +655,7 @@ $time-column: 4.5rem;
 
   img {
     height: 100%;
-    object-fit: cover; // hqdefault is 4:3 with black bands; crop them off
+    object-fit: cover;
     opacity: 0.8;
     transition: opacity 0.2s ease;
     width: 100%;
@@ -718,7 +687,6 @@ $time-column: 4.5rem;
   }
 }
 
-// On a session card: the talk has a recording.
 .innerBody .session-video {
   border: 1px solid currentColor;
   border-radius: $radius-pill;
@@ -756,9 +724,6 @@ $time-column: 4.5rem;
   }
 }
 
-// -----------------------------------------------------------------------------
-// Home: countdown, live panel and the sessions strip
-// -----------------------------------------------------------------------------
 .countdown {
   display: flex;
   gap: $space-md;
@@ -860,7 +825,7 @@ $time-column: 4.5rem;
   margin: 0 auto;
   max-width: $content-width;
   padding: $space-xl $space-md;
-  width: 100%; // .innerBody is a flex column; without this it shrinks to fit
+  width: 100%;
 }
 
 .home-sessions-header {
@@ -923,9 +888,6 @@ $time-column: 4.5rem;
   }
 }
 
-// -----------------------------------------------------------------------------
-// Badge maker
-// -----------------------------------------------------------------------------
 .badge-maker {
   align-items: start;
   display: grid;

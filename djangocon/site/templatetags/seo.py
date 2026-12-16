@@ -30,7 +30,6 @@ register = template.Library()
 SITE = "https://2027.djangocon.eu"
 TICKETS_URL = "https://pretix.evolutio.pt/evolutio/djceu27/"
 
-# The nodes the home page defines; every other page points at them by @id.
 EVENT_ID = f"{SITE}/#event"
 ORGANIZATION_ID = f"{SITE}/#organization"
 WEBSITE_ID = f"{SITE}/#website"
@@ -151,7 +150,6 @@ def video_object(session, url: str) -> dict:
     }
     if session.is_scheduled:
         video["uploadDate"] = session.start.isoformat()
-    # No duration: the slot length is not the video's, and a wrong one is worse than none.
     if session.speakers:
         video["actor"] = _people(session)
     return video
@@ -209,7 +207,6 @@ def page_graph(context) -> list[dict]:
 
 def _script(data: dict) -> str:
     text = json.dumps({"@context": "https://schema.org", **data}, ensure_ascii=False)
-    # "</" would close the <script> early; "<\/" means the same thing in JSON.
     return format_html('<script type="application/ld+json">{}</script>', mark_safe(text.replace("</", "<\\/")))  # noqa: S308
 
 

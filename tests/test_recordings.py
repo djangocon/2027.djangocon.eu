@@ -78,7 +78,6 @@ def test_the_talk_page_plays_the_recording(client: Client, recorded):
     assert 'id="recording"' in html
     assert f'href="https://www.youtube.com/watch?v={VIDEO}"' in html
     assert f'data-video="{VIDEO}"' in html
-    # Only the thumbnail loads up front; the player waits for a click.
     assert "<iframe" not in html
 
 

@@ -33,7 +33,6 @@ class TestRobotsTxt:
         body = client.get("/robots.txt").content.decode()
         assert "User-agent: *" in body
         assert "Allow: /" in body
-        # The Sitemap line has to be an absolute URL or crawlers ignore it.
         assert "Sitemap: http://testserver/sitemap.xml" in body
 
     def test_is_a_single_record(self, client: Client):

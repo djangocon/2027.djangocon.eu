@@ -35,8 +35,6 @@ def analytics(request):
     }
 
 
-# Set by the debug bar (modules/debug_bar.html), so a chosen moment holds
-# while clicking around the site instead of only for one ?now= URL.
 PREVIEW_NOW_COOKIE = "preview_now"
 
 
@@ -69,12 +67,7 @@ def event_clock(request):
         "event_now": now,
         "event_now_override": now.isoformat() if overridden else "",
         "event_phase": event_phase(now),
-        # Only with hashed static names (production) can the worker cache
-        # assets safely; in development it would pin stale CSS and JS.
         "offline_support": not settings.DEBUG,
-        # DEBUG only: the debug bar, and ?standalone=1 to preview the
-        # installed-app layout in a tab. Never on in production, where the
-        # preview_now cookie is ignored too (request_now).
         "preview_tools": settings.DEBUG,
         "preview_now_cookie": PREVIEW_NOW_COOKIE,
     }

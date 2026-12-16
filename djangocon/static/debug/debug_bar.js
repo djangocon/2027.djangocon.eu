@@ -1,14 +1,9 @@
-// The preview bar (templates/modules/debug_bar.html), DEBUG only. A file
-// rather than an inline script so the Content-Security-Policy can stay
-// script-src 'self' locally too.
 (() => {
   const bar = document.querySelector('[data-debug-bar]');
   if (!bar) return;
   const cookie = bar.dataset.cookie;
   const current = bar.dataset.current;
 
-  // Reload without a ?now= (it would beat the cookie) and without the
-  // ?standalone= the old preview links carry (sessionStorage has it now).
   const reload = () => {
     const url = new URL(location.href);
     url.searchParams.delete('now');

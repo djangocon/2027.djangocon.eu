@@ -1,7 +1,5 @@
 @use 'variables' as *;
 
-//footer
-
 footer {
   background-color: var(--paper);
   color: var(--ink);
@@ -21,8 +19,6 @@ footer {
   -ms-flex-negative: 0;
   flex-shrink: 0;
 }
-
-// --- Green-theme .custom-footer (current design) ---
 
 @media (max-width: 576px) {
   .custom-footer {
@@ -45,9 +41,6 @@ footer {
   font-size: 32px;
 }
 
-// Always black-on-white, in both themes — confirmed against both Figma
-// mockups, so this deliberately uses literal colours instead of
-// --ink/--paper (which flip with the theme toggle).
 .custom-footer {
   background-color: #000;
   color: #fff;
@@ -72,7 +65,6 @@ footer {
       }
     }
 
-    // The deployed commit: there for whoever needs it, quiet for everyone else.
     .footer-version {
       font-size: 0.75rem;
       opacity: 0.7;
@@ -92,17 +84,6 @@ footer {
   }
 }
 
-// The source SVGs draw a filled disc with the brand glyph knocked out as
-// transparency, so the circle's background is what shows through the glyph.
-// The artwork is filled black and the circle is light: the disc reads as the
-// light shape and the glyph reads dark, which is maximum contrast against the
-// black footer. (Inverting the CSS alone would not work — a light disc on a
-// light circle would disappear, so the SVG fills are black to match.)
-//
-// The circle itself is fixed: only the glyph inside it scales on hover, so the
-// badge outline stays put. The circle is sized generously against the 33px
-// artwork to leave clear space between the glyph and the border, which also
-// gives the hover scale somewhere to grow into without touching the edge.
 .footer-social-media-link .footer-link {
   display: inline-flex;
   align-items: center;
@@ -113,8 +94,6 @@ footer {
   background-color: #fff;
   transition: background-color var(--duration-base) var(--ease-base);
 
-  // Dim the disc slightly on hover so the badge still reacts, while the glyph
-  // scale carries the main feedback.
   &:hover {
     background-color: #ccc;
   }

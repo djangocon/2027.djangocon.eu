@@ -28,7 +28,7 @@ css.indent_size = 2
 js.indent_size = 2
 
 [tool.ruff]
-target-version = "py311"  # production runs 3.11; keep the syntax floor there
+target-version = "py311"
 line-length = 119
 extend-exclude = [
   "node_modules",
@@ -73,14 +73,14 @@ lint.select = [
   "W",
 ]
 lint.ignore = [
-  "COM812", # trailing commas are handled by the formatter
-  "ISC001", # conflicts with the formatter
-  "RUF012", # Mutable class attributes should be annotated with `typing.ClassVar`
-  "S101",   # Use of assert detected
-  "SIM102", # sometimes it's better to nest
+  "COM812",
+  "ISC001",
+  "RUF012",
+  "S101",
+  "SIM102",
 ]
-lint.per-file-ignores."config/settings/*.py" = [ "F403", "F405" ]  # star imports are the settings-module pattern
-lint.per-file-ignores."setup_env.py" = [ "T201" ]  # prints are the point
+lint.per-file-ignores."config/settings/*.py" = [ "F403", "F405" ]
+lint.per-file-ignores."setup_env.py" = [ "T201" ]
 lint.isort.force-single-line = true
 lint.isort.known-first-party = [ "djangocon", "config" ]
 

@@ -1,9 +1,5 @@
 @use 'variables' as *;
 
-// header
-
-// Anton SC (font-hero) is a small-caps face, so mixed-case labels ("Talks",
-// "Conduct"...) render as caps on their own — no text-transform needed.
 .header .nav-link {
   color: var(--accent);
   font: normal 400 16px/19px var(--font-hero);
@@ -33,8 +29,6 @@
   }
 }
 
-// Mobile menu: a flat panel of full-width rows separated by hairlines. The
-// boxed, rounded treatment it had made every level look like a nested card.
 .mobile-menu {
   background: var(--paper);
   border-top: 1px solid var(--border-subtle);
@@ -62,7 +56,6 @@
   color: var(--ink);
   gap: 0.5rem;
 
-  // Caret: the only affordance that a row opens a sub-menu.
   &::after {
     content: '';
     width: 0.45rem;
@@ -92,8 +85,6 @@
   }
 }
 
-// Children are indented off an accent rule rather than given their own panel,
-// so the level is read from position, not from a box.
 .sub-menu-link-ul {
   border-left: 3px solid var(--accent);
   margin: 0 0 0.5rem 1.25rem;
@@ -113,14 +104,10 @@
   }
 }
 
-// Open/close is Bootstrap's collapse (.collapse / .collapsing / .show);
-// nothing to animate by hand here.
 .sub-menu {
   margin-top: 0.25rem;
 }
 
-// Theme toggle: shows the sun in light mode (click to go dark) and the moon
-// in dark mode (click to go light) — only one icon is ever visible.
 .theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -155,7 +142,6 @@
   }
 }
 
-// Discord link: an icon button the size of the theme toggle beside it.
 .discord-btn {
   display: inline-flex;
   align-items: center;
@@ -174,7 +160,6 @@
   }
 }
 
-// Navbar ticket button: the same red pill as the hero CTA, just compact.
 #navbar-hero-btn.hero-btn {
   width: auto;
   min-width: 0;
@@ -187,9 +172,6 @@
   text-transform: uppercase;
 }
 
-// The actions (Discord, theme, tickets, menu) never wrap or hide: when the
-// window narrows, the links give up spacing and then collapse into the menu,
-// and the logo shrinks, so there is always room for these.
 .header-actions {
   display: flex;
   align-items: center;
@@ -197,11 +179,7 @@
   flex: 0 0 auto;
 }
 
-// Phones: logo and four controls have to share ~330px, so the controls go
-// down to 2rem (still above the 24px minimum target size) and the ticket
-// pill drops its arrow.
 @media (max-width: 575px) {
-  // .header qualifier: the base .header-bar and logo rules come later in the file.
   .header .header-bar {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
@@ -238,8 +216,6 @@
   }
 }
 
-// --- Green-theme header (current design) ---
-
 .header {
   background-color: var(--paper);
   padding: 0.5rem 0;
@@ -247,17 +223,12 @@
   z-index: 1000;
 }
 
-// Header logo (2027 wordmark) — the source PNG is 1007px wide, so it must be
-// constrained or it pushes the nav into a multi-row wrap.
-// Scales with the window so the bar keeps room for the links and actions.
 .navbar-brand .logo {
   height: clamp(36px, 3.2vw + 20px, 66px);
   width: auto;
   display: block;
 }
 
-// Same light/dark image-pair pattern as the hero mountains: the SVG wordmark
-// is a fixed fill, so dark mode swaps in a variant with a light wordmark.
 .navbar-brand .logo--dark {
   display: none;
 }
@@ -277,7 +248,6 @@
   padding-right: 0;
 }
 
-// Top row of the header: logo left, nav + ticket right, on a single line.
 .header-bar {
   max-width: 1800px;
   margin: 0 auto;
@@ -291,8 +261,6 @@
   }
 }
 
-// Pushed right, next to the actions. Link spacing shrinks with the window
-// down to the lg breakpoint, where the links move into the menu.
 .main-nav {
   margin-left: auto;
   flex-wrap: nowrap;
@@ -318,7 +286,6 @@
     color 0.3s ease,
     background-color 0.3s ease;
 
-  // Dark hover fill needs light text, otherwise the label disappears.
   &:hover,
   &:focus {
     background-color: var(--ink);
@@ -327,24 +294,20 @@
   }
 }
 
-// Dropdown menu base styles (merged with the "Dropdown styling" and
-// "Ensure dropdown is above other elements" blocks that redefine this
-// selector further down in the original stylesheet)
 .dropdown-menu {
   background-color: var(--paper);
   border: 1px solid var(--overlay-medium);
   border-radius: var(--radius-sm);
   box-shadow: 0 4px 12px var(--overlay-medium);
-  margin-top: 8px; // overridden from 0.5rem by later "Dropdown styling" rule
+  margin-top: 8px;
   min-width: 200px;
   z-index: 1000;
   position: absolute;
-  left: 0; // Align with parent
-  transform: translateX(-20%); // Center align with parent
+  left: 0;
+  transform: translateX(-20%);
   padding: 8px 0;
 }
 
-// Dropdown item styles (merged with the later "Dropdown items styling" block)
 .dropdown-item {
   color: var(--ink) !important;
   padding: 10px 20px;
@@ -360,12 +323,7 @@
   }
 }
 
-// Mobile Styles
 @media (max-width: 991px) {
-  // Drawn with currentcolor rather than an SVG data URI: both Bootstrap's
-  // default icon and the override that replaced it baked the stroke colour
-  // into the image (this one as solid black), so the icon was invisible
-  // against the dark theme's black header. Bars follow --ink in both themes.
   .navbar-toggler-icon {
     background-image: none;
     color: var(--ink);
@@ -394,9 +352,6 @@
   }
 }
 
-// end of header design
-
-// Dropdown toggle arrow styling
 .dropdown-toggle::after {
   transition: transform 0.3s ease;
 }
@@ -405,7 +360,6 @@
   transform: rotate(180deg);
 }
 
-// Mobile dropdown adjustments
 @media (max-width: 991px) {
   .dropdown-menu {
     background-color: transparent;
@@ -423,7 +377,6 @@
   }
 }
 
-// Active dropdown item state
 .dropdown-item.active,
 .dropdown-item:active {
   background-color: var(--ink);
@@ -436,7 +389,6 @@
   outline-color: var(--ink);
 }
 
-// Dropdown menu positioning
 .nav-item.dropdown {
   position: relative;
   align-items: center;

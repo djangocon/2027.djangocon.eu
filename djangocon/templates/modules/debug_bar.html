@@ -1,17 +1,3 @@
-{% comment %}
-  Preview bar, DEBUG only (base.html includes it when preview_tools is on).
-
-  Pick a moment and the whole site renders as it will then: the server reads
-  it from the preview_now cookie (context_processors.request_now), so it holds
-  while clicking around; a ?now= in the URL still wins for that one page.
-  "Installed app" makes this tab behave as the PWA (the companion layout in
-  conference week, no install button); it lasts for the tab, like
-  ?standalone=1.
-
-  Its CSS and JS are files in static/debug/, not inline, so the
-  Content-Security-Policy is the same here as in production. Only this
-  template links them, and it is only rendered with DEBUG on.
-{% endcomment %}
 {% load static %}
 
 <link rel="stylesheet" href="{% static 'debug/debug_bar.css' %}" />

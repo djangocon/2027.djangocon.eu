@@ -43,9 +43,7 @@ USER_AGENT = "djangocon-eu-website (+https://2027.djangocon.eu/)"
 STATIC = Path(settings.APPS_DIR) / "static"
 AVATAR_DIR = STATIC / "images" / "speakers"
 CARD_DIR = STATIC / "images" / "og" / "talks"
-AVATAR_SIZE = 320  # px square; the talk page shows it at 120 CSS px
-# The session cards show photos at 32 CSS px; a 64px copy covers 2x screens.
-# Lighthouse counted ~150 KB wasted on the schedule page sending them 320px.
+AVATAR_SIZE = 320
 THUMB_SIZE = 64
 
 
@@ -54,7 +52,7 @@ def _get(url: str) -> bytes | None:
     if not url.startswith("https://"):
         msg = f"refusing a non-https URL: {url}"
         raise CommandError(msg)
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310 -- https only, checked above
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:  # noqa: S310
             return response.read()
@@ -193,7 +191,7 @@ class SpeakersParser(HTMLParser):
         self.speakers: list[dict] = []
         self.current: dict | None = None
         self.field: str | None = None
-        self.depth = 0  # open <div>s inside the current speaker block
+        self.depth = 0
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -305,21 +303,19 @@ class Command(BaseCommand):
             listed = speakers_from_talk_page(page.decode("utf-8"), base)
             by_name = {s["name"]: s for s in listed}
             for index, speaker in enumerate(session["speakers"]):
-                # By name; failing that by position, when both pages list the same number.
                 positional = listed[index] if len(listed) == len(session["speakers"]) else {}
                 details = by_name.get(speaker["name"], positional)
                 speaker["biography"] = details.get("biography", "")
                 speaker["avatar_url"] = details.get("avatar_url", "")
 
     def _avatars(self, data: dict) -> None:
-        from PIL import Image  # noqa: PLC0415 -- dev-only dependency
+        from PIL import Image  # noqa: PLC0415
         from PIL import ImageOps  # noqa: PLC0415
 
         AVATAR_DIR.mkdir(parents=True, exist_ok=True)
         wanted = set()
         for session in data["sessions"]:
             for speaker in session["speakers"]:
-                # The featured list has no speaker codes, so their photos are named after them.
                 url, key = speaker.get("avatar_url"), speaker.get("code") or slugify(speaker["name"])
                 if not url or not key:
                     continue
@@ -331,7 +327,6 @@ class Command(BaseCommand):
                     try:
                         image = Image.open(BytesIO(body or b"")).convert("RGB")
                     except (OSError, ValueError):
-                        # An SVG, or a file pretalx no longer has: the site falls back to initials.
                         self.stderr.write(f"Skipped the photo of {speaker['name']}: not an image Pillow can read.")
                         continue
                     ImageOps.fit(image, (AVATAR_SIZE, AVATAR_SIZE)).save(out, "WEBP", quality=80, method=6)
@@ -345,13 +340,11 @@ class Command(BaseCommand):
         self._prune(AVATAR_DIR, wanted, "*.webp")
 
     def _cards(self) -> None:
-        from PIL import features  # noqa: PLC0415 -- dev-only dependency
+        from PIL import features  # noqa: PLC0415
 
-        from djangocon.site.utils.cards import draw_card  # noqa: PLC0415 -- imports Pillow
+        from djangocon.site.utils.cards import draw_card  # noqa: PLC0415
 
         if not features.check("raqm"):
-            # Without raqm Pillow lays text out with no kerning, so every card
-            # differs from the committed ones (drawn by CI, which has it).
             self.stderr.write(
                 "Pillow has no raqm here (install libfribidi0, or rebuild with `just build`): "
                 "the share cards will not match the committed ones."

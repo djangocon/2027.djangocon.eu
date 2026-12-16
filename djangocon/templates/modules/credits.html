@@ -1,10 +1,5 @@
 {% load markdown_extras %}
 
-{# The 2027 roster: one card per confirmed team, lead first. Teams not yet #}
-{# confirmed collapse into a single "To be announced" line. To add a team, #}
-{# copy a card and pick its icon from the credits-icon--* modifiers in #}
-{# sass/_credits.scss (coc, core, diverse, girls, local, programme, speaker, #}
-{# sponsors). The 2025 roster is in the comment at the end of this file. #}
 <div class="container creditsmain" id="pages">
   {% include "modules/page_title.html" with title=content|meta:"title" %}
   <div class="simple-content">{{ content.html|safe }}</div>
@@ -116,23 +111,3 @@
     <p>More volunteers are joining the teams — this list keeps growing.</p>
   </div>
 </div>
-{% comment %}
-2025 roster, kept for reference (lead first, then the team; icon in brackets).
-
-Code of Conduct [coc]: Vicky Twomey-Lee; Sunday Iyanu Ajayi, Thibaud Colas
-Communications [speaker]: Bia Rodrigues; Julius Boakye, Steve Yonkeu,
-  Viola Bergere, Charles Bartels Squire
-Diversity & Inclusion [diverse]: Kelvin Adigwu; Julius Boakye,
-  Robson Kanhalelo, Sarah Abderemane, Eliana Rosselli
-Django Girls [girls]: Vicky Twomey-Lee; Andrea Fagan, Evans Langat,
-  Lais Carvalho, Marjia Siddik, Michael Twomey, Vishal Vatsa
-Programme [programme]: Mariusz Felisiak; Daniele Procida, Michael Loukeris,
-  Hassan Bahati, Kátia Nakamura, Nana Adjoa Anim, Steve Yonkeu, Çağıl Sönmez,
-  Robson Kanhalelo, Kelvin Adigwu
-Sponsors [sponsors]: Luis Vaz; Mebarek Saf
-Local [local]: Miguel Magalhães; Afonso Santos, Daniel Darko, Daniel Rios,
-  David Vaz, Frederico Rodrigues, Lais Carvalho, Luís Vaz,
-  Panagiotis Kyrillos, Viola, Vicky Twomey-Lee, Yoni Lavi
-Core [core]: David Vaz, Frederico Rodrigues, Miguel Magalhães (leads);
-  Felipe Valverde, Gonçalo Sousa
-{% endcomment %}

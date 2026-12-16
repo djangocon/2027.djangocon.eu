@@ -18,11 +18,8 @@ from django.utils.html import strip_tags
 
 _MARKDOWN_EXTENSIONS = ["extra", "nl2br", "sane_lists", "meta", "toc"]
 
-# A "/static/..." URL written by hand in a content file: in an attribute
-# (src="/static/..."), a srcset list, or a Markdown link.
 _STATIC_URL = re.compile(r"""(?<=["'\s,(])/static/([^\s"'(),?#]+)""")
 
-# path -> (mtime, parsed). Both are bounded by the number of content files.
 _markdown_cache: dict[Path, tuple[float, dict]] = {}
 _json_cache: dict[Path, tuple[float, dict]] = {}
 
@@ -89,9 +86,7 @@ def page_files(directory: Path) -> dict[str, Path]:
 
 
 _PARAGRAPH = re.compile(r"<p>(.*?)</p>", re.S)
-# Search results show roughly this much before cutting the snippet off.
 DESCRIPTION_LENGTH = 160
-# Shorter openings ("Coming soon", a one-line date) say nothing about the page.
 MIN_DESCRIPTION_LENGTH = 50
 
 
@@ -133,7 +128,6 @@ def load_json(name: str) -> dict:
 
     with path.open(encoding="utf-8") as f:
         data = json.load(f)
-    # Keys starting with "_" are editor notes, not content.
     result = {k: v for k, v in data.items() if not k.startswith("_")}
     _json_cache[path] = (mtime, result)
     return result
