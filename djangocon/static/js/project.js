@@ -129,7 +129,8 @@ if ('serviceWorker' in navigator) {
   let deferred = null;
   const standalone = () =>
     window.matchMedia('(display-mode: standalone)').matches ||
-    navigator.standalone === true;
+    navigator.standalone === true ||
+    'previewStandalone' in document.documentElement.dataset; // DEBUG bar
   const ios =
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

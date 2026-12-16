@@ -33,15 +33,23 @@ def analytics(request):
     }
 
 
+# Set by the debug bar (modules/debug_bar.html), so a chosen moment holds
+# while clicking around the site instead of only for one ?now= URL.
+PREVIEW_NOW_COOKIE = "preview_now"
+
+
 def request_now(request) -> tuple[dt.datetime, bool]:
     """The time to render the page at, and whether it was overridden.
 
     With DEBUG on, ``?now=2027-02-17T10:30`` renders any page as it will look
     at that moment (Innsbruck time) -- the only way to check the conference-
-    week home page and the "on now" markers before February. project.js reads
-    the same moment from <html data-now> and keeps its clock running from there.
+    week home page and the "on now" markers before February. Without ?now=,
+    the debug bar's cookie does the same for every page. project.js reads the
+    moment from <html data-now> and keeps its clock running from there.
     """
-    override = request.GET.get("now", "") if settings.DEBUG else ""
+    override = ""
+    if settings.DEBUG:
+        override = request.GET.get("now") or request.COOKIES.get(PREVIEW_NOW_COOKIE, "")
     if override:
         try:
             moment = dt.datetime.fromisoformat(override)
@@ -62,6 +70,9 @@ def event_clock(request):
         # Only with hashed static names (production) can the worker cache
         # assets safely; in development it would pin stale CSS and JS.
         "offline_support": not settings.DEBUG,
-        # DEBUG only: ?standalone=1 previews the installed-app layout in a tab.
+        # DEBUG only: the debug bar, and ?standalone=1 to preview the
+        # installed-app layout in a tab. Never on in production, where the
+        # preview_now cookie is ignored too (request_now).
         "preview_tools": settings.DEBUG,
+        "preview_now_cookie": PREVIEW_NOW_COOKIE,
     }

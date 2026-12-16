@@ -7,6 +7,7 @@ and only then.
 """
 
 import datetime as dt
+from http import HTTPStatus
 
 import pytest
 from django.test import Client
@@ -96,6 +97,44 @@ class TestStandalonePreview:
         assert "preview-standalone" in client.get("/").content.decode()
         settings.DEBUG = False
         assert "preview-standalone" not in client.get("/").content.decode()
+
+
+class TestDebugBar:
+    """The preview bar: DEBUG only, and its cookie must never move production's clock."""
+
+    def test_shown_only_with_debug(self, client: Client, settings):
+        settings.DEBUG = True
+        assert "data-debug-bar" in client.get("/").content.decode()
+        settings.DEBUG = False
+        assert "data-debug-bar" not in client.get("/").content.decode()
+
+    def test_cookie_sets_the_moment_on_every_page(self, client: Client, settings):
+        settings.DEBUG = True
+        client.cookies["preview_now"] = DURING
+        assert 'data-phase="during"' in client.get("/").content.decode()
+        assert 'data-phase="during"' in client.get("/talks/schedule/").content.decode()
+
+    def test_now_in_the_url_beats_the_cookie(self, client: Client, settings):
+        settings.DEBUG = True
+        client.cookies["preview_now"] = DURING
+        assert 'data-phase="before"' in client.get(f"/?now={BEFORE}").content.decode()
+
+    def test_cookie_is_ignored_in_production(self, client: Client, settings, monkeypatch):
+        """A preview_now cookie that reaches a DEBUG-off server changes nothing."""
+        settings.DEBUG = False
+        monkeypatch.setattr("django.utils.timezone.now", lambda: dt.datetime(2026, 12, 8, 11, 0, tzinfo=dt.UTC))
+        client.cookies["preview_now"] = DURING
+        html = client.get("/").content.decode()
+        assert 'data-phase="before"' in html
+        assert "data-now" not in html
+        assert "data-debug-bar" not in html
+
+    def test_a_bad_cookie_falls_back_to_real_time(self, client: Client, settings):
+        settings.DEBUG = True
+        client.cookies["preview_now"] = "not-a-date"
+        response = client.get("/")
+        assert response.status_code == HTTPStatus.OK
+        assert "data-now" not in response.content.decode()
 
 
 @pytest.mark.parametrize(
