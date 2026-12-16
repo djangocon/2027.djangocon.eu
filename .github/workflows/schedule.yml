@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '7 */6 * * *'
-    - cron: '37 * 16-31 12 *'
-    - cron: '37 * * 1 *'
-    - cron: '37 * 1-16 2 *'
+    - cron: '0 * 16-31 12 *'
+    - cron: '0 * * 1 *'
+    - cron: '0 * 1-16 2 *'
     - cron: '*/15 * 17-21 2 *'
 
 concurrency:
