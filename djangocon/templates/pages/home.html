@@ -49,7 +49,18 @@
               <span class="countdown-part" hidden><span class="countdown-value"
                                                         data-unit="seconds">00</span><span class="countdown-label">sec</span></span>
             </div>
-            <a href="https://pretix.evolutio.pt/evolutio/djceu27/" class="hero-btn">Grab your ticket now</a>
+            <div class="hero-actions">
+              <a href="https://pretix.evolutio.pt/evolutio/djceu27/" class="hero-btn">Grab your ticket now</a>
+              {# Before the timetable is out the page lists the featured sessions, so it is "the talks" until then. #}
+              <a href="{% url 'subpage' 'talks' 'schedule' %}"
+                 class="hero-btn hero-btn--ghost">
+                {% if schedule.is_released %}
+                  See the schedule
+                {% else %}
+                  Browse the talks
+                {% endif %}
+              </a>
+            </div>
           {% elif event_phase == "during" %}
             <h1>Live from Innsbruck</h1>
             <span class="hero-date">{{ event_now|date:"l j F" }}</span>
