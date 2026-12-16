@@ -8,7 +8,8 @@
 // are really in a template or a content file.
 //
 // Left out on purpose: accordion, alert, badge, breadcrumb, button-group,
-// card, carousel, close, list-group, modal, offcanvas, pagination,
+// card, carousel, close, forms (the site has no Bootstrap-styled form since
+// the grant status checker went), list-group, modal, offcanvas, pagination,
 // placeholders, popover, progress, spinners, tables (content tables are
 // styled in _content.scss), toasts, tooltip.
 
@@ -53,7 +54,6 @@ $utilities: map-get-multiple(
 @import 'bootstrap/scss/helpers'; // .visually-hidden, .sticky-top
 
 // Components
-@import 'bootstrap/scss/forms'; // .form-control on the grant status page
 @import 'bootstrap/scss/buttons'; // .btn on the menu togglers
 @import 'bootstrap/scss/transitions'; // .collapse / .collapsing
 @import 'bootstrap/scss/dropdown';

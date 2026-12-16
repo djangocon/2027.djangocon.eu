@@ -129,9 +129,9 @@ No Python needed for any of this.
 with a small metadata block:
 
 ```
-title: Grant Status
+title: How to Apply
 layout: simple
-order: 2
+order: 1
 ```
 
 `order` sets the position on the page, and `layout` picks a template from

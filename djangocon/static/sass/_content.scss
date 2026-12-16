@@ -384,13 +384,6 @@ h2 {
   }
 }
 
-// The status form matches the reading column so it lines up with the prose and
-// the heading above it.
-.grant-status form {
-  margin-inline: auto;
-  max-width: $reading-width;
-}
-
 // Sections fade up as they enter the viewport. project.js adds .is-visible via
 // IntersectionObserver; without JS the sections are simply already visible,
 // which is why the hidden state is opted into with a class rather than being
