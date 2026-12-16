@@ -14,6 +14,7 @@ shows a few of them.
 """
 
 import datetime as dt
+import re
 from dataclasses import dataclass
 from dataclasses import field
 from functools import cached_property
@@ -25,6 +26,7 @@ from djangocon.site.utils.content import content_dir
 from djangocon.site.utils.content import load_json
 
 SCHEDULE_FILE = "schedule.json"
+RECORDINGS_FILE = "recordings.json"
 
 # The site's event timeline. The schedule only knows about talks; these are
 # the days the conference as a whole runs, and drive the home page phase.
@@ -56,6 +58,7 @@ class Session:
     end: dt.datetime | None = None
     do_not_record: bool = False
     speakers: tuple[Speaker, ...] = field(default_factory=tuple)
+    video: str = ""  # the YouTube video id of the recording, from content/recordings.json
 
     @property
     def is_scheduled(self) -> bool:
@@ -89,8 +92,40 @@ def _parse_datetime(value: str | None) -> dt.datetime | None:
     return parsed
 
 
-def _session(data: dict) -> Session:
+_YOUTUBE_ID = re.compile(r"[A-Za-z0-9_-]{11}")
+_YOUTUBE_URL = re.compile(
+    r"^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|live/|embed/|shorts/)|youtu\.be/)"
+    r"([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])"
+)
+
+
+def youtube_id(value: str) -> str:
+    """The video id in a YouTube link (watch, youtu.be, live, embed, shorts) or a bare id; "" if it is neither."""
+    value = value.strip()
+    if _YOUTUBE_ID.fullmatch(value):
+        return value
+    match = _YOUTUBE_URL.match(value)
+    return match.group(1) if match else ""
+
+
+def recordings() -> dict[str, str]:
+    """Talk code -> YouTube video id, from ``content/recordings.json``.
+
+    pretalx knows nothing of the videos, and schedule.json is rewritten by
+    every fetch, so the links live in a file of their own that editors fill in
+    as the recordings go up. A link that is not a YouTube video is left out
+    here; tests/test_recordings.py fails the build on one, and on a code that
+    is not in the schedule, so a typo cannot reach the site unnoticed.
+    """
+    if not (content_dir() / RECORDINGS_FILE).exists():
+        return {}
+    videos = load_json(RECORDINGS_FILE).get("videos", {})
+    return {code: video for code, url in videos.items() if (video := youtube_id(url))}
+
+
+def _session(data: dict, video: str = "") -> Session:
     return Session(
+        video=video,
         code=data["code"],
         title=data["title"],
         type=data.get("type", ""),
@@ -193,9 +228,14 @@ class Schedule:
 EMPTY = Schedule(sessions=(), rooms=(), source="featured")
 
 
-# (mtime, schedule): parsing ~100 sessions on every request is wasted work, and
-# like the other content files an edit must show up without a restart.
-_built: tuple[float, Schedule] | None = None
+# ((path, mtimes), schedule): parsing ~100 sessions on every request is wasted
+# work, and like the other content files an edit to either file must show up
+# without a restart.
+_built: tuple[tuple, Schedule] | None = None
+
+
+def _mtime(path) -> float | None:
+    return path.stat().st_mtime if path.exists() else None
 
 
 def get_schedule() -> Schedule:
@@ -204,16 +244,17 @@ def get_schedule() -> Schedule:
     path = content_dir() / SCHEDULE_FILE
     if not path.exists():
         return EMPTY
-    mtime = path.stat().st_mtime
-    if _built is not None and _built[0] == mtime:
+    key = (path, _mtime(path), _mtime(content_dir() / RECORDINGS_FILE))
+    if _built is not None and _built[0] == key:
         return _built[1]
     data = load_json(SCHEDULE_FILE)
+    videos = recordings()
     schedule = Schedule(
-        sessions=tuple(_session(item) for item in data.get("sessions", [])),
+        sessions=tuple(_session(item, videos.get(item["code"], "")) for item in data.get("sessions", [])),
         rooms=tuple(data.get("rooms", [])),
         source=data.get("source", "featured"),
     )
-    _built = (mtime, schedule)
+    _built = (key, schedule)
     return schedule
 
 

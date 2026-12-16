@@ -50,7 +50,9 @@
           <div class="fact">
             <span class="fact-label">Recording</span>
             <span class="fact-value">
-              {% if session.do_not_record %}
+              {% if session.video %}
+                <a href="#recording">Watch the video</a>
+              {% elif session.do_not_record %}
                 Not recorded
               {% else %}
                 Recorded
@@ -59,6 +61,30 @@
           </div>
         {% endif %}
       </div>
+      {% if session.video %}
+        {% comment %}
+          A link to the video on YouTube, dressed as a player: nothing loads
+          from YouTube but the thumbnail until it is clicked, and then
+          project.js swaps in the privacy-enhanced (youtube-nocookie) embed.
+          Without JavaScript the link simply opens YouTube.
+        {% endcomment %}
+        <section id="recording" class="talk-video" aria-label="Recording">
+          <a class="talk-video-player"
+             href="https://www.youtube.com/watch?v={{ session.video }}"
+             target="_blank"
+             rel="noopener"
+             data-video="{{ session.video }}"
+             data-title="{{ session.title }}">
+            <img src="https://i.ytimg.com/vi/{{ session.video }}/hqdefault.jpg"
+                 alt=""
+                 width="480"
+                 height="360"
+                 loading="lazy"
+                 decoding="async" />
+            <span class="talk-video-play">Watch the recording</span>
+          </a>
+        </section>
+      {% endif %}
       <div class="talk-body">
         <div class="talk-abstract simple-content">{{ session.abstract|linebreaks }}</div>
         <aside class="talk-share" aria-labelledby="share-heading">

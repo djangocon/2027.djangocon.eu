@@ -20,6 +20,7 @@
       </span>
     {% endif %}
     <span class="session-live" hidden>On now</span>
+    {% if session.video %}<a class="session-video" href="{% url 'talk' session.code %}#recording">Video</a>{% endif %}
     {% include "modules/star_button.html" %}
   </div>
   <h3 class="session-title">
