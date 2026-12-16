@@ -345,8 +345,17 @@ class Command(BaseCommand):
         self._prune(AVATAR_DIR, wanted, "*.webp")
 
     def _cards(self) -> None:
+        from PIL import features  # noqa: PLC0415 -- dev-only dependency
+
         from djangocon.site.utils.cards import draw_card  # noqa: PLC0415 -- imports Pillow
 
+        if not features.check("raqm"):
+            # Without raqm Pillow lays text out with no kerning, so every card
+            # differs from the committed ones (drawn by CI, which has it).
+            self.stderr.write(
+                "Pillow has no raqm here (install libfribidi0, or rebuild with `just build`): "
+                "the share cards will not match the committed ones."
+            )
         schedule = get_schedule()
         for session in schedule.sessions:
             draw_card(session, STATIC / session.card)
