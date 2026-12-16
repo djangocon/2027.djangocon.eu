@@ -62,7 +62,12 @@
               </a>
             </div>
           {% elif event_phase == "during" %}
-            <h1>Live from Innsbruck</h1>
+            {# Two lines, like the title before the conference, so the hero keeps its height. #}
+            <h1>
+              Live from
+              <br />
+              Innsbruck
+            </h1>
             <span class="hero-date">{{ event_now|date:"l j F" }}</span>
             {% if schedule.is_released %}
               <div class="live-now" data-live-now aria-live="polite">
@@ -81,7 +86,11 @@
               {% endif %}
             </div>
           {% else %}
-            <h1>Thank you, Innsbruck!</h1>
+            <h1>
+              Thank you,
+              <br />
+              Innsbruck!
+            </h1>
             <span class="hero-date">See you at the next DjangoCon Europe</span>
             <div class="hero-actions">
               {% if hero.videos.0 %}

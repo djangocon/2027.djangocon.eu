@@ -251,8 +251,8 @@ class TestEventPhase:
         ("moment", "text"),
         [
             ("2026-12-08T12:00", "Grab your ticket now"),
-            ("2027-02-18T11:00", "Live from Innsbruck"),
-            ("2027-03-01T11:00", "Thank you, Innsbruck!"),
+            ("2027-02-18T11:00", "Live from"),
+            ("2027-03-01T11:00", "Thank you,"),
         ],
     )
     def test_home_hero_follows_the_phase(self, client: Client, settings, moment, text):
@@ -277,7 +277,7 @@ class TestEventPhase:
         settings.DEBUG = False
         monkeypatch.setattr("django.utils.timezone.now", lambda: dt.datetime(2026, 12, 8, 11, 0, tzinfo=dt.UTC))
         html = client.get("/?now=2027-03-01T11:00").content.decode()
-        assert "Thank you, Innsbruck!" not in html
+        assert "Thank you," not in html
         assert "data-now" not in html
 
 
