@@ -1,42 +1,14 @@
-# Keeps the talks in step with pretalx, with nobody running `just schedule`.
-#
-# It runs on a timer (below), and from Actions -> Schedule -> "Run workflow"
-# when you don't want to wait for the next run. It runs
-# `manage.py fetch_schedule`; if the programme changed it opens (or refreshes)
-# one PR on the `bot/schedule` branch and turns on auto-merge, so it lands on
-# `main` as soon as the required CI checks pass and the production host
-# deploys it like any other change. If nothing changed, no PR. Close the PR
-# to hold a particular update back.
-#
-# THIS JOB MUST NEVER FAIL. A run started from the Actions tab is attached to
-# the commit at the tip of `main`, and the production host only deploys a
-# commit whose checks are all green. A red run here (no token yet, pretalx
-# down) would hold back every deploy until something else lands on `main`;
-# that happened once. So every step that can go wrong is allowed to, and the
-# last step reports what did as an error annotation and in the run summary,
-# which is where you look after pressing the button.
-#
-# Needs, once:
-#   * a repository secret SCHEDULE_BOT_TOKEN: a fine-grained token for this
-#     repository with Contents and Pull requests set to "Read and write".
-#     Not the built-in GITHUB_TOKEN: a PR it opens does not trigger CI, so the
-#     required checks would never run and nothing would merge or deploy.
-#   * "Allow auto-merge" in the repository settings (admin only). Without it
-#     the PR is still opened, and someone merges it by hand.
 name: Schedule
 
 on:
-  workflow_dispatch: # the "Run workflow" button
-  # Times are UTC; Innsbruck is UTC+1 in winter, and GitHub may start a run
-  # a few minutes late.
+  workflow_dispatch:
   schedule:
-    - cron: '7 */6 * * *' # always: every 6 hours
-    - cron: '37 * 17-31 12 *' # timetable out (17 Dec) ...
-    - cron: '37 * * 1 *' # ... through January ...
-    - cron: '37 * 1-16 2 *' # ... to the eve of the conference: hourly
-    - cron: '*/15 * 17-21 2 *' # conference week: every 15 minutes
+    - cron: '7 */6 * * *'
+    - cron: '37 * 17-31 12 *'
+    - cron: '37 * * 1 *'
+    - cron: '37 * 1-16 2 *'
+    - cron: '*/15 * 17-21 2 *'
 
-# The cron lines overlap; let runs queue rather than race on one branch.
 concurrency:
   group: schedule
   cancel-in-progress: false
@@ -53,8 +25,6 @@ jobs:
       DJANGO_SETTINGS_MODULE: config.settings.local
       DJANGO_READ_DOT_ENV_FILE: 'False'
     steps:
-      # Whether to do anything at all. Stops in the first second, with the
-      # reason in the summary, rather than after installing everything.
       - name: Ready to run?
         id: go
         env:
@@ -64,8 +34,6 @@ jobs:
             echo "::error::Add the SCHEDULE_BOT_TOKEN repository secret first (see the top of schedule.yml). Nothing was fetched."
             echo "**Nothing fetched:** the \`SCHEDULE_BOT_TOKEN\` repository secret is not set." >> "$GITHUB_STEP_SUMMARY"
           elif [ "$(date -u +%Y%m%d)" -gt 20270228 ]; then
-            # The cron lines, if re-enabled, would fire again next February.
-            # Delete this workflow when the 2027 site is archived.
             echo "DjangoCon Europe 2027 is over; nothing to fetch." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
@@ -81,7 +49,6 @@ jobs:
           cache: pip
           cache-dependency-path: requirements/*.txt
 
-      # local.txt, not production.txt: the photos and share cards need Pillow.
       - name: Install dependencies
         id: install
         if: steps.go.outputs.run == 'true'
@@ -94,8 +61,6 @@ jobs:
         continue-on-error: true
         run: python manage.py fetch_schedule
 
-      # The same suite CI runs, so a malformed pretalx response stops here
-      # instead of becoming a PR.
       - name: Test the fetched programme
         id: test
         if: steps.fetch.outcome == 'success'
@@ -133,8 +98,6 @@ jobs:
           PR: ${{ steps.pr.outputs.pull-request-number }}
         run: gh pr merge --auto --squash "$PR"
 
-      # Says what happened. Errors are annotations on the run, but the job
-      # still ends green (see the top of this file).
       - name: Report
         if: always() && steps.go.outputs.run == 'true'
         env:

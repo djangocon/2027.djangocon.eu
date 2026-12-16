@@ -1,7 +1,5 @@
 @use 'variables' as *;
 
-// content page
-
 .content-container {
   -webkit-box-flex: 1;
   -ms-flex: 1;
@@ -9,10 +7,6 @@
   padding-bottom: $space-xl;
   padding-top: $space-xl;
 
-  // The .row scaffolding in modules/simple.html let .simple-content size itself
-  // against the viewport rather than the #pages container (measured ~1900px of
-  // running text on a 1320px container). Both the heading and the body are
-  // pinned to one reading column so a section reads as a single block of text.
   .content-title,
   .simple-content {
     margin-inline: auto;
@@ -28,8 +22,6 @@
     text-align: start;
     text-transform: uppercase !important;
 
-    // The brand rule under the page title; it is what marks the start of a
-    // section now that the headings are no longer centred.
     border-bottom: 0.1875rem solid var(--accent);
     padding-bottom: $space-xs;
 
@@ -55,9 +47,6 @@
       margin-bottom: 1.5rem;
     }
 
-    // A bare `h2 { text-align: center }` further down this file centres every
-    // heading on the site, which inside running text breaks the reading line.
-    // In-content headings are left-aligned and put on a real scale instead.
     h2,
     h3,
     h4,
@@ -85,14 +74,10 @@
       margin: $space-md 0 $space-2xs;
     }
 
-    // The first heading of a section is the section's own title; the scale
-    // above would push it away from the top edge of the band.
     > :first-child {
       margin-top: 0;
     }
 
-    // Standfirst: the opening line of a section sits a step above the body, so
-    // a page reads title -> lead -> body instead of one flat block of text.
     > p:first-child {
       font-size: $text-lg;
       line-height: $leading-normal;
@@ -107,8 +92,6 @@
       }
     }
 
-    // A button dropped into content is a button. Without this the prose link
-    // rule above repaints it: dark-red underlined text on the red pill.
     a.hero-btn {
       color: #fff;
       text-decoration: none;
@@ -139,13 +122,8 @@
 }
 
 #pages {
-  // max-width: 50rem !important
 }
 
-// html keeps height: 100% so body's min-height percentage resolves; body
-// must be min-height (not height) — a fixed height pins body to the
-// viewport while its flex children overflow, which clamps/breaks page
-// scrolling (seen on mobile) and misreports the page height.
 html {
   height: 100%;
 }
@@ -181,21 +159,10 @@ body {
   font: normal normal 700 2.375rem/2.75rem Montserrat;
 }
 
-// Alternating band on content pages (see pages/default.html). This used to
-// paint --text-muted and then re-state a paper colour for every text element
-// and link inside it, which inverted in the dark theme (--text-muted is a light
-// grey there, so the band came out light with pale-blue links on it). A tint of
-// the page background reads as a band in both themes and lets every colour
-// inside simply inherit.
 .even-pages {
   background: var(--surface-sunken);
 }
 
-// clip, not hidden: hidden forces the browser to compute overflow-y as
-// auto (since only one axis is non-visible), which turns body into its own
-// scroll container and breaks position: sticky for everything inside it
-// (e.g. .hero-mountain). clip suppresses the horizontal overflow from the
-// full-bleed 100vw sections without creating that scroll container.
 body,
 html {
   overflow-x: clip;
@@ -229,8 +196,6 @@ th {
   border-collapse: collapse;
 }
 
-// Legacy global. Kept for the homepage sections that still lean on it, but it
-// must not reach the content pages -- .simple-content overrides it above.
 h2 {
   color: var(--ink);
   text-align: center;
@@ -238,14 +203,6 @@ h2 {
   margin: 20px 0;
 }
 
-// =============================================================================
-// CONTENT COMPONENTS
-// =============================================================================
-// Small pieces content editors can drop into any .md file. They exist so a
-// "coming soon" or a set of key facts looks the same on every page instead of
-// each page inventing its own.
-
-// Status pill for a page whose content is not ready yet.
 .coming-soon {
   display: inline-block;
   padding: $space-3xs $space-sm;
@@ -258,7 +215,6 @@ h2 {
   text-transform: uppercase;
 }
 
-// Key facts (venue / date / cost ...) as a small responsive grid.
 .fact-grid {
   display: grid;
   gap: $space-sm;
@@ -299,13 +255,9 @@ h2 {
   line-height: $leading-normal;
 }
 
-// Embedded map.
 .map-embed {
   margin: $space-lg 0;
 
-  // An explicit height, not aspect-ratio: OpenStreetMap's embed measures the
-  // frame as it loads and letterboxes the map if the box has not resolved to a
-  // real size yet, which is exactly what an aspect-ratio box does.
   iframe {
     width: 100%;
     height: 26rem;
@@ -324,8 +276,6 @@ h2 {
   }
 }
 
-// Two maps side by side. OpenStreetMap's embed takes a single `marker`, so one
-// map cannot pin both venues -- each venue gets its own pinned map instead.
 .venue-maps {
   display: grid;
   gap: $space-md;
@@ -345,11 +295,6 @@ h2 {
   }
 }
 
-// Venue photos: the lead photo spans the column, the rest pair up below it and
-// stack on phones. On the venue page they sit below the map, not above it:
-// pushed far below the fold, the embed initialises before it is on screen and
-// only fills the default 300px iframe width with tiles. Every photo is cropped to 16:9 so the rows line up whatever
-// shape the originals are.
 .venue-photos {
   display: grid;
   gap: $space-md;
@@ -384,10 +329,6 @@ h2 {
   }
 }
 
-// Sections fade up as they enter the viewport. project.js adds .is-visible via
-// IntersectionObserver; without JS the sections are simply already visible,
-// which is why the hidden state is opted into with a class rather than being
-// the default.
 .js-reveal {
   opacity: 0;
   transform: translateY(1rem);

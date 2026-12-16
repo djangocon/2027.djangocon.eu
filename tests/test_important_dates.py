@@ -14,9 +14,9 @@ ITEM = '<div class="date-item" data-date="2026-11-15"><span class="date">15th</s
 @pytest.mark.parametrize(
     ("today", "done"),
     [
-        (dt.date(2026, 11, 14), False),  # the day before
-        (dt.date(2026, 11, 15), True),  # on the day
-        (dt.date(2026, 12, 1), True),  # after
+        (dt.date(2026, 11, 14), False),
+        (dt.date(2026, 11, 15), True),
+        (dt.date(2026, 12, 1), True),
     ],
 )
 def test_a_date_gets_a_check_from_its_day_on(today, done):

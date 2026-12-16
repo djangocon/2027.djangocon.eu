@@ -1,13 +1,9 @@
 @use 'variables' as *;
 
-// Cookie consent banner. Fixed to the bottom rather than a full-screen modal:
-// the site is readable while the choice is pending, and nothing is tracked
-// until the visitor accepts, so there is no reason to block the page.
-
 .cookie-banner {
   position: fixed;
   inset: auto 0 0 0;
-  z-index: 1080; // above Bootstrap's fixed navbar (1030), below its modal (1055+)
+  z-index: 1080;
   background-color: var(--paper);
   color: var(--ink);
   border-top: 1px solid var(--border-subtle);
@@ -37,9 +33,6 @@
   margin: 0;
   max-width: 60ch;
 
-  // Underlined, not only coloured: against the body text the link tint is
-  // under the 3:1 a link in running text needs (WCAG 1.4.1, Lighthouse
-  // "link-in-text-block"), so colour alone does not mark it as a link.
   a {
     color: var(--link);
     text-decoration: underline;
@@ -73,7 +66,7 @@
 .cookie-btn-solid {
   background-color: var(--accent);
   border: 1px solid var(--accent);
-  color: #fff; // white on $accent regardless of theme — the accent does not flip
+  color: #fff;
 
   &:hover,
   &:focus {

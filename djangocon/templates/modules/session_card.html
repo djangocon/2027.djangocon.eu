@@ -1,13 +1,5 @@
 {% load static schedule_tags %}
 
-{% comment %}
-  One session as a card: the schedule grid, the featured list and the home
-  page all use it. Pass `session`; `show_room` adds the room (the grid shows
-  rooms in its column headers on wide screens, but stacks on phones).
-
-  data-start/data-end let project.js mark the session "on now" or past during
-  the conference; data-code is what the star saves.
-{% endcomment %}
 <article class="session-card{% if session.type %} session-card--{{ session.type|slugify }}{% endif %}"
          data-code="{{ session.code }}"
          {% if session.is_scheduled %}data-start="{{ session.start.isoformat }}" data-end="{{ session.end.isoformat }}"{% endif %}>

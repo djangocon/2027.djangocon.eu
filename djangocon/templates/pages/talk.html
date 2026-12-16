@@ -2,15 +2,6 @@
 
 {% load static schedule_tags %}
 
-{% comment %}
-  One session, at /talks/CODE/ (the pretalx code). Its og:image is the share
-  card drawn by fetch_schedule, so a speaker posting this link announces their
-  talk with their name and title on the image. share_url and share_text come
-  from views.talk.
-
-  Keep angle brackets out of this comment: djLint reads them as a tag and
-  then gives up indenting the whole file.
-{% endcomment %}
 {% block content %}
   <div class="container-fluid content-container odd-pages">
     <div class="container talk-page"
@@ -45,7 +36,6 @@
             <span class="fact-note">Time and room on 17 December</span>
           </div>
         {% endif %}
-        {# The featured list pretalx publishes first does not say; only the timetable does. #}
         {% if schedule.is_released %}
           <div class="fact">
             <span class="fact-label">Recording</span>
@@ -62,12 +52,6 @@
         {% endif %}
       </div>
       {% if session.video %}
-        {% comment %}
-          A link to the video on YouTube, dressed as a player: nothing loads
-          from YouTube but the thumbnail until it is clicked, and then
-          project.js swaps in the privacy-enhanced (youtube-nocookie) embed.
-          Without JavaScript the link simply opens YouTube.
-        {% endcomment %}
         <section id="recording" class="talk-video" aria-label="Recording">
           <a class="talk-video-player"
              href="https://www.youtube.com/watch?v={{ session.video }}"
@@ -138,7 +122,6 @@
             {% endif %}
           </h2>
           {% for speaker in session.speakers %}
-            {# Without a bio there is nothing to sit beside a large photo: a single compact row. #}
             <div class="speaker{% if not speaker.biography %} speaker--compact{% endif %}">
               {% if speaker.avatar %}
                 <img src="{% static speaker.avatar %}"
@@ -153,7 +136,9 @@
                       aria-hidden="true">{{ speaker.name|initials }}</span>
               {% endif %}
               <div>
-                <h3 class="speaker-name">{{ speaker.name }}</h3>
+                <h3 class="speaker-name">
+                  <a href="{% url 'subpage' 'talks' 'speakers' %}#{{ speaker.name|slugify }}">{{ speaker.name }}</a>
+                </h3>
                 {% if speaker.biography %}{{ speaker.biography|linebreaks }}{% endif %}
               </div>
             </div>

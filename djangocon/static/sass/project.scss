@@ -1,13 +1,3 @@
-// Design tokens live in _variables.scss — the single file to edit for colours,
-// fonts, sizes, spacing, radii, shadows and motion.
-//
-// Every partial below does its own `@use 'variables' as *`. Because @use loads
-// a module only once no matter how many files reference it, the :root token
-// block is emitted a single time. (With @import it was duplicated into every
-// partial.)
-
-// Bootstrap is compiled in here rather than pulled from a CDN, so the site
-// ships one version of it and makes no third-party requests.
 @use 'bootstrap';
 
 @use 'fonts';

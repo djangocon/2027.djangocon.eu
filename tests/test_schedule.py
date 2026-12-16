@@ -135,7 +135,6 @@ class TestPretalxImport:
             "biography": "First.\n\nSecond & last.",
             "avatar_url": "https://pretalx.example/media/avatars/ada.jpg",
         }
-        # pretalx's placeholder avatar is not a photo.
         assert grace == {"name": "Grace Hopper", "biography": "", "avatar_url": ""}
 
     def test_reads_the_published_schedule(self):
@@ -156,7 +155,6 @@ class TestSchedule:
         assert [day.date for day in schedule.days] == [dt.date(2027, 2, 17), dt.date(2027, 2, 18)]
         slots = schedule.days[0].slots
         assert [len(slot.cells) for slot in slots] == [1, 2]
-        # Parallel sessions are placed in their room's column.
         assert [(cell.column, cell.session.code) for cell in slots[1].cells] == [(1, "TLK002"), (2, "WRK003")]
 
     def test_page_is_a_timetable(self, client: Client):
@@ -173,7 +171,6 @@ class TestSchedule:
         assert '<meta property="og:image:type"\n          content="image/png" />' in html
         assert 'property="og:title"' in html
         assert "Not recorded" in html
-        # The page brings its own h1; the base template must not add a second.
         assert html.count("<h1") == 1
 
     def test_unknown_talk_is_404(self, client: Client):
@@ -191,7 +188,7 @@ class TestCalendar:
         body = response.content.decode()
         assert body.count("BEGIN:VEVENT") == len(get_schedule().scheduled)
         assert "\r\n" in body
-        assert "DTSTART:20270217T080000Z" in body  # 09:00 in Innsbruck is 08:00 UTC
+        assert "DTSTART:20270217T080000Z" in body
         assert r"SUMMARY:Workshop\, with\; commas" in body
 
     def test_only_the_picked_sessions(self, client: Client):
@@ -305,7 +302,7 @@ class TestOffline:
         assert '"/talks/schedule/"' in response.content.decode()
 
     def test_manifest_icons_exist_at_their_declared_sizes(self):
-        from PIL import Image  # noqa: PLC0415 -- dev-only dependency
+        from PIL import Image  # noqa: PLC0415
 
         favicons = Path("djangocon/static/images/favicons")
         manifest = json.loads((favicons / "site.webmanifest").read_text(encoding="utf-8"))
@@ -372,3 +369,41 @@ def test_badge_page_is_in_the_menu(client: Client):
     html = client.get("/information/badge/").content.decode()
     assert "data-badge" in html
     assert 'href="/information/badge/"' in html
+
+
+class TestSpeakersPage:
+    def test_lists_every_speaker_with_their_sessions(self, client: Client):
+        schedule = get_schedule()
+        html = client.get("/talks/speakers/").content.decode()
+        for speaker, sessions in schedule.lineup:
+            assert speaker.name in html
+            for session in sessions:
+                assert f'href="/talks/{session.code}/"' in html
+
+    def test_a_speaker_with_two_sessions_is_listed_once(self, released):
+        lineup = get_schedule().lineup
+        names = [speaker.name for speaker, _ in lineup]
+        assert len(names) == len(set(names))
+
+    def test_is_in_the_talks_menu_and_the_sitemap(self, client: Client):
+        assert 'href="/talks/speakers/"' in client.get("/").content.decode()
+        assert "/talks/speakers/</loc>" in client.get("/sitemap.xml").content.decode()
+
+    def test_talk_pages_link_their_speakers_to_it(self, client: Client):
+        session = get_schedule().sessions[0]
+        html = client.get(f"/talks/{session.code}/").content.decode()
+        assert f'href="/talks/speakers/#{session.speakers[0].name.lower().replace(" ", "-")}"' in html
+
+
+class TestTypeFilter:
+    def test_one_button_per_session_type(self, client: Client):
+        html = client.get("/talks/schedule/").content.decode()
+        types = get_schedule().types
+        assert len(types) > 1
+        for session_type in types:
+            assert f'data-filter-type="{session_type.lower()}"' in html
+
+    def test_cards_carry_the_class_the_filter_matches(self, client: Client):
+        html = client.get("/talks/schedule/").content.decode()
+        for session_type in get_schedule().types:
+            assert f"session-card--{session_type.lower()}" in html

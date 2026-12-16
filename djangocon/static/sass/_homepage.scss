@@ -1,7 +1,5 @@
 @use 'variables' as *;
 
-// homepage
-
 .w-300 {
   width: 300px !important;
 }
@@ -14,8 +12,6 @@
   }
 }
 
-// Pricing Section (first definition; a second, current-design definition
-// for the same selectors follows further down and wins by cascade order)
 .pricing-section {
   margin: 50px 0;
   text-align: center;
@@ -27,29 +23,12 @@
   }
 }
 
-// Hero section: centered headline over a full-width mountain-silhouette band.
-//
-// Parallax model — two depth layers driven by the page scroll:
-//   * The copy (.hero-container) is the FAR layer. It scrolls at roughly half
-//     the page speed and fades, so it recedes into the distance.
-//   * The mountain (.hero-mountain) is the NEAR layer. It stays in normal flow
-//     (full page speed) and swells slightly from its base, so it overtakes the
-//     copy and slides up over it as you scroll. Keeping it in flow means the
-//     section below it never sees a gap, which a translated mountain would
-//     leave behind.
-// On load the silhouette also slides in from below (hero-mountain-in).
-//
-// The scroll coupling is CSS-only where scroll-driven animations exist
-// (animation-timeline: scroll()); project.js provides the same motion via
-// custom properties for browsers without them. Reduced-motion users get the
-// static layout.
 .hero-section {
   width: 100%;
   padding-top: 3rem;
   position: relative;
-  // `clip`, not `hidden`: hidden would make the section a scroll container,
-  // which is what an unqualified scroll() timeline would then attach to.
-  overflow: clip; // the mountain scale bleeds a little past the edges
+
+  overflow: clip;
 }
 
 .hero-container {
@@ -59,9 +38,7 @@
   text-align: center;
   position: relative;
   z-index: 1;
-  // --hero-p is the scroll progress (0 → 1 across the first ~70vh). It is
-  // set by project.js only in browsers without scroll-driven animations; the
-  // @supports block below overrides the transform/opacity with a timeline.
+
   transform: translate3d(0, calc(var(--hero-p, 0) * 45vh), 0);
   opacity: calc(1 - var(--hero-p, 0));
   will-change: transform, opacity;
@@ -95,7 +72,6 @@
   }
 }
 
-// Far layer: lags the page by ~45vh over the 70vh range (≈0.35× page speed).
 @keyframes hero-copy-away {
   to {
     opacity: 0;
@@ -103,15 +79,12 @@
   }
 }
 
-// Near layer: grows from its base so the ridge line climbs faster than the
-// page and reads as closer to the viewer.
 @keyframes hero-mountain-near {
   to {
     transform: scale(1.08);
   }
 }
 
-// Entrance: the silhouette rises into place on first paint.
 @keyframes hero-mountain-in {
   from {
     opacity: 0;
@@ -124,12 +97,6 @@
   }
 }
 
-// Anton SC is a small-caps face — mixed-case source text renders as caps on
-// its own, so (unlike the plain-Anton headings below) this deliberately
-// does not force text-transform: uppercase, which would just flatten the
-// font's small-caps glyphs into plain full-height capitals.
-// .hero-title, not h1: the invisible copy behind the later phases' hero is a
-// <p> (the page keeps one h1) and must be set exactly like the real title.
 .hero-content .hero-title {
   font-family: var(--font-hero);
   font-size: 5rem;
@@ -147,26 +114,16 @@
   margin-bottom: 2rem;
   display: block;
 
-  // The accent holds 4.9:1 on the light page but only 3.4:1 on black, under
-  // the 4.5:1 that text this size needs; its lighter tint reaches 5.3:1.
   :root[data-theme='dark'] & {
     color: var(--accent-light);
   }
 }
 
-// The mountain art is a single silhouette PNG drawn for the dark theme
-// (white ridges on transparent). Light mode shows the same file inverted, so
-// both themes get an identical shape and height — two separate exports
-// drifted apart in size before. The entrance animation lives on the <img>
-// rather than the wrapper so it doesn't fight the wrapper's scroll-driven
-// transform.
 .hero-mountain-img {
   width: 100%;
   height: auto;
   display: block;
-  // invert: white ridges -> black. brightness(0.9): the inverted background
-  // (255) lands on ~#e6, i.e. the light --paper, so the translucent fill is
-  // as invisible on the light page as it is on the black one.
+
   filter: invert(1) brightness(0.9);
   animation: hero-mountain-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -185,12 +142,6 @@
   }
 }
 
-// Red pill CTA (hero "Grab your ticket now" and the header's "Tickets"
-// button). White text is a fixed part of the design, not theme-driven — the
-// button stays accent-red with white text in both light and dark mode.
-// Qualified as .innerBody .hero-btn below (not just .hero-btn) because the
-// base `.innerBody a` link-underline rule outranks a bare single-class
-// selector on specificity.
 .innerBody .hero-btn,
 .hero-btn {
   display: inline-flex;
@@ -248,15 +199,6 @@
   }
 }
 
-// One hero height in every phase. Before the conference the copy is title,
-// date, countdown and two buttons; during and after it there is no
-// countdown, and the mountain would climb ~100px. So the later phases draw
-// the "before" copy again, invisible (.hero-ghost, modules/hero_before.html),
-// in the same grid cell as their own (.hero-copy): the cell is as tall as
-// the taller of the two, at every width, whatever either says. A taller
-// "on now" panel during the conference still grows the hero rather than
-// being cut off. The installed app shows its own screen in conference week,
-// without this hero.
 .hero-section--during .hero-content,
 .hero-section--after .hero-content {
   display: grid;
@@ -271,14 +213,10 @@
 .hero-ghost {
   visibility: hidden;
 }
-// end of hero section
 
-// About section styles — flat two-column layout on the page background, no
-// card/border (matches the "RUN BY THE COMMUNITY" design, unlike the boxed
-// sections further down the page).
 .about-container {
   display: flex;
-  max-width: 1400px; // Matched with speaker section
+  max-width: 1400px;
   margin: 0 auto;
 }
 
@@ -286,7 +224,7 @@
   flex: 1;
   padding: 60px;
   display: flex;
-  align-items: flex-start; // Align text to top
+  align-items: flex-start;
   justify-content: flex-start;
 }
 
@@ -325,7 +263,6 @@
   }
 }
 
-// Responsive Design
 @media (max-width: 1200px) {
   .about-container {
     margin: 30px 20px;
@@ -366,11 +303,7 @@
     padding-top: 30px;
   }
 }
-// end home about css
 
-// Main section styles (current-design pricing section; the earlier,
-// simpler .pricing-section/.pricing-card definitions above win only for
-// the properties they set that this block does not also set)
 .pricing-section {
   width: 100vw;
   position: relative;
@@ -402,11 +335,6 @@
   padding: 0 20px;
 }
 
-// Ticket card styles. The card body is the exported Figma "ticket" shape
-// (straight sides, punched semicircle notches like a real ticket stub) used
-// as a CSS mask so it can be recoloured/reused instead of shipping a flat
-// image — the source SVG has the identical shape and #b72b35 fill in both
-// the light and dark Figma mockups, so one asset covers both themes.
 .ticket-card {
   width: 300px;
   height: auto;
@@ -415,11 +343,6 @@
   flex-direction: column;
 }
 
-// Full-width dark band on top of the card, naming the tier. Its bottom
-// corners are punched out with the same ~20px radius as the body mask's
-// seam notches, so band + body read as one ticket with a circular notch
-// straddling the seam (per the Figma card). Flips to a white band with
-// dark text in dark mode so it doesn't disappear against the black page.
 .ticket-header {
   background: #191919;
   color: #fff;
@@ -461,7 +384,6 @@
   flex-grow: 1;
 }
 
-// Price section
 .price-section {
   text-align: center;
   margin: 10px 0;
@@ -481,12 +403,6 @@
   font-weight: 900;
 }
 
-// Description
-// Confirmed against Figma node 1:10 — the description text is bound to the
-// same "Color" variable as the page background, not plain white. Kept as a
-// literal (not var(--paper)) because the ticket card stays red in both
-// themes and --paper flips to black in dark mode, which would make this
-// text disappear.
 .description {
   color: #e6e5e7;
   text-align: center;
@@ -495,8 +411,6 @@
   flex-grow: 1;
 }
 
-// White outline pill CTA on the red card, per the design. Qualified with
-// .innerBody for the same specificity reason as .hero-btn above.
 .innerBody .ticket-cta,
 .ticket-cta {
   display: block;
@@ -524,7 +438,6 @@
   }
 }
 
-// The 56px display titles don't fit a phone viewport — shrink them together.
 @media (max-width: 768px) {
   .pricing-title,
   .dates-title,
@@ -534,7 +447,6 @@
   }
 }
 
-// Responsive adjustments
 @media (max-width: 1300px) {
   .pricing-container {
     gap: 20px;
@@ -560,9 +472,7 @@
     height: 320px;
   }
 }
-// end of ticket css
 
-// home important dates
 .dates-section {
   width: 100vw;
   position: relative;
@@ -583,7 +493,7 @@
   color: var(--accent);
   font-weight: 400;
   font-size: 56px;
-  text-transform: uppercase; // headings come from content metadata in sentence case
+  text-transform: uppercase;
   margin-bottom: 2.5rem;
   text-align: center;
 }
@@ -595,7 +505,7 @@
 
 .month {
   display: grid;
-  grid-template-columns: 150px 1fr; // Fixed width for month names
+  grid-template-columns: 150px 1fr;
   gap: 20px;
   align-items: start;
 
@@ -630,7 +540,6 @@
   }
 }
 
-// A milestone that has already happened: muted, so the upcoming ones lead.
 .date-item.is-past,
 .date-item.is-past .date,
 .date-item.is-past .important-dates-link {
@@ -638,21 +547,18 @@
   text-decoration-color: var(--text-muted);
 }
 
-// Check mark after a milestone that has come, added by the mark_past_dates
-// filter. It stays in the accent so the tick still reads on a muted line.
 .date-check {
   margin-left: 0.35em;
   color: var(--accent);
   font-weight: $weight-bold;
 
-  // Same reason as .hero-date: the accent is too dark for small text on black.
   :root[data-theme='dark'] & {
     color: var(--accent-light);
   }
 }
 
 .important-dates-link {
-  color: inherit; // read as the milestone text, not as a Bootstrap-blue link
+  color: inherit;
   text-decoration: underline;
   text-decoration-color: var(--ink);
 
@@ -669,7 +575,7 @@
   }
 
   .month {
-    grid-template-columns: 1fr; // Stack on mobile
+    grid-template-columns: 1fr;
     gap: 10px;
 
     h3 {
@@ -687,9 +593,7 @@
     text-align: center;
   }
 }
-// end home important dates
 
-// home past event
 .past-editions {
   width: 100vw;
   position: relative;
@@ -706,15 +610,13 @@
   color: var(--accent);
   font-weight: 400;
   font-size: 56px;
-  text-transform: uppercase; // headings come from content metadata in sentence case
+  text-transform: uppercase;
   margin-bottom: 2.5rem;
   max-width: 1400px;
   margin-left: auto;
   margin-right: auto;
 }
 
-// Single row of 4 equal photos, straight from the Figma frame: 345×380
-// tiles, 20px gaps, 1440px row, square corners, no cards or overlays.
 .editions-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -724,9 +626,6 @@
   padding: 0 20px;
 }
 
-// One card per edition (markup in content/home/past_edition.md): the photo
-// is the whole link, with a caption bar revealed on hover — and always shown
-// on touch screens, where there is no hover to reveal it.
 .edition {
   position: relative;
   display: block;
@@ -791,9 +690,7 @@
     grid-template-columns: 1fr;
   }
 }
-// end of past editions
 
-// home sponsros new css
 .sponsors-section {
   width: 100vw;
   position: relative;
@@ -838,17 +735,12 @@
 .sponsor-row {
   --sponsor-columns: 3;
 
-  // A grid of content-sized columns: at most three sponsors to a row, each
-  // column only as wide as its logo, so small logos sit close together
-  // instead of floating in wide, equal slots.
   display: grid;
   grid-template-columns: repeat(var(--sponsor-columns), max-content);
   justify-content: center;
   align-items: center;
   gap: 32px 48px;
 
-  // A tier with fewer sponsors gets fewer columns, so an empty track (and
-  // its gap) does not pull a centred row off-centre.
   &:has(> :nth-child(2):last-child) {
     --sponsor-columns: 2;
   }
@@ -858,8 +750,6 @@
   }
 }
 
-// sponsors page: everything flush left, in the same reading column as the
-// page title and intro text above it
 .sponsors-grid {
   align-items: flex-start;
   margin-inline: auto;
@@ -877,15 +767,12 @@
   }
 }
 
-// sponsors page: logo with an optional short text under it, as wide as that
-// sponsor's own column
 .sponsor-card {
   display: flex;
   flex-direction: column;
   gap: 24px;
 
   &:has(.sponsor-description) {
-    // three of these and their gaps still fit the reading column
     width: 320px;
     max-width: 100%;
   }
@@ -914,8 +801,6 @@
   align-items: center;
   justify-content: center;
 
-  // The width/height attributes only reserve the aspect ratio; the box itself
-  // is set by the max-height caps below, and no logo grows past 200px wide.
   max-width: 200px;
 
   img {
@@ -925,17 +810,14 @@
     width: auto;
   }
 
-  // boxy logos (close to square) need more height to read at the same weight
   img.logo-large {
     max-height: 80px;
   }
 
-  // sponsors.json `"filter": true`: a dark logo drawn white
   img.sponsor-logo__invert {
     filter: brightness(0) invert(1);
   }
 
-  // sponsors with a `logo_dark` render both files; show the one for the theme
   img.sponsor-logo__dark {
     display: none;
   }
@@ -985,7 +867,7 @@
 }
 
 .logo-normal {
-  max-width: 100%; // never wider than its column
+  max-width: 100%;
   height: auto;
 }
 
@@ -994,7 +876,6 @@
   height: auto;
 }
 
-// city tips box (Innsbruck pages)
 .city-tips {
   background: rgba(0, 0, 0, 0.03);
   border: 1px solid var(--overlay-medium);

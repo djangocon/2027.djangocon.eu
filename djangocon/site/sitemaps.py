@@ -34,7 +34,7 @@ def _committed_at(paths: tuple[Path, ...]) -> float | None:
     if _GIT is None:
         return None
     try:
-        result = subprocess.run(  # noqa: S603 -- fixed argv, paths come from our own content tree
+        result = subprocess.run(  # noqa: S603
             [_GIT, "log", "-1", "--format=%ct", "--", *map(str, paths)],
             cwd=settings.BASE_DIR,
             capture_output=True,
@@ -59,7 +59,6 @@ def last_changed(paths: list[Path]) -> float:
     return _committed_at(tuple(sorted(paths))) or max(path.stat().st_mtime for path in paths)
 
 
-# "/<menu>/" -- a leading and a trailing slash. Deeper URLs have more.
 _TOP_LEVEL_SLASHES = 2
 
 
@@ -98,7 +97,6 @@ class ContentSitemap(Sitemap):
         """The home page first, then top-level pages, then the deeper ones."""
         if item == "/":
             return 1.0
-        # "/talks/" has two slashes, "/talks/cfp/" three.
         return 0.8 if item.count("/") == _TOP_LEVEL_SLASHES else 0.6
 
     def lastmod(self, item: str):

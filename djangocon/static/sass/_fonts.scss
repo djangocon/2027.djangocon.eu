@@ -1,22 +1,3 @@
-// Self-hosted webfonts: Anton / Anton SC (display), Lato (body), Lexend Deca
-// (prices), Manrope (buttons).
-//
-// Downloaded from Google Fonts (all SIL Open Font License) and served from
-// our own origin: no request to a third party, so no visitor IP reaches
-// Google, which the privacy guide never mentioned and GDPR would need
-// consent for. It is also faster: the old @import chained HTML -> CSS ->
-// Google's CSS -> fonts before any text could render.
-//
-// Only the latin and latin-ext subsets are kept. unicode-range makes a
-// browser download a file only when the page uses a character in it, and a
-// face only when some text is actually set in it, so declaring the full
-// set of weights costs nothing for the ones never used.
-//
-// To add a weight: fetch the Google Fonts CSS for it with a current browser
-// user agent, save the latin/latin-ext .woff2 files in static/fonts/, and
-// copy their @font-face blocks here with the url() pointed at them.
-
-// Anton 400, latin-ext
 @font-face {
   font-family: 'Anton';
   font-style: normal;
@@ -29,7 +10,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-// Anton 400, latin
 @font-face {
   font-family: 'Anton';
   font-style: normal;
@@ -42,7 +22,6 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-// Anton SC 400, latin-ext
 @font-face {
   font-family: 'Anton SC';
   font-style: normal;
@@ -55,7 +34,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-// Anton SC 400, latin
 @font-face {
   font-family: 'Anton SC';
   font-style: normal;
@@ -68,7 +46,6 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-// Lato 400 italic, latin-ext
 @font-face {
   font-family: 'Lato';
   font-style: italic;
@@ -81,7 +58,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-// Lato 400 italic, latin
 @font-face {
   font-family: 'Lato';
   font-style: italic;
@@ -94,7 +70,6 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-// Lato 700 italic, latin-ext
 @font-face {
   font-family: 'Lato';
   font-style: italic;
@@ -107,7 +82,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-// Lato 700 italic, latin
 @font-face {
   font-family: 'Lato';
   font-style: italic;
@@ -120,7 +94,6 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-// Lato 100, latin-ext
 @font-face {
   font-family: 'Lato';
   font-style: normal;
@@ -133,7 +106,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-// Lato 100, latin
 @font-face {
   font-family: 'Lato';
   font-style: normal;
@@ -146,7 +118,6 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-// Lato 300, latin-ext
 @font-face {
   font-family: 'Lato';
   font-style: normal;
@@ -159,7 +130,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-// Lato 300, latin
 @font-face {
   font-family: 'Lato';
   font-style: normal;
@@ -172,7 +142,6 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-// Lato 400, latin-ext
 @font-face {
   font-family: 'Lato';
   font-style: normal;
@@ -185,7 +154,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-// Lato 400, latin
 @font-face {
   font-family: 'Lato';
   font-style: normal;
@@ -198,7 +166,6 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-// Lato 700, latin-ext
 @font-face {
   font-family: 'Lato';
   font-style: normal;
@@ -211,7 +178,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-// Lato 700, latin
 @font-face {
   font-family: 'Lato';
   font-style: normal;
@@ -224,7 +190,6 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-// Lato 900, latin-ext
 @font-face {
   font-family: 'Lato';
   font-style: normal;
@@ -237,7 +202,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-// Lato 900, latin
 @font-face {
   font-family: 'Lato';
   font-style: normal;
@@ -250,7 +214,6 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-// Lexend Deca 400-900 (variable), latin-ext
 @font-face {
   font-family: 'Lexend Deca';
   font-style: normal;
@@ -263,7 +226,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-// Lexend Deca 400-900 (variable), latin
 @font-face {
   font-family: 'Lexend Deca';
   font-style: normal;
@@ -276,7 +238,6 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-// Manrope 400 800, latin-ext
 @font-face {
   font-family: 'Manrope';
   font-style: normal;
@@ -289,7 +250,6 @@
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-// Manrope 400 800, latin
 @font-face {
   font-family: 'Manrope';
   font-style: normal;

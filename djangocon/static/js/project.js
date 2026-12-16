@@ -1,5 +1,3 @@
-// theme toggle (light/dark). Initial value is set synchronously in
-// base.html's <head> to avoid a flash; this just handles the click.
 document.addEventListener('DOMContentLoaded', () => {
   const toggles = document.querySelectorAll('.theme-toggle');
   if (!toggles.length) return;
@@ -18,8 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ? 'light'
           : 'dark';
       document.documentElement.setAttribute('data-theme', next);
-      // Storage can be blocked (private mode, site data off); the toggle must
-      // still work for this page, the choice just won't be remembered.
+
       try {
         localStorage.setItem('theme', next);
       } catch (e) {}
@@ -30,10 +27,6 @@ document.addEventListener('DOMContentLoaded', () => {
   sync();
 });
 
-// Hero parallax fallback. The motion itself is defined in _homepage.scss as
-// scroll-driven animations; browsers without `animation-timeline: scroll()`
-// (Firefox at the time of writing) get the same curves here through the
-// --hero-p custom property, which the stylesheet reads via calc().
 document.addEventListener('DOMContentLoaded', () => {
   const hero = document.querySelector('.hero-section');
   if (!hero) return;
@@ -45,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const RANGE = 0.7; // must match animation-range (70vh) in _homepage.scss
+  const RANGE = 0.7;
   let ticking = false;
 
   const update = () => {
@@ -67,9 +60,6 @@ document.addEventListener('DOMContentLoaded', () => {
   update();
 });
 
-// Section reveal on scroll. The .js-reveal class is added here rather than in
-// the template so that with JS off (or before this runs) nothing is ever left
-// hidden — the hidden state only exists once we can guarantee we can undo it.
 document.addEventListener('DOMContentLoaded', () => {
   const sections = document.querySelectorAll('.content-container');
   if (!sections.length || !window.IntersectionObserver) return;
@@ -87,19 +77,12 @@ document.addEventListener('DOMContentLoaded', () => {
   );
 
   sections.forEach((section, i) => {
-    // The first section is above the fold on load; fading it in would just
-    // look like the page is slow.
     if (i === 0) return;
     section.classList.add('js-reveal');
     observer.observe(section);
   });
 });
 
-// ---------------------------------------------------------------------------
-// Conference clock. Everything time-based below asks this rather than
-// Date.now(), so a page rendered with ?now=... (DEBUG only; it lands in
-// <html data-now>) keeps ticking from that moment instead of from today.
-// ---------------------------------------------------------------------------
 const djcClock = (() => {
   const preset = document.documentElement.getAttribute('data-now');
   let offset = preset ? Date.parse(preset) - Date.now() : 0;
@@ -107,7 +90,6 @@ const djcClock = (() => {
   return () => Date.now() + offset;
 })();
 
-// Offline support: production pages carry <html data-sw="/sw.js">.
 if ('serviceWorker' in navigator) {
   const swUrl = document.documentElement.getAttribute('data-sw');
   if (swUrl) {
@@ -117,20 +99,12 @@ if ('serviceWorker' in navigator) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// "Install the app" (modules/install_button.html). Chromium browsers announce
-// that the site can be installed with beforeinstallprompt; the event is kept
-// so the button can open the install dialog later. Safari on iOS has no such
-// event, so there the button explains the Share-menu route instead. The
-// listener is added here, at the top level, rather than on DOMContentLoaded:
-// the event can fire early and is not repeated.
-// ---------------------------------------------------------------------------
 (() => {
   let deferred = null;
   const standalone = () =>
     window.matchMedia('(display-mode: standalone)').matches ||
     navigator.standalone === true ||
-    'previewStandalone' in document.documentElement.dataset; // DEBUG bar
+    'previewStandalone' in document.documentElement.dataset;
   const ios =
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -142,7 +116,7 @@ if ('serviceWorker' in navigator) {
   };
 
   window.addEventListener('beforeinstallprompt', (event) => {
-    event.preventDefault(); // keep Chrome's own mini-infobar out of the way
+    event.preventDefault();
     deferred = event;
     show(true);
   });
@@ -160,7 +134,7 @@ if ('serviceWorker' in navigator) {
         if (deferred) {
           deferred.prompt();
           deferred.userChoice.finally(() => {
-            deferred = null; // a prompt can only be shown once
+            deferred = null;
             show(false);
           });
         } else if (ios) {
@@ -172,10 +146,6 @@ if ('serviceWorker' in navigator) {
   });
 })();
 
-// ---------------------------------------------------------------------------
-// "My schedule": starred sessions, kept in this browser only. The stars are
-// in the markup but hidden, since without this script they could do nothing.
-// ---------------------------------------------------------------------------
 const djcStars = (() => {
   const KEY = 'djceu27:starred';
 
@@ -191,7 +161,7 @@ const djcStars = (() => {
   const write = (codes) => {
     try {
       localStorage.setItem(KEY, JSON.stringify(codes));
-    } catch (e) {} // storage blocked: the star still works for this page view
+    } catch (e) {}
   };
 
   let codes = read();
@@ -213,6 +183,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const filter = document.querySelector('[data-filter-mine]');
   const myCalendar = document.querySelector('[data-my-calendar]');
   const empty = document.querySelector('[data-mine-empty]');
+  const noMatch = document.querySelector('[data-filter-empty]');
+  const typeButtons = [...document.querySelectorAll('[data-filter-type]')];
+  const state = { mine: false, type: '' };
+
+  const applyFilters = () => {
+    if (!schedule) return;
+    const cards = [...schedule.querySelectorAll('.session-card')];
+    cards.forEach((card) => {
+      const typeOk = !state.type || card.classList.contains(`session-card--${state.type}`);
+      const mineOk = !state.mine || card.classList.contains('is-starred');
+      card.classList.toggle('is-out', !(typeOk && mineOk));
+    });
+    const filtering = state.mine || Boolean(state.type);
+    schedule.classList.toggle('is-filtering', filtering);
+    const mineEmpty = state.mine && djcStars.all().length === 0;
+    if (empty) empty.hidden = !mineEmpty;
+    if (noMatch) noMatch.hidden = !filtering || mineEmpty || cards.some((card) => !card.classList.contains('is-out'));
+  };
 
   const render = () => {
     buttons.forEach((btn) => {
@@ -230,9 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
       myCalendar.hidden = mine.length === 0;
       myCalendar.href = `${myCalendar.pathname}?talks=${encodeURIComponent(mine.join(','))}`;
     }
-    const filtering =
-      schedule && schedule.classList.contains('is-filtered-mine');
-    if (empty) empty.hidden = !(filtering && mine.length === 0);
+    applyFilters();
   };
 
   buttons.forEach((btn) => {
@@ -243,34 +229,40 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  const params = new URLSearchParams(window.location.search);
+
   if (filter && schedule) {
-    const setFilter = (on) => {
-      schedule.classList.toggle('is-filtered-mine', on);
+    const setMine = (on) => {
+      state.mine = on;
       filter.setAttribute('aria-pressed', String(on));
       render();
     };
     filter.hidden = false;
-    filter.addEventListener('click', () => {
-      setFilter(!schedule.classList.contains('is-filtered-mine'));
-    });
-    // /talks/schedule/?mine: the companion's "My schedule" tab.
-    if (new URLSearchParams(window.location.search).has('mine')) setFilter(true);
+    filter.addEventListener('click', () => setMine(!state.mine));
+
+    if (params.has('mine')) setMine(true);
   }
+
+  const setType = (type) => {
+    state.type = type;
+    typeButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.filterType === type)));
+    applyFilters();
+  };
+  typeButtons.forEach((btn) => {
+    btn.hidden = false;
+    btn.addEventListener('click', () => setType(state.type === btn.dataset.filterType ? '' : btn.dataset.filterType));
+  });
+  if (typeButtons.some((btn) => btn.dataset.filterType === params.get('type'))) setType(params.get('type'));
 
   render();
 });
 
-// ---------------------------------------------------------------------------
-// During the conference: mark what is on now and what is over, and let the
-// schedule jump to the current slot. Re-checked every 30 seconds.
-// ---------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
   const timed = [...document.querySelectorAll('[data-start][data-end]')];
   if (!timed.length) return;
   const jump = document.querySelector('[data-jump-now]');
   const DAY = 86400000;
-  // In the installed app during the conference, the schedule opens at the
-  // current slot, unless the link already points somewhere (#day-thu).
+
   let jumpOnLoad =
     document.documentElement.classList.contains('is-companion') &&
     !window.location.hash;
@@ -294,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     if (jump) {
       const target = current || (upcoming && upcoming.el);
-      // Only offer the jump while the conference is running.
+
       const first = Date.parse(timed[0].getAttribute('data-start'));
       const last = Date.parse(timed[timed.length - 1].getAttribute('data-end'));
       jump.hidden = !target || now < first - DAY || now > last;
@@ -310,10 +302,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(update, 30000);
 });
 
-// The home page during the conference, from the <script id="live-sessions">
-// JSON the server embeds: every [data-live-now] panel (the hero's, and the
-// companion's) gets what is on now, or up next, in each room; the
-// companion's [data-my-next] list gets the next starred sessions.
 document.addEventListener('DOMContentLoaded', () => {
   const panels = document.querySelectorAll('[data-live-now]');
   const mine = document.querySelector('[data-my-next]');
@@ -334,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
       'en-GB',
       Object.assign({ timeZone: 'Europe/Vienna' }, options),
     );
-  // "14:30" today, "Thu 14:30" on another day.
+
   const when = (iso, now) => {
     const time = innsbruck(iso, { hour: '2-digit', minute: '2-digit' });
     const day = (t) => innsbruck(t, { year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -361,7 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const render = () => {
     const now = djcClock();
-    // Rebuilt per panel: a DOM node can only be in one place.
+
     panels.forEach((panel) => {
       const list = document.createElement('ul');
       list.className = 'live-list';
@@ -372,7 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (live) list.append(item('On now', true, live));
         else if (next) list.append(item(`Next · ${when(next.start, now)}`, false, next));
       });
-      // Nothing left anywhere: keep the panel's own message.
+
       if (list.children.length) panel.replaceChildren(list);
     });
 
@@ -393,7 +381,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(render, 30000);
 });
 
-// Countdown to the first morning, in the home page hero.
 document.addEventListener('DOMContentLoaded', () => {
   const box = document.querySelector('[data-countdown]');
   if (!box) return;
@@ -404,7 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
     parts[el.getAttribute('data-unit')] = el;
     el.parentElement.hidden = false;
   });
-  // A screen reader would announce every second; the label says what it is.
+
   box.setAttribute('aria-live', 'off');
   const pad = (n) => String(n).padStart(2, '0');
 
@@ -420,7 +407,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(tick, 1000);
 });
 
-// Talk pages: the native share sheet where there is one, and copy-link.
 document.addEventListener('DOMContentLoaded', () => {
   const box = document.querySelector('.share-buttons');
   if (!box) return;
@@ -449,11 +435,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Talk pages: the recording. The link loads nothing from YouTube but its
-// thumbnail; a click swaps in the youtube-nocookie player, already playing.
-// The site's Referrer-Policy is same-origin, and YouTube refuses to play an
-// embed that arrives with no referrer (error 153), so the iframe sends its
-// origin.
 document.addEventListener('DOMContentLoaded', () => {
   const player = document.querySelector('.talk-video-player');
   if (!player) return;
@@ -471,11 +452,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Badge maker (/information/badge/). Drawn on a canvas from the form; the
-// photo is read locally and never uploaded. Mirrors the talk share cards that
-// fetch_schedule draws, so attendee and speaker posts look like one family.
-// ---------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
   const root = document.querySelector('[data-badge]');
   if (!root) return;
@@ -498,7 +474,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return checked ? checked.value : 'wide';
   };
 
-  // Sets ctx.font to the largest size at which `text` fits in `width`.
   const fitFont = (text, font, max, min, width) => {
     let size = max;
     for (; size > min; size -= 2) {
@@ -631,7 +606,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   mountain.onload = draw;
   mountain.src = root.getAttribute('data-mountain');
-  // Canvas text does not wait for web fonts; draw again once they are in.
+
   Promise.all([
     document.fonts.load('38px Anton'),
     document.fonts.load('700 40px Lato'),

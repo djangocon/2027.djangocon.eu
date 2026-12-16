@@ -1,13 +1,3 @@
-{% comment %}
-  "Install the app": puts the site on the home screen, where the saved
-  schedule works offline. Hidden until project.js knows it can do something:
-
-  * Chrome, Edge, Samsung Internet: shown once the browser fires
-    beforeinstallprompt, and opens the browser's own install dialog.
-  * iPhone/iPad, where no browser has that event: shown, and reveals how to
-    do it from the Share menu instead.
-  * Never shown inside the installed app, or once it has been installed.
-{% endcomment %}
 <span class="install-app">
   <button type="button" class="chip chip--install" data-install hidden>
     <svg viewBox="0 0 24 24"

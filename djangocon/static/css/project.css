@@ -8284,12 +8284,21 @@ h2 {
   padding-top: 1rem;
 }
 
-.schedule.is-filtered-mine .session-card:not(.is-starred),
-.schedule.is-filtered-mine .schedule-slot-sessions > :not(:has(.is-starred)),
-.schedule.is-filtered-mine .schedule-slot:not(:has(.is-starred)),
-.schedule.is-filtered-mine .schedule-day:not(:has(.is-starred)),
-.schedule.is-filtered-mine .schedule-rooms {
+.schedule.is-filtering .session-card.is-out,
+.schedule.is-filtering .schedule-slot-sessions > :not(:has(.session-card:not(.is-out))),
+.schedule.is-filtering .schedule-slot:not(:has(.session-card:not(.is-out))),
+.schedule.is-filtering .schedule-day:not(:has(.session-card:not(.is-out))),
+.schedule.is-filtering .schedule-rooms {
   display: none;
+}
+
+.schedule-types {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 @media (max-width: 768px) {
@@ -8445,6 +8454,135 @@ h2 {
 .content-container .speaker--compact .speaker-photo {
   font-size: 0.875rem;
   width: 3.5rem;
+}
+
+.speaker-list {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+}
+
+.speaker-entry {
+  background: var(--surface-sunken);
+  border-radius: 8px;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  scroll-margin-top: 8rem;
+}
+.speaker-entry:target {
+  -webkit-box-shadow: 0 0 0 2px var(--accent);
+          box-shadow: 0 0 0 2px var(--accent);
+}
+
+.speaker-entry-head {
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  gap: 1rem;
+}
+
+.content-container .speaker-entry-photo {
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  border-radius: 50%;
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -webkit-box-flex: 0;
+      -ms-flex: 0 0 auto;
+          flex: 0 0 auto;
+  font-size: 1.25rem;
+  height: 4.5rem;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  -o-object-fit: cover;
+     object-fit: cover;
+  width: 4.5rem;
+}
+
+.innerBody .speaker-entry-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.speaker-sessions {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.innerBody .speaker-session {
+  background: var(--paper);
+  border-left: 3px solid var(--border-subtle);
+  border-radius: 0 4px 4px 0;
+  color: var(--ink);
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+  -webkit-transition: border-color 0.1s ease;
+  transition: border-color 0.1s ease;
+}
+.innerBody .speaker-session:hover, .innerBody .speaker-session:focus-visible {
+  border-left-color: var(--accent);
+}
+.innerBody .speaker-session:hover .speaker-session-title, .innerBody .speaker-session:focus-visible .speaker-session-title {
+  text-decoration: underline;
+}
+.innerBody .speaker-session--keynote {
+  border-left-color: var(--golden);
+}
+.innerBody .speaker-session .session-type {
+  font-size: 0.75rem;
+}
+
+.speaker-session-title {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.speaker-entry-bio {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+.speaker-entry-bio p:last-child {
+  margin-bottom: 0;
 }
 
 .talk-source {

@@ -33,7 +33,7 @@ MARGIN = 72
 INK = (25, 25, 25)
 PAPER = (230, 229, 231)
 MUTED = (176, 176, 176)
-ACCENT = (208, 91, 98)  # $accent-light: the brand red that holds contrast on ink
+ACCENT = (208, 91, 98)
 
 STATIC = Path(settings.APPS_DIR) / "static"
 FONTS = STATIC / "fonts"
@@ -46,7 +46,7 @@ LATO = ("lato-400-latin.woff2", "lato-400-latin-ext.woff2")
 
 @cache
 def _font(name: str, size: int) -> ImageFont.FreeTypeFont:
-    from PIL import ImageFont  # noqa: PLC0415 -- Pillow is a dev-only dependency
+    from PIL import ImageFont  # noqa: PLC0415
 
     return ImageFont.truetype(str(FONTS / name), size)
 
@@ -115,7 +115,7 @@ def fit(text: str, family: tuple[str, ...], width: int, max_lines: int, sizes: r
 
 def _when(session: Session) -> str:
     if not session.is_scheduled:
-        return "Innsbruck · 17–19 February 2027"  # noqa: RUF001 -- an en dash is right for a range
+        return "Innsbruck · 17–19 February 2027"  # noqa: RUF001
     start = timezone.localtime(session.start)
     parts = [f"{start:%A} {start.day} {start:%B}", f"{start:%H:%M}"]
     if session.room:
@@ -163,7 +163,6 @@ def draw_card(session: Session, out: Path) -> None:
 
     card = Image.new("RGB", (WIDTH, HEIGHT), INK)
 
-    # The Nordkette ridge along the bottom, dimmed so the text above it wins.
     mountain = Image.open(MOUNTAIN).convert("RGBA")
     mountain = mountain.resize((WIDTH, round(mountain.height * WIDTH / mountain.width)))
     alpha = mountain.getchannel("A").point(lambda a: a * 0.3)
@@ -172,7 +171,6 @@ def draw_card(session: Session, out: Path) -> None:
 
     draw = ImageDraw.Draw(card)
 
-    # Header: the event on the left, the kind of session on the right.
     draw_text(draw, (MARGIN, MARGIN + 30), "DJANGOCON EUROPE 2027", (ANTON, 38), ACCENT)
     if session.type:
         label = session.type.upper()
@@ -183,7 +181,6 @@ def draw_card(session: Session, out: Path) -> None:
         card.paste(pill, (x0, MARGIN - 2), pill)
         draw_text(draw, (x0 + 16, MARGIN + 26), label, (LATO_BOLD, 22), ACCENT)
 
-    # The title, as large as it can be in three lines.
     size, lines = fit(session.title, ANTON, WIDTH - 2 * MARGIN, 3, range(76, 39, -4))
     line_height = round(size * 1.18)
     y = MARGIN + 80 + size
@@ -191,7 +188,6 @@ def draw_card(session: Session, out: Path) -> None:
         draw_text(draw, (MARGIN, y), line, (ANTON, size), PAPER)
         y += line_height
 
-    # Speakers, with their photos when pretalx has them.
     y += 34
     x = MARGIN
     avatars = [
@@ -213,13 +209,4 @@ def draw_card(session: Session, out: Path) -> None:
     draw_text(draw, (WIDTH - MARGIN - text_width(domain, LATO_BOLD, 26), HEIGHT - 44), domain, (LATO_BOLD, 26), PAPER)
 
     out.parent.mkdir(parents=True, exist_ok=True)
-    # Lossless PNG. Not WebP: link unfurlers (LinkedIn, X, Slack, Mastodon,
-    # iMessage...) are the only ones fetching these, and some still drop a WebP
-    # og:image without a word. Not JPEG: its blocking and half-resolution
-    # colour smeared the red header and the edges of the title (q80 4:2:0 was
-    # visibly soft; even q95 4:4:4 rings and is larger). Not a palette PNG:
-    # 64 colours kept the text crisp but posterised the speaker photos. ~170 KB
-    # is well inside every unfurler's limit. Pillow writes the same bytes for
-    # the same input, so re-running the command only shows up in git for cards
-    # whose talk actually changed.
     card.save(out, "PNG", optimize=True)

@@ -28,11 +28,8 @@ from djangocon.site.utils.content import load_json
 SCHEDULE_FILE = "schedule.json"
 RECORDINGS_FILE = "recordings.json"
 
-# The site's event timeline. The schedule only knows about talks; these are
-# the days the conference as a whole runs, and drive the home page phase.
 EVENT_START = dt.date(2027, 2, 17)
 EVENT_END = dt.date(2027, 2, 21)
-# When the countdown hits zero: registration on the first morning.
 DOORS_OPEN = dt.time(8, 30)
 
 
@@ -40,8 +37,8 @@ DOORS_OPEN = dt.time(8, 30)
 class Speaker:
     name: str
     code: str = ""
-    avatar: str = ""  # a static path, e.g. "images/speakers/ABC123.webp" (320px)
-    avatar_thumb: str = ""  # its 64px copy, for the 32px avatars on session cards
+    avatar: str = ""
+    avatar_thumb: str = ""
     biography: str = ""
 
 
@@ -58,7 +55,7 @@ class Session:
     end: dt.datetime | None = None
     do_not_record: bool = False
     speakers: tuple[Speaker, ...] = field(default_factory=tuple)
-    video: str = ""  # the YouTube video id of the recording, from content/recordings.json
+    video: str = ""
 
     @property
     def is_scheduled(self) -> bool:
@@ -151,7 +148,7 @@ def _session(data: dict, video: str = "") -> Session:
 
 @dataclass(frozen=True)
 class Cell:
-    column: int  # 1-based room column, for the grid
+    column: int
     session: Session
 
 
@@ -177,7 +174,7 @@ class Day:
 class Schedule:
     sessions: tuple[Session, ...]
     rooms: tuple[str, ...]
-    source: str  # "schedule" once pretalx has released it, "featured" before
+    source: str
 
     @property
     def is_released(self) -> bool:
@@ -216,6 +213,11 @@ class Schedule:
         return tuple(days)
 
     @cached_property
+    def types(self) -> tuple[str, ...]:
+        """The session types (Talk, Workshop, ...), for the schedule's filter."""
+        return tuple(sorted({session.type for session in self.sessions if session.type}))
+
+    @cached_property
     def speakers(self) -> tuple[Speaker, ...]:
         """Every speaker once, those with a photo first, then by name."""
         seen: dict[str, Speaker] = {}
@@ -224,13 +226,23 @@ class Schedule:
                 seen.setdefault(speaker.code or speaker.name, speaker)
         return tuple(sorted(seen.values(), key=lambda s: (not s.avatar, s.name.casefold())))
 
+    @cached_property
+    def lineup(self) -> tuple[tuple[Speaker, tuple[Session, ...]], ...]:
+        """Every speaker with their sessions, by name, for the speakers page."""
+        sessions: dict[str, list[Session]] = {}
+        people: dict[str, Speaker] = {}
+        for session in self.sessions:
+            for speaker in session.speakers:
+                key = speaker.code or speaker.name
+                people.setdefault(key, speaker)
+                sessions.setdefault(key, []).append(session)
+        order = sorted(people, key=lambda key: people[key].name.casefold())
+        return tuple((people[key], tuple(sessions[key])) for key in order)
+
 
 EMPTY = Schedule(sessions=(), rooms=(), source="featured")
 
 
-# ((path, mtimes), schedule): parsing ~100 sessions on every request is wasted
-# work, and like the other content files an edit to either file must show up
-# without a restart.
 _built: tuple[tuple, Schedule] | None = None
 
 
@@ -240,7 +252,7 @@ def _mtime(path) -> float | None:
 
 def get_schedule() -> Schedule:
     """The schedule in ``content/schedule.json``, or an empty one if it has not been fetched yet."""
-    global _built  # noqa: PLW0603 -- a one-slot cache, like the ones in utils/content.py
+    global _built  # noqa: PLW0603
     path = content_dir() / SCHEDULE_FILE
     if not path.exists():
         return EMPTY

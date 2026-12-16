@@ -1,19 +1,5 @@
 @use 'variables' as *;
 
-// =============================================================================
-// COMPANION MODE: the site as an app on the phone, during conference week.
-// =============================================================================
-// base.html adds .is-companion to <html> before first paint when the site runs
-// as an installed app (display-mode: standalone) and data-phase is "during".
-// Everywhere else this file changes nothing: the companion pieces are hidden.
-//
-// In companion mode the marketing parts go (hero, ticket cards, footer, the
-// Tickets button, the hamburger), the home page shows the "Info" screen
-// (modules/companion_home.html), and a bottom tab bar
-// (modules/companion_tabbar.html) takes over navigation. Its "More" tab opens
-// the same menu the hamburger did.
-// Preview in a normal tab with DEBUG on: ?now=2027-02-18T11:00&standalone=1
-
 $tabbar-height: 4rem;
 
 .companion-only,
@@ -28,7 +14,7 @@ $tabbar-height: 4rem;
 
   .companion-hide,
   .custom-footer,
-  .install-app, // it is already installed
+  .install-app,
   #navbar-hero-btn,
   .navbar-toggler,
   .main-nav {
@@ -44,9 +30,6 @@ $tabbar-height: 4rem;
   }
 }
 
-// -----------------------------------------------------------------------------
-// Tab bar
-// -----------------------------------------------------------------------------
 .companion-tabbar {
   backdrop-filter: blur(12px);
   background: color-mix(in srgb, var(--paper) 92%, transparent);
@@ -57,7 +40,7 @@ $tabbar-height: 4rem;
   padding-bottom: env(safe-area-inset-bottom);
   position: fixed;
   right: 0;
-  z-index: 1030; // over Bootstrap's sticky header (1020)
+  z-index: 1030;
 }
 
 .innerBody ~ .companion-tabbar .companion-tab,
@@ -69,7 +52,7 @@ $tabbar-height: 4rem;
   display: flex;
   flex-direction: column;
   font-family: var(--font-main);
-  font-size: 0.6875rem; // 11px: five labels side by side on a 320px phone
+  font-size: 0.6875rem;
   font-weight: $weight-bold;
   gap: 0.2rem;
   height: $tabbar-height;
@@ -105,14 +88,11 @@ $tabbar-height: 4rem;
   }
 }
 
-// -----------------------------------------------------------------------------
-// "Info" screen (the home page)
-// -----------------------------------------------------------------------------
 .companion {
   margin: 0 auto;
   max-width: 44rem;
   padding: $space-md $space-sm $space-xl;
-  width: 100%; // .innerBody is a flex column
+  width: 100%;
 
   h2,
   h3 {
@@ -180,7 +160,6 @@ $tabbar-height: 4rem;
     border-left-color: var(--accent);
   }
 
-  // Inside a card the "on now" rows are plain lines, not cards of their own.
   .live-item {
     background: none;
     border-left-width: 2px;
@@ -224,7 +203,6 @@ $tabbar-height: 4rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 }
 
-// Wi-Fi network and password: large and selectable, to copy into settings.
 .companion-copy {
   color: var(--ink);
   font-family: var(--font-numeric);

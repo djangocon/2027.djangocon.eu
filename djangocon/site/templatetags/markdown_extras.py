@@ -9,8 +9,6 @@ from djangocon.site.utils.content import render_markdown_file
 
 register = template.Library()
 
-# Content files that name a layout with no matching template fall back to this,
-# so a typo in a .md file degrades to a plain page instead of a 500.
 FALLBACK_LAYOUT = "simple"
 
 
@@ -35,7 +33,6 @@ def meta(content, key):
     return content["meta"].get(key, [""])[0]
 
 
-# One milestone in content/home/dates.md: <div class="date-item" data-date="2026-11-15">...</div>
 DATE_ITEM = re.compile(
     r'<div class="date-item(?P<classes>[^"]*)" data-date="(?P<date>\d{4}-\d{2}-\d{2})">(?P<body>.*?)</div>',
     re.DOTALL,

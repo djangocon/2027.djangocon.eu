@@ -1,12 +1,3 @@
-{% comment %}
-  The home hero's copy before the conference: title, dates, countdown and
-  the two buttons.
-
-  With ghost=True it is drawn again, invisible, behind the copy of the later
-  phases (home.html), so the hero keeps exactly this height at every width
-  without measuring anything. The ghost is inert: a <p> instead of the page's
-  h1, no live countdown, spans instead of links, and aria-hidden on its box.
-{% endcomment %}
 {% if ghost %}
   <p class="hero-title">Five days of talks, sprints, and tutorials in Innsbruck</p>
 {% else %}
@@ -14,7 +5,6 @@
 {% endif %}
 <span class="hero-date">February 17–21, 2027</span>
 {% if ghost %}
-  {# All four parts, as the live countdown shows once project.js starts it. #}
   <div class="countdown">
     <span class="countdown-part"><span class="countdown-value">00</span><span class="countdown-label">days</span></span>
     <span class="countdown-part"><span class="countdown-value">00</span><span class="countdown-label">hours</span></span>
@@ -26,7 +16,6 @@
     <span class="hero-btn hero-btn--ghost">Browse the talks</span>
   </div>
 {% else %}
-  {# The server renders the days left; project.js turns it into a live clock. #}
   <div class="countdown"
        data-countdown="{{ doors_open.isoformat }}"
        role="timer"
@@ -45,7 +34,6 @@
   </div>
   <div class="hero-actions">
     <a href="https://pretix.evolutio.pt/evolutio/djceu27/" class="hero-btn">Grab your ticket now</a>
-    {# Before the timetable is out the page lists the featured sessions, so it is "the talks" until then. #}
     <a href="{% url 'subpage' 'talks' 'schedule' %}"
        class="hero-btn hero-btn--ghost">
       {% if schedule.is_released %}

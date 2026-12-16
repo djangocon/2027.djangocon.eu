@@ -11,7 +11,6 @@ from djangocon.site.utils.schedule import Session
 
 VENUE = "SoWi University Innsbruck, Universitätsstrasse 15, 6020 Innsbruck, Austria"
 SITE = "https://2027.djangocon.eu"
-# How long a line may be before it must be folded, in octets (RFC 5545 3.1).
 LINE_LIMIT = 75
 
 
@@ -25,7 +24,7 @@ def fold(line: str) -> str:
     """Split a content line into 75-octet pieces, never inside a UTF-8 character."""
     out, current = [], ""
     for char in line:
-        limit = LINE_LIMIT if not out else LINE_LIMIT - 1  # continuation lines start with a space
+        limit = LINE_LIMIT if not out else LINE_LIMIT - 1
         if len((current + char).encode()) > limit:
             out.append(current)
             current = char
@@ -48,8 +47,6 @@ def calendar(sessions: Iterable[Session], name: str, stamp: dt.datetime) -> str:
         "METHOD:PUBLISH",
         f"X-WR-CALNAME:{escape(name)}",
         "X-WR-TIMEZONE:Europe/Vienna",
-        # Subscribed calendars re-fetch on this interval, so a room change in
-        # pretalx reaches people's phones without them doing anything.
         "REFRESH-INTERVAL;VALUE=DURATION:PT2H",
         "X-PUBLISHED-TTL:PT2H",
     ]

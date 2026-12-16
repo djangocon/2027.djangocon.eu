@@ -1,8 +1,5 @@
 @use 'variables' as *;
 
-// Credits page: one card per team, pinned to the same reading column as the
-// page title and intro text.
-
 .credits-teams {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
@@ -42,9 +39,6 @@
   }
 }
 
-// The team icons are single-colour SVGs used as a mask, so they take the
-// brand accent (in both themes) instead of the fill baked into the files —
-// the same trick as the homepage ticket card.
 .credits-icon {
   background-color: var(--accent);
   display: block;

@@ -22,9 +22,6 @@ repos:
       - id: check-added-large-files
         args: ['--maxkb=1024']
 
-  # pre-commit/mirrors-prettier is archived at prettier 3.1.0, so prettier is
-  # installed straight from npm here. pre-commit autoupdate does not bump a
-  # local hook: update the version below by hand.
   - repo: local
     hooks:
       - id: prettier
@@ -45,7 +42,6 @@ repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.7
     hooks:
-      # Replaces flake8, isort, pyupgrade and black.
       - id: ruff
         args: [--fix]
       - id: ruff-format
@@ -61,7 +57,6 @@ repos:
       - id: djlint-reformat-django
       - id: djlint-django
 
-# sets up .pre-commit-ci.yaml to ensure pre-commit dependencies stay up to date
 ci:
   autoupdate_schedule: weekly
   skip: []

@@ -1,16 +1,9 @@
 -r base.txt
 
-# Testing
-# ------------------------------------------------------------------------------
-pytest==9.2.0  # https://github.com/pytest-dev/pytest
-pytest-django==4.14.0  # https://github.com/pytest-dev/pytest-django
-# Image checks in the tests, and drawing the talk share cards in
-# `manage.py fetch_schedule`. Production never imports it: the cards are
-# committed as static files.
-Pillow==13.0.0  # https://github.com/python-pillow/Pillow
+pytest==9.2.0
+pytest-django==4.14.0
+Pillow==13.0.0
 
-# Code quality
-# ------------------------------------------------------------------------------
-ruff==0.17.7  # replaces black + isort + flake8 + pyupgrade
-djlint==1.54.9 # https://github.com/Riverside-Healthcare/djLint
-pre-commit==4.7.0  # https://github.com/pre-commit/pre-commit
+ruff==0.17.7
+djlint==1.54.9
+pre-commit==4.7.0

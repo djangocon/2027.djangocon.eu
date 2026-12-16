@@ -1,0 +1,92 @@
+.debug-bar {
+  position: fixed;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 2000;
+  max-width: min(26rem, calc(100vw - 1.5rem));
+  background: #111;
+  color: #eee;
+  border: 1px solid #444;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+}
+
+.is-companion .debug-bar {
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
+.debug-bar summary {
+  cursor: pointer;
+  padding: 0.4rem 0.7rem;
+  user-select: none;
+}
+
+.debug-bar strong {
+  color: #ffcc4d;
+  font-weight: 600;
+}
+
+.debug-bar-body {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0 0.7rem 0.7rem;
+}
+
+.debug-bar-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.debug-bar button {
+  background: #2a2a2a;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.debug-bar button:hover,
+.debug-bar button[aria-pressed='true'] {
+  background: #ffcc4d;
+  border-color: #ffcc4d;
+  color: #111;
+}
+
+.debug-bar-custom {
+  display: flex;
+  gap: 0.4rem;
+  align-items: end;
+}
+
+.debug-bar-custom label {
+  display: grid;
+  flex: 1;
+}
+
+.debug-bar input[type='datetime-local'] {
+  background: #222;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 4px;
+  padding: 0.15rem 0.3rem;
+  font: inherit;
+  color-scheme: dark;
+}
+
+.debug-bar-app {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.4rem;
+  cursor: pointer;
+}
+
+.debug-bar-app small {
+  grid-column: 2;
+  color: #999;
+}

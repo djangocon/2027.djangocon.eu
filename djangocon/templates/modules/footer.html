@@ -27,7 +27,6 @@
         help us improve on <a href="{{ social_media.github }}">GitHub</a>
       </p>
       {% if deployed_commit %}
-        {# The commit this site was deployed from (utils/version.py). #}
         <p class="col-12 footer-version">
           version <a href="{{ social_media.github }}commit/{{ deployed_commit }}"><code>{{ deployed_commit|slice:":7" }}</code></a>
         </p>

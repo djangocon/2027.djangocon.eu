@@ -6,24 +6,10 @@
 {% load static %}
 
 {% block structured_data %}
-  {# schema.org Event for search results; see templatetags/seo.py. #}
   {% home_json_ld %}
 {% endblock structured_data %}
 {% block content %}
-  {# HOME-INTRO #}
-  {% comment %}
-    The hero follows the calendar (event_phase, from the event_clock context
-    processor): a countdown before the conference, what is on right now
-    during it, and the recordings and photos after it. The links come from
-    content/home/hero.md. Preview a phase locally with ?now=2027-02-18T11:00.
-
-    In conference week the installed app (companion mode, see base.html)
-    shows companion_home instead of everything down to the sponsors: the
-    marketing sections carry .companion-hide. Preview it locally with
-    ?now=2027-02-18T11:00&standalone=1.
-  {% endcomment %}
   {% if event_phase == "during" %}
-    {# The timed sessions, for every "on now / up next" panel on the page (project.js). #}
     {% if schedule.is_released %}
       {{ schedule|live_data|json_script:"live-sessions" }}
     {% endif %}
@@ -36,12 +22,10 @@
           {% if event_phase == "before" %}
             {% include "modules/hero_before.html" %}
           {% else %}
-            {# The "before" copy, invisible, in the same grid cell as this phase's: the hero keeps its height. #}
             <div class="hero-ghost" aria-hidden="true">{% include "modules/hero_before.html" with ghost=True %}</div>
           {% endif %}
           {% if event_phase == "during" %}
             <div class="hero-copy">
-              {# Two lines, like the title before the conference. #}
               <h1 class="hero-title">
                 Live from
                 <br />
@@ -92,10 +76,6 @@
         </div>
       </div>
       <div class="hero-mountain">
-        {# One silhouette for both themes: white-on-transparent as drawn, inverted by CSS in light mode. #}
-        {# It is the largest thing above the fold (the LCP element), so it is fetched at high #}
-        {# priority, and phones pick a narrower copy. The -1200/-1920 files are the original #}
-        {# downscaled and mapped back onto its 16-colour palette; WebP came out larger. #}
         <img src="{% static 'images/other/mountain_innsbruck.png' %}"
              srcset="{% static 'images/other/mountain_innsbruck-1200.png' %} 1200w,
                      {% static 'images/other/mountain_innsbruck-1920.png' %} 1920w,
@@ -108,19 +88,13 @@
              class="hero-mountain-img" />
       </div>
     </div>
-    {# HOME-ABOUT #}
     {% include "modules/default.html" with content=files.about|markdown %}
-    {# FEATURED SESSIONS: a different six each day, until the conference is over. #}
     {% if featured and event_phase != "after" %}
       {% include "modules/home_sessions.html" %}
     {% endif %}
-    {# TICKETS #}
     {% include "modules/default.html" with content=files.tickets|markdown %}
-    {# IMPORTANT DATES #}
     {% include "modules/default.html" with content=files.dates|markdown %}
-    {# Past Edition #}
     {% include "modules/default.html" with content=files.past_edition|markdown %}
   </div>
-  {# HOME-SPONSORS: shown in the companion too; the sponsors pay for the event. #}
   {% include "modules/default.html" with content=files.sponsors|markdown %}
 {% endblock content %}
