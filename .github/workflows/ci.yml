@@ -27,7 +27,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - uses: pre-commit/action@v3.0.1
+      # What pre-commit/action does, spelled out: its last release (v3.0.1)
+      # still pins actions/cache@v4, which runs on the deprecated Node 20.
+      - run: python -m pip install pre-commit
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-3|${{ env.pythonLocation }}|${{ hashFiles('.pre-commit-config.yaml') }}
+      - run: pre-commit run --show-diff-on-failure --color=always --all-files
 
   django:
     name: check + collectstatic (production settings, Python 3.11)
