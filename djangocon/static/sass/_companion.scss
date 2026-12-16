@@ -8,7 +8,7 @@
 // Everywhere else this file changes nothing: the companion pieces are hidden.
 //
 // In companion mode the marketing parts go (hero, ticket cards, footer, the
-// Tickets button, the hamburger), the home page shows the "Now" screen
+// Tickets button, the hamburger), the home page shows the "Info" screen
 // (modules/companion_home.html), and a bottom tab bar
 // (modules/companion_tabbar.html) takes over navigation. Its "More" tab opens
 // the same menu the hamburger did.
@@ -106,7 +106,7 @@ $tabbar-height: 4rem;
 }
 
 // -----------------------------------------------------------------------------
-// "Now" screen
+// "Info" screen (the home page)
 // -----------------------------------------------------------------------------
 .companion {
   margin: 0 auto;
