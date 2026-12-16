@@ -1,4 +1,4 @@
-{% load static %}
+{% load static seo %}
 
 <!DOCTYPE html>
 {# data-now: a ?now= preview moment (DEBUG only, see context_processors.request_now). #}
@@ -62,7 +62,9 @@
           content="{{ og_image_alt|default:'DjangoCon Europe 2027 Innsbruck logo over the mountains of Innsbruck' }}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@DjangoConEurope" />
+    {# schema.org JSON-LD (templatetags/seo.py): the home page describes the event, every other page itself. #}
     {% block structured_data %}
+      {% page_json_ld %}
     {% endblock structured_data %}
     <link rel="icon"
           href="{% static 'images/favicons/favicon.ico' %}"

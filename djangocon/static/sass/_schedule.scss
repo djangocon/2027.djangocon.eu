@@ -550,6 +550,82 @@ $time-column: 4.5rem;
   font-size: $text-sm;
 }
 
+// The recording: a 16:9 link that becomes the YouTube embed (project.js).
+.talk-video {
+  margin-top: $space-lg;
+}
+
+.talk-video-player,
+.talk-video iframe {
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: $radius-sm;
+  box-shadow: $shadow-md;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+}
+
+.innerBody .talk-video-player {
+  background: #000;
+  position: relative;
+  text-decoration: none;
+
+  img {
+    height: 100%;
+    object-fit: cover; // hqdefault is 4:3 with black bands; crop them off
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+    width: 100%;
+  }
+
+  &:hover img,
+  &:focus-visible img {
+    opacity: 1;
+  }
+}
+
+.talk-video-play {
+  align-items: center;
+  background: var(--accent);
+  border-radius: $radius-pill;
+  color: #fff;
+  display: flex;
+  font-weight: $weight-bold;
+  gap: $space-2xs;
+  left: 50%;
+  padding: $space-xs $space-md;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+
+  &::before {
+    content: '▶';
+  }
+}
+
+// On a session card: the talk has a recording.
+.innerBody .session-video {
+  border: 1px solid currentColor;
+  border-radius: $radius-pill;
+  color: var(--accent);
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+  letter-spacing: 0.08em;
+  padding: 0.1rem $space-2xs;
+  text-decoration: none;
+  text-transform: uppercase;
+
+  &::before {
+    content: '▶ ';
+  }
+
+  :root[data-theme='dark'] & {
+    color: var(--accent-light);
+  }
+}
+
 @media (max-width: $bp-lg) {
   .talk-body {
     grid-template-columns: 1fr;

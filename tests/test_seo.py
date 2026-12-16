@@ -2,6 +2,7 @@
 
 import json
 import re
+import shutil
 from http import HTTPStatus
 
 import pytest
@@ -14,6 +15,7 @@ from djangocon.site.sitemaps import ContentSitemap
 from djangocon.site.utils.content import DESCRIPTION_LENGTH
 from djangocon.site.utils.content import MIN_DESCRIPTION_LENGTH
 from djangocon.site.utils.content import content_dir
+from djangocon.site.utils.schedule import get_schedule
 
 
 def _locs(body: str) -> list[str]:
@@ -221,8 +223,72 @@ class TestStructuredData:
         event = next(node for node in self._graph(client) if node["@type"] == "Event")
         assert int(event["offers"]["lowPrice"]) == min(prices)
 
-    def test_only_on_the_home_page(self, client: Client):
-        assert self._graph(client, "/information/venue/") == []
+    def test_the_event_is_only_described_on_the_home_page(self, client: Client):
+        types = [node["@type"] for node in self._graph(client, "/information/venue/")]
+        assert types == ["WebPage", "BreadcrumbList"]
+
+    def test_every_page_describes_itself(self, client: Client):
+        for path in ContentSitemap().items():
+            if path == "/":
+                continue
+            graph = {node["@type"]: node for node in self._graph(client, path)}
+            page = graph["WebPage"]
+            assert page["url"] == f"https://2027.djangocon.eu{path}", path
+            assert page["isPartOf"] == {"@id": "https://2027.djangocon.eu/#website"}
+            assert page["about"] == {"@id": "https://2027.djangocon.eu/#event"}
+            assert page["description"], path
+            crumbs = graph["BreadcrumbList"]["itemListElement"]
+            assert crumbs[0]["item"] == "https://2027.djangocon.eu/"
+            assert crumbs[-1]["item"] == page["url"]
+
+    def test_the_page_name_matches_the_title(self, client: Client):
+        html = client.get("/information/venue/").content.decode()
+        title = " ".join(re.search(r"<title>(.*?)</title>", html, re.S).group(1).split())
+        (page,) = [node for node in self._graph(client, "/information/venue/") if node["@type"] == "WebPage"]
+        assert page["name"] == title
+
+    @pytest.fixture
+    def released(self, tmp_path, settings):
+        """A content tree whose schedule.json is a released timetable with one talk."""
+        root = tmp_path / "content"
+        shutil.copytree(content_dir(), root)
+        talk = {
+            "code": "KEY001",
+            "title": "Key",
+            "type": "Keynote",
+            "abstract": "About it.",
+            "room": "MAIN HALL",
+            "start": "2027-02-17T09:00:00+01:00",
+            "end": "2027-02-17T10:00:00+01:00",
+            "url": "https://pretalx.example/talk/KEY001/",
+            "speakers": [{"code": "P1", "name": "Speaker KEY001"}],
+        }
+        schedule = {"source": "schedule", "rooms": ["MAIN HALL"], "sessions": [talk]}
+        (root / "schedule.json").write_text(json.dumps(schedule), encoding="utf-8")
+        settings.CONTENT_DIR = root
+
+    @pytest.mark.usefixtures("released")
+    def test_a_talk_is_an_event_within_the_conference(self, client: Client):
+        graph = {node["@type"]: node for node in self._graph(client, "/talks/KEY001/")}
+        talk = graph["Event"]
+        assert talk["name"] == "Key"
+        assert talk["startDate"] == "2027-02-17T09:00:00+01:00"
+        assert talk["superEvent"] == {"@id": "https://2027.djangocon.eu/#event"}
+        assert [person["name"] for person in talk["performer"]] == ["Speaker KEY001"]
+        assert graph["WebPage"]["mainEntity"] == {"@id": talk["@id"]}
+        names = [crumb["name"] for crumb in graph["BreadcrumbList"]["itemListElement"]]
+        assert names == ["Home", "Schedule", "Key"]
+
+    def test_an_unscheduled_talk_is_not_an_event(self, client: Client):
+        """Before the timetable a talk has no date, and an Event without startDate is invalid."""
+        code = get_schedule().sessions[0].code
+        if get_schedule().is_released:
+            pytest.skip("the committed schedule is already released")
+        types = [node["@type"] for node in self._graph(client, f"/talks/{code}/")]
+        assert types == ["WebPage", "BreadcrumbList"]
+
+    def test_error_pages_have_none(self, client: Client):
+        assert self._graph(client, "/no-such-page/") == []
 
 
 class TestMetaDescription:

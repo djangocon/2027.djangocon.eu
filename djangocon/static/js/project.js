@@ -449,6 +449,28 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+// Talk pages: the recording. The link loads nothing from YouTube but its
+// thumbnail; a click swaps in the youtube-nocookie player, already playing.
+// The site's Referrer-Policy is same-origin, and YouTube refuses to play an
+// embed that arrives with no referrer (error 153), so the iframe sends its
+// origin.
+document.addEventListener('DOMContentLoaded', () => {
+  const player = document.querySelector('.talk-video-player');
+  if (!player) return;
+  player.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    const frame = document.createElement('iframe');
+    frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(player.dataset.video)}?autoplay=1&rel=0`;
+    frame.title = player.dataset.title || 'Recording';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    player.replaceWith(frame);
+    frame.focus();
+  });
+});
+
 // ---------------------------------------------------------------------------
 // Badge maker (/information/badge/). Drawn on a canvas from the form; the
 // photo is read locally and never uploaded. Mirrors the talk share cards that

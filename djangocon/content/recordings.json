@@ -1,0 +1,4 @@
+{
+  "_comment": "The talk recordings, by pretalx talk code (the one in /talks/CODE/): \"Z9MSAT\": \"https://youtu.be/VIDEO_ID\". Any YouTube watch, youtu.be or live link works, or the bare 11-character id. The talk page then plays it and the schedule marks the talk as having a video. CI fails on a link that is not a YouTube video or a code that is not in schedule.json.",
+  "videos": {}
+}
