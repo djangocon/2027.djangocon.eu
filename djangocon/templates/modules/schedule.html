@@ -36,9 +36,12 @@
               ★ My schedule <span class="chip-count" data-star-count>0</span>
             </button>
             {% if schedule.is_released %}
-              <button type="button" class="chip" data-jump-now hidden>Jump to now</button>
-              <a class="chip" href="{% url 'schedule_ics' %}" download>Add all to calendar</a>
-              <a class="chip" href="{% url 'schedule_ics' %}" data-my-calendar hidden>Add my schedule to calendar</a>
+              <button type="button" class="chip" data-jump-now hidden>Now</button>
+              <a class="chip"
+                 href="{% url 'schedule_ics' %}"
+                 title="Every session"
+                 data-calendar
+                 download>Add to calendar</a>
             {% endif %}
           </div>
         </div>

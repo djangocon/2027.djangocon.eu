@@ -1,5 +1,18 @@
 @use 'variables' as *;
 
+@mixin text-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.15em;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+}
+
 [hidden] {
   display: none !important;
 }
@@ -281,9 +294,14 @@
   position: sticky;
   top: 7.125rem;
   z-index: 5;
+
+  .chip {
+    padding-inline: $space-xs;
+  }
 }
 
 .schedule-days,
+.schedule-types,
 .schedule-actions {
   display: flex;
   flex-wrap: wrap;
@@ -361,16 +379,9 @@ $time-column: 4.5rem;
   .session-card.is-out,
   .schedule-slot-sessions > :not(:has(.session-card:not(.is-out))),
   .schedule-slot:not(:has(.session-card:not(.is-out))),
-  .schedule-day:not(:has(.session-card:not(.is-out))),
-  .schedule-rooms {
+  .schedule-day:not(:has(.session-card:not(.is-out))) {
     display: none;
   }
-}
-
-.schedule-types {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-2xs;
 }
 
 @media (max-width: $bp-md) {
@@ -505,6 +516,10 @@ $time-column: 4.5rem;
   color: var(--ink);
   font-size: $text-xl;
   margin: 0 0 $space-2xs;
+
+  a {
+    @include text-link;
+  }
 }
 
 .speaker--compact {
@@ -631,6 +646,10 @@ $time-column: 4.5rem;
 .talk-source {
   color: var(--text-subtle);
   font-size: $text-sm;
+
+  a {
+    @include text-link;
+  }
 }
 
 .talk-video {
