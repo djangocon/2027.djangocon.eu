@@ -259,6 +259,20 @@ class TestEventPhase:
         settings.DEBUG = True
         assert text in client.get(f"/?now={moment}").content.decode()
 
+    def test_hero_links_the_talks_before_the_timetable(self, client: Client, settings):
+        settings.DEBUG = True
+        html = client.get("/?now=2026-12-08T12:00").content.decode()
+        assert "hero-btn--ghost" in html
+        assert "Browse the talks" in html
+        assert "See the schedule" not in html
+
+    @pytest.mark.usefixtures("released")
+    def test_hero_links_the_timetable_once_it_is_out(self, client: Client, settings):
+        settings.DEBUG = True
+        html = client.get("/?now=2026-12-08T12:00").content.decode()
+        assert "See the schedule" in html
+        assert "Browse the talks" not in html
+
     def test_now_override_is_ignored_in_production(self, client: Client, settings, monkeypatch):
         settings.DEBUG = False
         monkeypatch.setattr("django.utils.timezone.now", lambda: dt.datetime(2026, 12, 8, 11, 0, tzinfo=dt.UTC))
