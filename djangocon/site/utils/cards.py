@@ -107,9 +107,9 @@ def fit(text: str, family: tuple[str, ...], width: int, max_lines: int, sizes: r
             return size, lines
     size = sizes[-1]
     lines = wrap(text, family, size, width)[:max_lines]
-    while lines and text_width(lines[-1] + "…", family, size) > width:
+    while lines and text_width(lines[-1] + "...", family, size) > width:
         lines[-1] = lines[-1].rsplit(" ", 1)[0] if " " in lines[-1] else lines[-1][:-1]
-    lines[-1] += "…"
+    lines[-1] += "..."
     return size, lines
 
 
