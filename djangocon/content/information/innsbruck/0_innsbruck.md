@@ -74,6 +74,6 @@ An alternative to public transport is renting a bicyle. There are many pickup an
         <li>Greet people with a friendly "Grüß Gott" – it's the Tyrolean way!</li>
         <li>February is ski season: pack warm layers and waterproof shoes.</li>
         <li>Most shops close on Sundays; plan your groceries ahead.</li>
-        <li>February is also peak season in Tyrol — book accommodation early, and check the <a href="/information/hospitality/" class="pages-links">hospitality page</a> for our group rate.</li>
+        <li>February is also peak season in Tyrol — book accommodation early. Look for hotels near the Old Town or the main station; both are a short walk or tram ride from anywhere in the centre.</li>
     </ul>
 </div>
