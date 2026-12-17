@@ -7201,6 +7201,9 @@ h2 {
   mask: radial-gradient(circle 20px at 0 100%, transparent 20px, #000 0), radial-gradient(circle 20px at 100% 100%, transparent 20px, #000 0);
   mask-composite: intersect;
 }
+.ticket-header strong {
+  font-weight: inherit;
+}
 :root[data-theme=dark] .ticket-header {
   background: #fff;
   color: #191919;
