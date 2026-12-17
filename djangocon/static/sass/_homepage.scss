@@ -362,6 +362,12 @@
     radial-gradient(circle 20px at 100% 100%, transparent 20px, #000 0);
   mask-composite: intersect;
 
+  // Anton has a single weight: a bold <strong> would be faked by smearing each
+  // glyph, which runs the letters into each other.
+  strong {
+    font-weight: inherit;
+  }
+
   :root[data-theme='dark'] & {
     background: #fff;
     color: #191919;
