@@ -6791,6 +6791,225 @@ h2 {
     transition: none;
   }
 }
+.travel-mode-icon svg,
+.transport-icon svg,
+.travel-tab svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.travel-mode-icon,
+.transport-icon {
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  background: var(--paper);
+  border-radius: 50%;
+  color: var(--accent);
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  height: 3rem;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  -webkit-transition: background 0.3s ease, color 0.3s ease, -webkit-transform 0.3s ease;
+  transition: background 0.3s ease, color 0.3s ease, -webkit-transform 0.3s ease;
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease, -webkit-transform 0.3s ease;
+  width: 3rem;
+}
+.travel-mode-icon svg,
+.transport-icon svg {
+  height: 1.65rem;
+  width: 1.65rem;
+}
+
+.travel-modes {
+  margin: 1.5rem 0 2rem;
+}
+
+.travel-mode {
+  border-top: 1px solid var(--border-subtle);
+  padding: 1.5rem 0 0;
+}
+.travel-mode .travel-mode-icon {
+  background: var(--surface-sunken);
+  margin-bottom: 0.5rem;
+}
+
+.travel-tabs {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 1.5rem;
+}
+
+.travel-tab {
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  color: var(--ink);
+  cursor: pointer;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  font-size: 0.875rem;
+  font-weight: 700;
+  gap: 0.25rem;
+  padding: 1rem 0.5rem;
+  -webkit-transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, -webkit-transform 0.3s ease;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, -webkit-transform 0.3s ease;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.3s ease, -webkit-transform 0.3s ease;
+}
+.travel-tab svg {
+  height: 1.75rem;
+  -webkit-transition: -webkit-transform 0.3s ease;
+  transition: -webkit-transform 0.3s ease;
+  transition: transform 0.3s ease;
+  transition: transform 0.3s ease, -webkit-transform 0.3s ease;
+  width: 1.75rem;
+}
+.travel-tab:hover {
+  border-color: var(--accent);
+  -webkit-transform: translateY(-2px);
+          transform: translateY(-2px);
+}
+.travel-tab:hover svg {
+  -webkit-transform: scale(1.12);
+          transform: scale(1.12);
+}
+.travel-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.travel-tab[aria-selected=true] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.travel-modes.is-tabbed .travel-mode {
+  -webkit-animation: travel-in 0.3s ease-in-out;
+          animation: travel-in 0.3s ease-in-out;
+  border-top: 0;
+  padding-top: 0;
+}
+.travel-modes.is-tabbed .travel-mode > .travel-mode-icon,
+.travel-modes.is-tabbed .travel-mode > h4 {
+  display: none;
+}
+.travel-modes.is-tabbed .travel-mode > :nth-child(3) {
+  margin-top: 0;
+}
+
+@-webkit-keyframes travel-in {
+  from {
+    opacity: 0;
+    -webkit-transform: translateY(0.5rem);
+            transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    -webkit-transform: none;
+            transform: none;
+  }
+}
+
+@keyframes travel-in {
+  from {
+    opacity: 0;
+    -webkit-transform: translateY(0.5rem);
+            transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    -webkit-transform: none;
+            transform: none;
+  }
+}
+.transport-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  margin: 2rem 0;
+}
+
+.transport-card {
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1.5rem;
+  -webkit-transition: border-color 0.3s ease, -webkit-transform 0.3s ease;
+  transition: border-color 0.3s ease, -webkit-transform 0.3s ease;
+  transition: border-color 0.3s ease, transform 0.3s ease;
+  transition: border-color 0.3s ease, transform 0.3s ease, -webkit-transform 0.3s ease;
+}
+.transport-card:hover {
+  border-color: var(--accent);
+  -webkit-transform: translateY(-3px);
+          transform: translateY(-3px);
+}
+.transport-card:hover .transport-icon {
+  background: var(--accent);
+  color: #fff;
+  -webkit-transform: rotate(-8deg) scale(1.05);
+          transform: rotate(-8deg) scale(1.05);
+}
+.transport-card--wide {
+  grid-column: 1/-1;
+}
+.transport-card.is-pending {
+  opacity: 0;
+}
+.transport-card.is-revealed {
+  -webkit-animation: travel-in 0.5s ease-in-out both;
+          animation: travel-in 0.5s ease-in-out both;
+}
+
+.simple-content .transport-card h3 {
+  font-size: 1.25rem;
+  margin: 0.75rem 0 0.5rem;
+}
+.simple-content .transport-card p,
+.simple-content .transport-card ul {
+  font-size: 1rem;
+  margin-bottom: 0;
+}
+
+@media (max-width: 480px) {
+  .travel-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .travel-tab,
+  .travel-tab svg,
+  .transport-card,
+  .transport-icon {
+    -webkit-transition: none;
+    transition: none;
+  }
+  .travel-modes.is-tabbed .travel-mode,
+  .transport-card.is-revealed {
+    -webkit-animation: none;
+            animation: none;
+  }
+  .transport-card.is-pending {
+    opacity: 1;
+  }
+}
 .w-300 {
   width: 300px !important;
 }
