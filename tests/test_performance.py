@@ -105,6 +105,34 @@ class TestPastEditions:
             assert ".png" not in tag
 
 
+class TestTrailer:
+    """The 2026 clip on the home page: below the fold and silent, so it must not cost a visitor who never sees it."""
+
+    def _video(self, client: Client) -> str:
+        html = client.get("/").content.decode()
+        return re.search(r"<video[^>]*data-trailer-loop[^>]*>.*?</video>", html, re.S).group(0)
+
+    def test_loads_nothing_until_it_plays(self, client: Client):
+        tag = self._video(client)
+        assert 'preload="none"' in tag
+        assert "autoplay" not in tag, "the script starts it on screen, unless the visitor wants less motion"
+        assert "poster=" in tag
+
+    def test_is_silent_and_inline(self, client: Client):
+        tag = self._video(client)
+        assert "muted" in tag
+        assert "playsinline" in tag
+
+    def test_offers_webm_and_mp4(self, client: Client):
+        tag = self._video(client)
+        assert tag.index("video/webm") < tag.index("video/mp4"), "browsers take the first source they can play"
+        assert 'codecs="av01' in tag, "browsers without AV1 must skip to the MP4"
+
+    def test_trailer_link_works_without_javascript(self, client: Client):
+        html = client.get("/").content.decode()
+        assert 'href="https://www.youtube.com/watch?v=TzCugUhaIZc"' in html
+
+
 class TestFonts:
     def test_no_third_party_font_requests(self):
         """Google Fonts would send every visitor's IP to Google before any consent."""
@@ -144,6 +172,8 @@ class TestMediaWeight:
     """No page may pull in a heavy image: this is what let 9.8 MB of PNGs ship."""
 
     MAX_BYTES = 300 * 1024
+    # A video only loads once it is on screen, and never for visitors who asked for less motion or data.
+    MAX_VIDEO_BYTES = 2 * 1024 * 1024
     MEDIA = re.compile(r"\.(?:png|jpe?g|gif|webp|avif|svg|mp4|webm)$")
 
     def _referenced(self, client: Client) -> set[str]:
@@ -164,6 +194,7 @@ class TestMediaWeight:
             found = finders.find(url)
             assert found, f"missing static file {url}"
             size = Path(found).stat().st_size
-            if size > self.MAX_BYTES:
-                heavy[url] = f"{size // 1024} KB"
-        assert not heavy, f"over {self.MAX_BYTES // 1024} KB, see README 'Images': {heavy}"
+            limit = self.MAX_VIDEO_BYTES if url.endswith((".mp4", ".webm")) else self.MAX_BYTES
+            if size > limit:
+                heavy[url] = f"{size // 1024} KB, over {limit // 1024} KB"
+        assert not heavy, f"too heavy, see README 'Images': {heavy}"
