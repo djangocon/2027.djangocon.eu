@@ -21,6 +21,8 @@ repos:
       - id: detect-private-key
       - id: check-added-large-files
         args: ['--maxkb=1024']
+        # tests/test_performance.py holds the videos to their own budget.
+        exclude: '^djangocon/static/video/'
 
   - repo: local
     hooks:

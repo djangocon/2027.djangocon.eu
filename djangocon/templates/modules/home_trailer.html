@@ -1,0 +1,42 @@
+{% load markdown_extras static %}
+
+{% with video=content|meta:"video" heading=content|meta:"heading" %}
+  <section class="trailer-section" aria-labelledby="trailer-title" data-trailer>
+    <div class="trailer-container">
+      <div class="trailer-copy">
+        <p class="trailer-eyebrow">{{ content|meta:"eyebrow" }}</p>
+        <h2 id="trailer-title" class="trailer-title">{{ heading }}</h2>
+        <div class="trailer-text">{{ content.html|safe }}</div>
+        <a class="hero-btn"
+           href="https://www.youtube.com/watch?v={{ video }}"
+           target="_blank"
+           rel="noopener"
+           data-trailer-play
+           data-video="{{ video }}"
+           data-title="{{ heading }}: trailer">Watch the trailer</a>
+      </div>
+      <div class="trailer-screen" data-trailer-screen>
+        <video class="trailer-loop"
+               muted
+               loop
+               playsinline
+               preload="none"
+               width="1280"
+               height="720"
+               poster="{% static 'images/past/2026_athens-trailer.webp' %}"
+               aria-hidden="true"
+               data-trailer-loop>
+          <source src="{% static 'video/athens-2026-loop.webm' %}"
+                  type='video/webm; codecs="av01.0.05M.08"' />
+          <source src="{% static 'video/athens-2026-loop.mp4' %}" type="video/mp4" />
+        </video>
+        <span class="trailer-osd trailer-osd--state" aria-hidden="true">Play ▶</span>
+        <span class="trailer-osd trailer-osd--date" aria-hidden="true">Apr 2026 · Athens</span>
+        <button type="button"
+                class="trailer-osd trailer-toggle"
+                data-trailer-toggle
+                hidden>Play</button>
+      </div>
+    </div>
+  </section>
+{% endwith %}

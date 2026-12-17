@@ -436,20 +436,86 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+const opensInPlace = (event) => !(event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0);
+
+function embedYouTube(target, video, title) {
+  const frame = document.createElement('iframe');
+  frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video)}?autoplay=1&rel=0`;
+  frame.title = title;
+  frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  target.replaceWith(frame);
+  frame.focus();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const player = document.querySelector('.talk-video-player');
   if (!player) return;
   player.addEventListener('click', (event) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+    if (!opensInPlace(event)) return;
     event.preventDefault();
-    const frame = document.createElement('iframe');
-    frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(player.dataset.video)}?autoplay=1&rel=0`;
-    frame.title = player.dataset.title || 'Recording';
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    player.replaceWith(frame);
-    frame.focus();
+    embedYouTube(player, player.dataset.video, player.dataset.title || 'Recording');
+  });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const root = document.querySelector('[data-trailer]');
+  if (!root) return;
+  const screen = root.querySelector('[data-trailer-screen]');
+  const loop = root.querySelector('[data-trailer-loop]');
+  const toggle = root.querySelector('[data-trailer-toggle]');
+  const play = root.querySelector('[data-trailer-play]');
+
+  // The loop only starts by itself on screen, and never for visitors who asked
+  // for less motion or less data; the button plays it for them on request.
+  let wanted =
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData;
+  let visible = false;
+  let embedded = false;
+  const start = () => {
+    if (!embedded) loop.play().catch(() => {});
+  };
+  const sync = () => {
+    const playing = !loop.paused;
+    screen.classList.toggle('is-playing', playing);
+    toggle.textContent = playing ? '❚❚ Pause' : '▶ Play';
+    toggle.setAttribute('aria-label', playing ? 'Pause the 2026 clip' : 'Play the 2026 clip');
+  };
+  loop.addEventListener('play', sync);
+  loop.addEventListener('pause', sync);
+  toggle.hidden = false;
+  sync();
+
+  toggle.addEventListener('click', () => {
+    wanted = loop.paused;
+    if (wanted) start();
+    else loop.pause();
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && wanted) start();
+        else if (!visible) loop.pause();
+      },
+      { threshold: 0.25 },
+    ).observe(screen);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) loop.pause();
+    else if (visible && wanted) start();
+  });
+
+  play.addEventListener('click', (event) => {
+    if (!opensInPlace(event)) return;
+    event.preventDefault();
+    embedded = true;
+    loop.pause();
+    screen.querySelectorAll('.trailer-osd').forEach((label) => label.remove());
+    screen.classList.remove('is-playing');
+    embedYouTube(loop, play.dataset.video, play.dataset.title);
   });
 });
 
