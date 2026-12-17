@@ -13,7 +13,7 @@ Thank you to everyone who submitted a talk or workshop! The content committee is
 
 Missed the deadline? You can still take the stage with a [lightning talk](#lightning-talks): sign-ups happen during the conference.
 
-If you have any questions, please do not hesitate to contact us at <a href="mailto:content@djangocon.eu" class="pages-links">content@djangocon.eu</a>, or find us on <a target="_blank" href="https://discord.gg/qx82Qpa7Wj" class="pages-links">Discord</a>. Don't forget to follow us on X <a href="https://twitter.com/djangoconeurope" class="pages-links">@DjangoCon Europe</a> for the latest up-to-date information!
+If you have any questions, please do not hesitate to contact us at <a href="mailto:content@djangocon.eu" class="pages-links">content@djangocon.eu</a>, or find us on <a target="_blank" href="https://discord.gg/qx82Qpa7Wj" class="pages-links">Discord</a>. Don't forget to follow us on <a href="https://fosstodon.org/@djangoconeurope" class="pages-links">Mastodon</a>, <a href="https://www.linkedin.com/company/djangocon-europe/" class="pages-links">LinkedIn</a> or <a href="https://twitter.com/DjangoConEurope" class="pages-links">X</a> for the latest information!
 
 We'll see you in Innsbruck!
 

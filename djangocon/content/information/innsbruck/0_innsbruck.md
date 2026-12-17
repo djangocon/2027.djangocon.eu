@@ -15,50 +15,61 @@ Welcome to **Innsbruck**, the capital of the Alps. Squeezed between the Nordkett
 
 ### Travel to Innsbruck
 
-Innsbruck sits in the Inn valley in western Austria, on one of Europe's main north–south Alpine crossings. You can fly directly to Innsbruck, arrive by train from all directions (including night trains), or drive in on the A12 and A13 motorways.
+Innsbruck sits in the Inn valley in western Austria, on one of Europe's main north–south Alpine crossings. You can fly in directly, arrive by train from every direction (night trains included), take a coach, or drive in on the A12 and A13 motorways. February is high season in the Alps, so book flights, trains and hotels early.
+
+<div class="travel-modes" data-travel-modes markdown="1">
+<div class="travel-mode" markdown="1">
+<div class="travel-mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5c.8 0 1.5.7 1.5 1.5v5l7 4.5v2l-7-2.2V18l2.2 1.6v1.7L12 20.3l-3.7 1v-1.7l2.2-1.6v-4.7l-7 2.2v-2l7-4.5V4c0-.8.7-1.5 1.5-1.5z" /></svg></div>
 
 #### By air
 
-The city is served by [Innsbruck Airport (INN)](https://www.innsbruck-airport.com/en), only 4&nbsp;km from the center.
-It offers year-round connections (e.g. Vienna, Frankfurt, London) plus many seasonal winter routes — February is high season for Alpine travel, so there are more direct flights than usual, but book early.
+[Innsbruck Airport (INN)](https://www.innsbruck-airport.com/en) is 4&nbsp;km from the centre, with year-round flights from hubs such as Vienna, Frankfurt and London and extra seasonal routes in winter. If it doesn't work for your route, these airports are a train or coach ride away:
 
-If Innsbruck itself doesn't work for your route, nearby alternatives are:
+| Fly into            | Then                                                                            | Time to Innsbruck |
+| ------------------- | ------------------------------------------------------------------------------- | ----------------- |
+| **Innsbruck (INN)** | Bus **F** to the centre and main station, every 15 minutes; or a taxi (€15–€20) | 10–20 min         |
+| **Munich (MUC)**    | Coach direct to Innsbruck; or S-Bahn to München Ost, then train                 | 2½–3 h            |
+| **Vienna (VIE)**    | Direct ÖBB train from the airport, once an hour                                 | ~4 h 50           |
+| **Salzburg (SZG)**  | Bus to Salzburg Hauptbahnhof, then train                                        | ~3 h              |
+| **Zurich (ZRH)**    | Train, changing at Zürich HB                                                    | ~4 h              |
+| **Verona (VRN)**    | Bus to Verona Porta Nuova, then train                                           | ~4 h 30           |
 
-- **Munich (MUC)** — ~2.5–3h by train or coach. There are no direct train connections to Innsbruck, so you always have to change in Munich East, from there some trains are direct to Innsbruck, others you have to change again in Rosenheim and/or Kufstein. Therefore, consider a coach, for instance [Flixbus](https://shop.flixbus.de/search?departureCity=40dc4639-8646-11e6-9066-549f350fcb0c&arrivalCity=40dd9a2a-8646-11e6-9066-549f350fcb0c&route=M%C3%BCnchen+Flughafen-Innsbruck&rideDate=08.02.2027&adult=1&_locale=de&departureCountryCode=DE&arrivalCountryCode=AT). If you fly with Lufthansa, they offer their own connection coach directly to Innsbruck airport.
-- **Vienna (VIE)** — ~4h50 by train. Even though Vienna seems far away, there is a direct train once an hour from the airport to Innsbruck main station. This often is more convenient than the train or coach route from Munich with multiple changes.
-- **Salzburg (SZG)** — ~3h by coach and train. You need to change at Salzburg main station.
-- **Zurich (ZRH)** — ~4h by train. You need to change at Zurich main station.
-- **Verona (VRN)** — ~4h30 by coach and train. You need to change at the Verona Porta Nuova main station.
+**From Munich**, the coach is usually the easiest option: [Flixbus](https://www.flixbus.com/) runs from the airport to Innsbruck, and if you fly with Lufthansa, it runs its own coach to Innsbruck Airport. By train there is no direct service from the airport. You change at München Ost, and some trains from there need another change in Rosenheim or Kufstein.
 
-#### Airport transfer
-
-Bus line **F** runs every 15 minutes between the airport and the city centre / main station; the trip takes about 15–20 minutes and a single ticket costs a few euros. A taxi to the centre costs roughly €15–€20 and takes about 10 minutes.
+**From Vienna**, the train is long but simple: one direct train from the airport platform to Innsbruck Hauptbahnhof, and often less hassle than the Munich connections.
+</div>
+<div class="travel-mode" markdown="1">
+<div class="travel-mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="13" height="14" rx="3" /><path d="M5.5 9.5h13M9 13h.01M15 13h.01M8.5 16.5 6 21.5M15.5 16.5l2.5 5M7.2 19h9.6" /></svg></div>
 
 #### By train
 
-Innsbruck Hauptbahnhof is a hub of the [ÖBB railway network](https://www.oebb.at/en/):
-If you plan to come from Vienna airport, the ticket price is around €70 oneway if you buy it at the counter. If you plan ahead, you may find discounted tickets at the [Oebb.at website](https://shop.oebbtickets.at/). Please add an extra €3 for the seat reservation, as trains in Austria are often quite full.
+Innsbruck Hauptbahnhof is a hub of the [ÖBB](https://www.oebb.at/en/) network, with direct trains from Munich, Vienna, Salzburg, Zurich and Verona, and [Nightjet](https://www.nightjet.com/en/) sleeper trains from Germany, the Netherlands and Italy. It is a 15-minute walk or a short bus ride from the venue.
+
+- Book in advance on the [ÖBB ticket shop](https://shop.oebbtickets.at/) for cheaper fares: Vienna Airport to Innsbruck is around €70 one way at the counter, and often much less online.
+- Add a seat reservation (about €3). Austrian trains are often full, and in February they also carry skiers.
+
+</div>
+<div class="travel-mode" markdown="1">
+<div class="travel-mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12.5" rx="2.5" /><path d="M3 11h18M9 4.5V11M15 4.5V11" /><circle cx="7.5" cy="18" r="1.8" /><circle cx="16.5" cy="18" r="1.8" /></svg></div>
 
 #### By coach
 
-[Flixbus](https://www.flixbus.com/) and other long-distance coaches connect Innsbruck with Munich, Verona and many
-other European cities, often at lower prices than train.
+[Flixbus](https://www.flixbus.com/) and other long-distance coaches connect Innsbruck with Munich, Verona and many other European cities, often for less than the train. Most stop at or near the main station.
+</div>
+<div class="travel-mode" markdown="1">
+<div class="travel-mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 16.5v-4l2.3-5.2c.3-.5.8-.8 1.4-.8h9.6c.6 0 1.1.3 1.4.8l2.3 5.2v4zM3.5 12.5h17" /><circle cx="7.5" cy="16.5" r="1.8" /><circle cx="16.5" cy="16.5" r="1.8" /></svg></div>
 
 #### By car
 
-Innsbruck lies on the intersection of the **A12 Inntal** and the **A13 Brenner** motorway, linked to Germany via the Kufstein and to Italy via Brennero.
-Remember:
+Innsbruck is where the **A12 Inntal** motorway (from Germany via Kufstein) meets the **A13 Brenner** motorway (from Italy via the Brenner Pass).
 
-- Austrian motorways require a [Vignette](https://shop.asfinag.at/en/toll-products/digital-vignette/annual-vignette-car/). Buy the digital one online before you travel. If you go for the 2-month vignette or annual vignette, please note that they are only valid from the 18th day when purchased as a private consumer. **If you declare yourself a business customer, these vignettes are valid immediately**.
-- The A13 Brenner route carries an additional toll payable in the middle of the road. No vignette is required if you leave the motorway **not later than Innsbruck Süd**.
-- In February, winter tyres are mandatory in wintry road conditions.
-- Unless you have a private parking space, in Innsbruck you **can only park on the street** for a limited amount of time. It's quite expensive, with €2.20 per hour. Parking garages are available throughout the city and some hotels offer their own parking lots.
+- **Vignette.** Austrian motorways need a [vignette](https://shop.asfinag.at/en/toll-products/digital-vignette/annual-vignette-car/). Buy the digital one before you travel. Bought online by a private customer, the 2-month and annual vignettes only become valid on the 18th day after purchase; bought for a business, they are valid immediately.
+- **Brenner toll.** The A13 has its own toll, paid at the toll plaza on the motorway. Coming from Italy, you need no vignette if you leave the motorway at Innsbruck Süd or before.
+- **Winter tyres** are mandatory in wintry road conditions, so expect them in February.
+- **Parking.** Street parking is short-stay only and costs about €2.20 an hour. Use a garage, such as Congress or Markthalle, or a hotel car park. Once you're here, you won't need the car: see [Getting around](#getting-around).
 
-#### Commuting inside the city
-
-Innsbruck has a very good public transport network, including buses and trams. The [IVB](https://www.ivb.at/en/) website has a route planner and ticket information. A single ticket costs €3.30, a 24-hour ticket €7.30, and a weekly ticket is €28.40.
-
-An alternative to public transport is renting a bicyle. There are many pickup and drop-off points for these bikes. The first 30 minutes are €1.30. You can find more information on the website [Nextbike / Stadtrad](https://www.stadtrad-innsbruck.at/en/). If this is an option for you, install the Nextbike app on your phone.
+</div>
+</div>
 
 ### What to see
 

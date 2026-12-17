@@ -8,4 +8,4 @@ We'd like to make our reviewing process and guidelines transparent to every subm
 
 Moreover, we might **prioritize speakers from underrepresented or marginalized groups to increase the conference's social impact**.
 
-We will document our selection process on this website and announce it via <a href="https://twitter.com/DjangoConEurope" class="pages-links">X (@DjangoConEurope)</a>, <a href="https://discord.gg/qx82Qpa7Wj" class="pages-links">Discord</a> or <a href="https://www.linkedin.com/company/djangocon-europe/" class="pages-links">LinkedIn</a>.
+We will document our selection process on this website and announce it via <a href="https://fosstodon.org/@djangoconeurope" class="pages-links">Mastodon</a>, <a href="https://www.linkedin.com/company/djangocon-europe/" class="pages-links">LinkedIn</a>, <a href="https://twitter.com/DjangoConEurope" class="pages-links">X</a> or <a href="https://discord.gg/qx82Qpa7Wj" class="pages-links">Discord</a>.

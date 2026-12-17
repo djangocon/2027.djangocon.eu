@@ -83,6 +83,111 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-travel-modes]').forEach((box, n) => {
+    const panels = [...box.querySelectorAll(':scope > .travel-mode')];
+    if (panels.length < 2) return;
+
+    const list = document.createElement('div');
+    list.className = 'travel-tabs';
+    list.setAttribute('role', 'tablist');
+    list.setAttribute('aria-label', 'How are you travelling?');
+
+    const tabs = panels.map((panel, i) => {
+      const heading = panel.querySelector('h4');
+      const icon = panel.querySelector('.travel-mode-icon svg');
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'travel-tab';
+      tab.id = `travel-tab-${n}-${i}`;
+      tab.setAttribute('role', 'tab');
+      panel.id = panel.id || `travel-panel-${n}-${i}`;
+      tab.setAttribute('aria-controls', panel.id);
+      if (icon) {
+        const clone = icon.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        tab.append(clone);
+      }
+      const label = document.createElement('span');
+      label.textContent = heading ? heading.textContent : '';
+      tab.append(label);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      panel.tabIndex = 0;
+      list.append(tab);
+      return tab;
+    });
+
+    const select = (index, focus) => {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panels[i].hidden = !on;
+      });
+      if (focus) tabs[index].focus();
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (event) => {
+        const keys = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+        if (!(event.key in keys)) return;
+        event.preventDefault();
+        select((keys[event.key] + tabs.length) % tabs.length, true);
+      });
+    });
+
+    const fromHash = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const target = id && document.getElementById(id);
+      const index = target ? panels.findIndex((panel) => panel.contains(target)) : -1;
+      if (index < 0) return false;
+      select(index);
+      list.scrollIntoView({ block: 'start' });
+      return true;
+    };
+
+    box.prepend(list);
+    box.classList.add('is-tabbed');
+    if (!fromHash()) select(0);
+    window.addEventListener('hashchange', fromHash);
+  });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const cards = document.querySelectorAll('.transport-card');
+  if (!cards.length || !window.IntersectionObserver) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries
+        .filter((entry) => entry.isIntersecting)
+        .forEach((entry, i) => {
+          const card = entry.target;
+          card.style.animationDelay = `${i * 70}ms`;
+          card.classList.replace('is-pending', 'is-revealed');
+          card.addEventListener(
+            'animationend',
+            () => {
+              card.classList.remove('is-revealed');
+              card.style.animationDelay = '';
+            },
+            { once: true },
+          );
+          observer.unobserve(card);
+        });
+    },
+    { rootMargin: '0px 0px -10% 0px' },
+  );
+
+  cards.forEach((card) => {
+    card.classList.add('is-pending');
+    observer.observe(card);
+  });
+});
+
 const djcClock = (() => {
   const preset = document.documentElement.getAttribute('data-now');
   let offset = preset ? Date.parse(preset) - Date.now() : 0;
@@ -359,7 +464,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const live = inRoom.find((s) => isLive(s, now));
         const next = inRoom.find((s) => Date.parse(s.start) > now);
         if (live) list.append(item('On now', true, live));
-        else if (next) list.append(item(`Next · ${when(next.start, now)}`, false, next));
+        if (next) list.append(item(`Next · ${when(next.start, now)}`, false, next));
       });
 
       if (list.children.length) panel.replaceChildren(list);
