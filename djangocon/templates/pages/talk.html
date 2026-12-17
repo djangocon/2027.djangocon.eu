@@ -70,7 +70,10 @@
         </section>
       {% endif %}
       <div class="talk-body">
-        <div class="talk-abstract simple-content">{{ session.abstract|linebreaks }}</div>
+        <div class="talk-abstract simple-content">
+          {{ session.abstract|pretalx_markdown }}
+          {% if session.description %}{{ session.description|pretalx_markdown }}{% endif %}
+        </div>
         <aside class="talk-share" aria-labelledby="share-heading">
           <h2 id="share-heading" class="talk-aside-title">Spread the word</h2>
           <img src="{% static session.card %}"

@@ -15,6 +15,7 @@ from djangocon.site.management.commands.fetch_schedule import from_export
 from djangocon.site.management.commands.fetch_schedule import from_featured
 from djangocon.site.management.commands.fetch_schedule import speakers_from_talk_page
 from djangocon.site.templatetags.schedule_tags import initials
+from djangocon.site.templatetags.schedule_tags import pretalx_markdown
 from djangocon.site.utils import ics
 from djangocon.site.utils.content import content_dir
 from djangocon.site.utils.schedule import event_phase
@@ -73,6 +74,7 @@ EXPORT = {
                                 "SMALL ROOM",
                                 "Workshop, with; commas",
                                 do_not_record=True,
+                                description="  What we cover:\n\n1. **Setup**\n2. `manage.py` tricks\n",
                             ),
                         ],
                     },
@@ -127,6 +129,7 @@ class TestPretalxImport:
         assert first["type"] == "Workshop"
         assert [s["name"] for s in first["speakers"]] == ["Ada Lovelace", "Grace Hopper"]
         assert first["abstract"] == "First paragraph.\n\nSecond one."
+        assert first["description"] == ""
         assert first["url"] == "https://pretalx.example/djc/talk/AAA111/"
         assert first["start"] == ""
         assert second["speakers"] == [{"code": "", "name": "Alan Turing"}]
@@ -156,6 +159,38 @@ class TestPretalxImport:
         workshop = next(s for s in data["sessions"] if s["code"] == "WRK003")
         assert workshop["do_not_record"] is True
         assert workshop["speakers"][0]["name"] == "Speaker WRK003"
+        assert workshop["description"] == "What we cover:\n\n1. **Setup**\n2. `manage.py` tricks"
+        assert next(s for s in data["sessions"] if s["code"] == "TLK002")["description"] == ""
+
+
+class TestPretalxMarkdown:
+    def test_renders_lists_emphasis_and_code(self):
+        html = pretalx_markdown("Intro\nsame paragraph\n\n- **one**\n- `two`")
+        assert html == (
+            "<p>Intro<br />\nsame paragraph</p>\n<ul>\n<li><strong>one</strong></li>\n<li><code>two</code></li>\n</ul>"
+        )
+
+    def test_raw_html_is_shown_as_text(self):
+        html = pretalx_markdown('<script>alert(1)</script>\n\nHi <img src=x onerror="alert(1)">')
+        assert "<script" not in html
+        assert "<img" not in html
+        assert "&lt;script&gt;" in html
+
+    def test_links_only_to_the_web_or_email(self):
+        assert pretalx_markdown("[docs](https://djangoproject.com/)") == (
+            '<p><a href="https://djangoproject.com/" rel="nofollow noopener">docs</a></p>'
+        )
+        assert pretalx_markdown("[x](javascript:alert(1))") == "<p><a>x</a></p>"
+        assert pretalx_markdown("[x]( JavaScript:alert(1))") == "<p><a>x</a></p>"
+
+    def test_no_images(self):
+        assert "<img" not in pretalx_markdown("![tracker](https://example.com/pixel.png)")
+
+    def test_headings_stay_below_the_page_title(self):
+        assert pretalx_markdown("# Outline\n\n### Detail") == "<h3>Outline</h3>\n<h5>Detail</h5>"
+
+    def test_empty(self):
+        assert pretalx_markdown("") == ""
 
 
 @pytest.mark.usefixtures("released")
@@ -183,6 +218,12 @@ class TestSchedule:
         assert 'property="og:title"' in html
         assert "Not recorded" in html
         assert html.count("<h1") == 1
+
+    def test_talk_page_shows_the_abstract_and_the_description(self, client: Client):
+        html = client.get("/talks/WRK003/").content.decode()
+        assert "<p>About it.</p>" in html
+        assert "<li><strong>Setup</strong></li>" in html
+        assert "<li><code>manage.py</code> tricks</li>" in html
 
     def test_unknown_talk_is_404(self, client: Client):
         assert client.get("/talks/NOPE99/").status_code == HTTPStatus.NOT_FOUND

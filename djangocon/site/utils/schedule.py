@@ -49,6 +49,7 @@ class Session:
     type: str = ""
     track: str = ""
     abstract: str = ""
+    description: str = ""
     room: str = ""
     url: str = ""
     start: dt.datetime | None = None
@@ -128,6 +129,7 @@ def _session(data: dict, video: str = "") -> Session:
         type=data.get("type", ""),
         track=data.get("track", ""),
         abstract=data.get("abstract", ""),
+        description=data.get("description", ""),
         room=data.get("room", ""),
         url=data.get("url", ""),
         start=_parse_datetime(data.get("start")),
