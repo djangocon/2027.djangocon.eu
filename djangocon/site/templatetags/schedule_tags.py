@@ -1,11 +1,55 @@
 """Template helpers for the programme (see utils/schedule.py)."""
 
+from functools import lru_cache
+
+import markdown as md
 from django import template
 from django.urls import reverse
+from django.utils.safestring import SafeString
+from django.utils.safestring import mark_safe
+from markdown.treeprocessors import Treeprocessor
 
 from djangocon.site.utils import schedule as schedule_module
 
 register = template.Library()
+
+_SAFE_SCHEMES = ("https://", "http://", "mailto:")
+
+
+class _SpeakerText(Treeprocessor):
+    """Keeps what speakers write from reaching past their own paragraphs.
+
+    Links go only to the web or to an email address, and headings start at
+    <h3>, below the page's own <h1> and <h2>.
+    """
+
+    def run(self, root):
+        for element in root.iter():
+            if element.tag == "a":
+                if element.get("href", "").strip().lower().startswith(_SAFE_SCHEMES):
+                    element.set("rel", "nofollow noopener")
+                else:
+                    element.attrib.pop("href", None)
+            elif element.tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+                element.tag = f"h{min(int(element.tag[1]) + 2, 6)}"
+
+
+@lru_cache(maxsize=512)
+def _render_pretalx(text: str) -> str:
+    parser = md.Markdown(extensions=["fenced_code", "nl2br", "sane_lists"])
+    # Raw HTML comes out as text, and no images: they would load from wherever
+    # the speaker pointed, which the site keeps visitors' browsers away from.
+    parser.preprocessors.deregister("html_block")
+    for pattern in ("html", "image_link", "image_reference", "short_image_ref"):
+        parser.inlinePatterns.deregister(pattern)
+    parser.treeprocessors.register(_SpeakerText(parser), "speaker_text", 0)
+    return parser.convert(text)
+
+
+@register.filter
+def pretalx_markdown(text: str) -> SafeString:
+    """A session's abstract or description, written in pretalx's Markdown, as HTML."""
+    return mark_safe(_render_pretalx(text or ""))  # noqa: S308 - raw HTML is switched off above
 
 
 @register.simple_tag
