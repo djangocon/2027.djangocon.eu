@@ -9,7 +9,7 @@ This page contains all information regarding the proposal process for DjangoCon 
 
 Thank you to everyone who submitted a talk or workshop! The content committee is now reviewing every proposal, and we will get in touch with all submitters once the review is done.
 
-<a class="hero-btn disabled" aria-disabled="true">Submissions closed</a>
+<a href="/talks/schedule/" class="hero-btn">See the schedule</a>
 
 Missed the deadline? You can still take the stage with a [lightning talk](#lightning-talks): sign-ups happen during the conference.
 
