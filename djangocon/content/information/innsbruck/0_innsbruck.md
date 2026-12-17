@@ -25,14 +25,14 @@ Innsbruck sits in the Inn valley in western Austria, on one of Europe's main nor
 
 [Innsbruck Airport (INN)](https://www.innsbruck-airport.com/en) is 4&nbsp;km from the centre, with year-round flights from hubs such as Vienna, Frankfurt and London and extra seasonal routes in winter. If it doesn't work for your route, these airports are a train or coach ride away:
 
-| Fly into | Then | Time to Innsbruck |
-| --- | --- | --- |
-| **Innsbruck (INN)** | Bus **F** to the centre and main station, every 15 minutes; or a taxi (€15–€20) | 10–20 min |
-| **Munich (MUC)** | Coach direct to Innsbruck; or S-Bahn to München Ost, then train | 2½–3 h |
-| **Vienna (VIE)** | Direct ÖBB train from the airport, once an hour | ~4 h 50 |
-| **Salzburg (SZG)** | Bus to Salzburg Hauptbahnhof, then train | ~3 h |
-| **Zurich (ZRH)** | Train, changing at Zürich HB | ~4 h |
-| **Verona (VRN)** | Bus to Verona Porta Nuova, then train | ~4 h 30 |
+| Fly into            | Then                                                                            | Time to Innsbruck |
+| ------------------- | ------------------------------------------------------------------------------- | ----------------- |
+| **Innsbruck (INN)** | Bus **F** to the centre and main station, every 15 minutes; or a taxi (€15–€20) | 10–20 min         |
+| **Munich (MUC)**    | Coach direct to Innsbruck; or S-Bahn to München Ost, then train                 | 2½–3 h            |
+| **Vienna (VIE)**    | Direct ÖBB train from the airport, once an hour                                 | ~4 h 50           |
+| **Salzburg (SZG)**  | Bus to Salzburg Hauptbahnhof, then train                                        | ~3 h              |
+| **Zurich (ZRH)**    | Train, changing at Zürich HB                                                    | ~4 h              |
+| **Verona (VRN)**    | Bus to Verona Porta Nuova, then train                                           | ~4 h 30           |
 
 **From Munich**, the coach is usually the easiest option: [Flixbus](https://www.flixbus.com/) runs from the airport to Innsbruck, and if you fly with Lufthansa, it runs its own coach to Innsbruck Airport. By train there is no direct service from the airport. You change at München Ost, and some trains from there need another change in Rosenheim or Kufstein.
 
@@ -47,6 +47,7 @@ Innsbruck Hauptbahnhof is a hub of the [ÖBB](https://www.oebb.at/en/) network, 
 
 - Book in advance on the [ÖBB ticket shop](https://shop.oebbtickets.at/) for cheaper fares: Vienna Airport to Innsbruck is around €70 one way at the counter, and often much less online.
 - Add a seat reservation (about €3). Austrian trains are often full, and in February they also carry skiers.
+
 </div>
 <div class="travel-mode" markdown="1">
 <div class="travel-mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12.5" rx="2.5" /><path d="M3 11h18M9 4.5V11M15 4.5V11" /><circle cx="7.5" cy="18" r="1.8" /><circle cx="16.5" cy="18" r="1.8" /></svg></div>
@@ -66,6 +67,7 @@ Innsbruck is where the **A12 Inntal** motorway (from Germany via Kufstein) meets
 - **Brenner toll.** The A13 has its own toll, paid at the toll plaza on the motorway. Coming from Italy, you need no vignette if you leave the motorway at Innsbruck Süd or before.
 - **Winter tyres** are mandatory in wintry road conditions, so expect them in February.
 - **Parking.** Street parking is short-stay only and costs about €2.20 an hour. Use a garage, such as Congress or Markthalle, or a hotel car park. Once you're here, you won't need the car: see [Getting around](#getting-around).
+
 </div>
 </div>
 

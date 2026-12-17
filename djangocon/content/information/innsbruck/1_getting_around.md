@@ -60,5 +60,6 @@ S-Bahn Tirol services run along the Inn valley to Hall, Wattens (Swarovski Cryst
 
 - **The Sightseer** — hop-on, hop-off bus linking the Old Town, Ambras Castle, the Bergisel ski jump and the Alpine Zoo. Included with the <a href="https://www.innsbruck.info/en/sightseeing/innsbruck-card.html" class="pages-links">Innsbruck Card</a>.
 - **Old Town walking tours** — daily guided walks from the <a href="https://www.innsbruck.info/en/" class="pages-links">tourist information office</a>, covering the Golden Roof, the Hofburg and St. Anne's Column.
+
 </div>
 </div>
