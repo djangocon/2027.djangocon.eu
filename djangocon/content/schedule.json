@@ -1,7 +1,7 @@
 {
   "_comment": "Written by `manage.py fetch_schedule` from pretalx -- edit the programme there, not here. 'source' is 'featured' until pretalx publishes the schedule.",
   "source": "schedule",
-  "version": "0.1",
+  "version": "0.2",
   "rooms": [
     "Main hall",
     "Workshops"
@@ -458,6 +458,28 @@
           "biography": "I'm an open source contributor and community organizer. I'm part of the Django **Triage and Review Team** and an Admin at **Djangonaut Space**. I enjoy helping people find their place in open source and making the community a welcoming space for newcomers.\n\nSelf-proclaimed fiber artist, I love crocheting little hats and scarves for my cats. 🧶🐈",
           "avatar": "images/speakers/LD9VSD.webp",
           "avatar_thumb": "images/speakers/LD9VSD-64.webp"
+        }
+      ]
+    },
+    {
+      "code": "GYDBWY",
+      "title": "Sponsored: Ship It! Django in the Cloud Without the Cloud Headache",
+      "type": "Long Workshop",
+      "track": "",
+      "abstract": "You’ve built a Django app. Now it needs to run somewhere real, with a database, file storage and a deploy process that doesn’t give you a headache. In this hands-on workshop, you’ll take a Django project from your laptop to a live URL using the brand-new Divio Platform. It gives you the benefits of the cloud without its complexity.",
+      "description": "You’ve built a Django app. Now it needs to run somewhere real, with a database, file storage and a deploy process that doesn’t give you a headache. In this hands-on workshop, you’ll take a Django project from your laptop to a live URL using the brand-new Divio Platform. It gives you the benefits of the cloud without its complexity.\nWe’ll walk through three ways to get there:\n\nStart fresh from a Django template that comes with a database, object storage and a Django container already set up.\nDeploy straight from an existing project in your GitHub or GitLab repository.\nPush your own Docker container to the registry, for those who want full control.\nYou’ll leave with your own app running in production and a clear sense of which path fits your projects.",
+      "room": "Workshops",
+      "start": "2027-02-18T15:40:00+01:00",
+      "end": "2027-02-18T17:10:00+01:00",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/GYDBWY/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "WU8XX3",
+          "name": "Ralf Brandli",
+          "biography": "Ralf Brändli is the CTO at Divio in Zurich and has been working with Django since 2011, starting with version 1.2. With over 14 years of experience leading tech teams at agencies and co-founding digital ventures like LAB360 and Involve AG, he brings deep hands-on and architectural experience to the Django ecosystem.",
+          "avatar": "images/speakers/WU8XX3.webp",
+          "avatar_thumb": "images/speakers/WU8XX3-64.webp"
         }
       ]
     },
