@@ -13,7 +13,7 @@ from djangocon.site.utils import content
 
 class TestAssetBundles:
     def test_pages_load_the_minified_bundles(self, client: Client):
-        """gulp builds both flavours; only the .min ones should reach visitors."""
+        """The sources sit next to the built .min files; only the latter should reach visitors."""
         html = client.get("/").content.decode()
         for href in re.findall(r'(?:href|src)="([^"]+\.(?:css|js))"', html):
             if href.startswith("/static/"):

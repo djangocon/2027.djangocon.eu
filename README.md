@@ -22,8 +22,10 @@ just logs    # follow the logs (or `just logs node`)
 just down
 ```
 
-`just` on its own lists every recipe. The node container watches `djangocon/static/sass`
-and recompiles `project.css` on change — edit the SCSS, never the CSS. Other useful
+`just` on its own lists every recipe. The node container runs `build.mjs --watch`: it
+recompiles `css/project.min.css` when the SCSS changes and `js/*.min.js` when their
+sources do, and reloads the browser. Edit the sources, never the `.min` files, and
+commit both (CI fails if they are out of step). Other useful
 recipes: `just manage <cmd>`, `just shell`, `just lint` (all pre-commit hooks),
 `just pytest`, `just assets` (one-off SCSS/JS build), `just collectstatic`.
 
