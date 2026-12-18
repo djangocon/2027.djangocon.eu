@@ -71,6 +71,28 @@ The home page hero changes with the date: countdown before, "on now" during,
 recordings and photos after (links in `content/home/hero.md`). With `DEBUG`
 on, add `?now=2027-02-18T11:00` to any URL to see it as it will be then.
 
+### The screen at the venue
+
+`/screen/` is a page for a TV: open it full screen (F11, or a browser in kiosk
+mode) on whatever drives the display and leave it. It shows the clock, what is
+on now and the slots that follow (sessions in their room's column, breaks and
+everything else across the rooms, all as the same kind of card), and a panel
+that rotates between a QR code to the schedule, the sponsors and, once there is
+a link, a QR code to sign up for a lightning talk. `/screen/?room=main-hall`
+keeps one room, for a screen at its door.
+
+- It scales to the display and follows the clock by itself. Every minute it
+  asks the site for changes: a schedule update is drawn in place, anything
+  else (a deploy) reloads the page. If the network drops it keeps showing
+  what it has.
+- The lightning talk sign-up link, the Wi-Fi and the Code of Conduct contact
+  come from `content/home/companion.md`, the same fields the installed app
+  shows. The lightning talk slide appears while a lightning talk slot is still
+  to come.
+- It is not linked from the site and asks search engines not to index it.
+- Its styles and script are their own files (`sass/screen.scss`,
+  `js/screen.js`), so the rest of the site does not carry them.
+
 ### Without Docker
 
 Python 3.11+ (production runs 3.11) and Node 22 are required (see `pyproject.toml` / `package.json`).

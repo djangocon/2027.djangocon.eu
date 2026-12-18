@@ -2,6 +2,7 @@ import datetime as dt
 import hashlib
 import json
 
+from django.conf import settings
 from django.http import Http404
 from django.http import HttpResponse
 from django.shortcuts import redirect
@@ -14,6 +15,7 @@ from django.views.decorators.http import require_safe
 
 from djangocon.site.templatetags.seo import event_description
 from djangocon.site.utils import ics
+from djangocon.site.utils import screen as screen_data
 from djangocon.site.utils.content import content_dir
 from djangocon.site.utils.content import get_navigation
 from djangocon.site.utils.content import get_sponsors
@@ -142,6 +144,40 @@ def schedule_ics(request):
         content_type="text/calendar; charset=utf-8",
     )
     response["Content-Disposition"] = f'inline; filename="{filename}.ics"'
+    return response
+
+
+@require_safe
+def screen(request):
+    """/screen/, for a TV at the venue: what is on now and next in each room, and a few things to know.
+
+    ``?room=main-hall`` keeps one room, for a screen at its door. The page is
+    not linked from anywhere and asks not to be indexed: it is of no use on a
+    phone. The Wi-Fi, the Code of Conduct contact and the lightning talk
+    sign-up link are the ones the installed app shows, from
+    content/home/companion.md.
+    """
+    schedule = get_schedule()
+    rooms = schedule.rooms
+    wanted = request.GET.get("room", "")
+    if wanted:
+        rooms = tuple(room for room in rooms if slugify(room) == slugify(wanted))
+        if not rooms:
+            raise Http404
+    files = page_files(content_dir() / "home")
+    response = render(
+        request,
+        "pages/screen.html",
+        {
+            "rooms": rooms,
+            "rows": screen_data.rows(schedule, rooms),
+            "sponsor_slides": screen_data.sponsor_slides(get_sponsors()),
+            "onsite": render_markdown_file(files["companion"])["meta"] if "companion" in files else {},
+            "schedule_url": get_event().site + reverse("subpage", args=["talks", "schedule"]),
+            "time_zone": settings.TIME_ZONE,
+        },
+    )
+    response["X-Robots-Tag"] = "noindex"
     return response
 
 
