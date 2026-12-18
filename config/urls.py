@@ -18,6 +18,7 @@ urlpatterns = [
     path("sponsors/sponsors/", views.sponsors, name="sponsors"),
     path("discord/", views.discord, name="discord"),
     path("sw.js", views.service_worker, name="service_worker"),
+    path("screen/", views.screen, name="screen"),
     path("talks/schedule.ics", views.schedule_ics, name="schedule_ics"),
     re_path(r"^talks/(?P<code>[A-Z0-9]{4,10})/$", views.talk, name="talk"),
     path("<slug:menu>/", views.page, name="page"),

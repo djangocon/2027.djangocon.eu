@@ -1,0 +1,140 @@
+{% load static qr %}
+
+<!DOCTYPE html>
+<html lang="en"
+      class="screen-root"
+      data-theme="dark"
+      {% if event_now_override %}data-now="{{ event_now_override }}"{% endif %}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Screen - {{ event.name }}</title>
+    <link rel="icon"
+          href="{% static 'images/favicons/favicon.ico' %}"
+          sizes="32x32" />
+    <link rel="icon"
+          type="image/svg+xml"
+          href="{% static 'images/favicons/djclogo-square.svg' %}" />
+    <link rel="preload"
+          href="{% static 'fonts/lato-400-latin.woff2' %}"
+          as="font"
+          type="font/woff2"
+          crossorigin />
+    <link rel="preload"
+          href="{% static 'fonts/lato-700-latin.woff2' %}"
+          as="font"
+          type="font/woff2"
+          crossorigin />
+    <link rel="preload"
+          href="{% static 'fonts/anton-400-latin.woff2' %}"
+          as="font"
+          type="font/woff2"
+          crossorigin />
+    <link href="{% static 'css/screen.min.css' %}" rel="stylesheet" />
+    <meta name="color-scheme" content="dark" />
+    <script defer src="{% static 'js/screen.min.js' %}"></script>
+  </head>
+  <body class="screen{% if rooms|length == 1 %} screen--one-room{% endif %}"
+        data-screen
+        data-time-zone="{{ time_zone }}"
+        data-start="{{ event.start|date:'Y-m-d' }}"
+        data-end="{{ event.end|date:'Y-m-d' }}"
+        data-sprints-start="{{ event.sprints_start|date:'Y-m-d' }}">
+    {{ rows|json_script:"screen-rows" }}
+    <header class="screen-header">
+      <img src="{% static 'images/logo/logo_djceu27.svg' %}"
+           alt="{{ event.name }}, {{ event.venue.city }}"
+           width="224"
+           height="56"
+           class="screen-logo" />
+      <p class="screen-day" data-screen-day></p>
+      <p class="screen-clock" data-screen-clock></p>
+    </header>
+    <main class="screen-main">
+      <section class="screen-programme" aria-label="Now and next">
+        <h1 class="screen-hidden">Now and next at {{ event.name }}</h1>
+        <div class="screen-room-names">
+          {% for room in rooms %}<h2 class="screen-room-name" data-screen-room="{{ room }}">{{ room }}</h2>{% endfor %}
+        </div>
+        <div class="screen-slots" data-screen-slots></div>
+        <p class="screen-done" data-screen-done hidden>
+          That is all for this year.
+          <br />
+          Thank you, {{ event.venue.city }}!
+        </p>
+        <noscript>
+          <p class="screen-done">This screen needs JavaScript to follow the clock.</p>
+        </noscript>
+      </section>
+      <aside class="screen-side" aria-label="Good to know">
+        <div class="screen-slides" data-screen-slides>
+          {% if onsite.lightning_signup.0 %}
+            <section class="screen-slide" data-screen-slide="lightning">
+              <p class="screen-slide-kicker">Lightning talks</p>
+              <h2 class="screen-slide-title">Five minutes, any topic. Yours?</h2>
+              <div class="screen-qr">{% qr_code onsite.lightning_signup.0 "QR code to sign up for a lightning talk" %}</div>
+              <p class="screen-slide-text">Scan to sign up for a slot.</p>
+              <p class="screen-slide-url" data-screen-lightning-when></p>
+            </section>
+          {% endif %}
+          <section class="screen-slide" data-screen-slide="schedule">
+            <p class="screen-slide-kicker">On your phone</p>
+            <h2 class="screen-slide-title">The schedule, in your pocket</h2>
+            <div class="screen-qr">{% qr_code schedule_url "QR code to the schedule" %}</div>
+            <p class="screen-slide-text">Star the talks you want and add them to your calendar.</p>
+            <p class="screen-slide-url">{{ event.domain }}/talks/schedule</p>
+          </section>
+          {% for tiers in sponsor_slides %}
+            <section class="screen-slide screen-slide--sponsors"
+                     data-screen-slide="sponsors">
+              <p class="screen-slide-kicker">Thank you</p>
+              <h2 class="screen-slide-title">Our sponsors</h2>
+              <div class="screen-sponsors">
+                {% for tier, entries in tiers %}
+                  <h3 class="screen-sponsor-tier">{{ tier }}</h3>
+                  <ul class="screen-sponsor-logos">
+                    {% for sponsor in entries %}
+                      <li>
+                        <img src="{% static sponsor.logo %}"
+                             alt="{{ sponsor.name }}"
+                             {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endfor %}
+              </div>
+            </section>
+          {% endfor %}
+        </div>
+      </aside>
+    </main>
+    <footer class="screen-footer">
+      {% if onsite.wifi_network.0 %}
+        <p class="screen-fact">
+          <span class="screen-fact-label">Wi-Fi</span>
+          {{ onsite.wifi_network.0 }}
+          {% if onsite.wifi_password.0 %}
+            <span class="screen-fact-label">Password</span>
+            {{ onsite.wifi_password.0 }}
+          {% endif %}
+        </p>
+      {% endif %}
+      <p class="screen-fact">
+        <span class="screen-fact-label">Code of Conduct</span>
+        {% if onsite.coc_phone.0 %}
+          {{ onsite.coc_phone.0 }}
+        {% elif onsite.coc_email.0 %}
+          {{ onsite.coc_email.0 }}
+        {% else %}
+          Any organiser or volunteer
+        {% endif %}
+      </p>
+      <p class="screen-fact">
+        <span class="screen-fact-label">Emergency</span>
+        112
+      </p>
+      <p class="screen-fact screen-fact--site">{{ event.domain }}</p>
+    </footer>
+  </body>
+</html>

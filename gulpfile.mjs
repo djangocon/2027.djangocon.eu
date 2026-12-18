@@ -40,7 +40,7 @@ function styles() {
 
   const minifyCss = [cssnano()];
 
-  return src(`${paths.sass}/project.scss`)
+  return src(['project', 'screen'].map((name) => `${paths.sass}/${name}.scss`))
     .pipe(
       sass({
         loadPaths: [paths.sass, paths.vendorsRoot],
@@ -60,7 +60,9 @@ function styles() {
 
 function scripts() {
   return src(
-    ['project', 'head', 'consent'].map((name) => `${paths.js}/${name}.js`),
+    ['project', 'head', 'consent', 'screen'].map(
+      (name) => `${paths.js}/${name}.js`,
+    ),
   )
     .pipe(plumber())
     .pipe(uglify())
