@@ -78,8 +78,13 @@ mode) on whatever drives the display and leave it. It shows the clock, what is
 on now and the slots that follow (sessions in their room's column, breaks and
 everything else across the rooms, all as the same kind of card), and a panel
 that rotates between a QR code to the schedule, the sponsors and, once there is
-a link, a QR code to sign up for a lightning talk. `/screen/?room=main-hall`
-keeps one room, for a screen at its door.
+a link, a QR code to sign up for a lightning talk.
+
+Flags in the address change how it behaves: `?room=main-hall` keeps one room,
+for a screen at its door, and `?theme=light` suits a bright room (dark is the
+default). Move the mouse and an icon appears in the bottom left corner; point
+at it for the list of flags, each choice a link that keeps the others. With
+`DEBUG` on, the list also offers moments to preview (`?now=`).
 
 - It scales to the display and follows the clock by itself. Every minute it
   asks the site for changes: a schedule update is drawn in place, anything

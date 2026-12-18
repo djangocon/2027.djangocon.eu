@@ -3,7 +3,7 @@
 <!DOCTYPE html>
 <html lang="en"
       class="screen-root"
-      data-theme="dark"
+      data-theme="{{ theme }}"
       {% if event_now_override %}data-now="{{ event_now_override }}"{% endif %}>
   <head>
     <meta charset="utf-8" />
@@ -32,7 +32,7 @@
           type="font/woff2"
           crossorigin />
     <link href="{% static 'css/screen.min.css' %}" rel="stylesheet" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="{{ theme }}" />
     <script defer src="{% static 'js/screen.min.js' %}"></script>
   </head>
   <body class="screen{% if rooms|length == 1 %} screen--one-room{% endif %}"
@@ -43,7 +43,7 @@
         data-sprints-start="{{ event.sprints_start|date:'Y-m-d' }}">
     {{ rows|json_script:"screen-rows" }}
     <header class="screen-header">
-      <img src="{% static 'images/logo/logo_djceu27.svg' %}"
+      <img src="{% if theme == 'light' %}{% static 'images/logo/logo_djceu27_light.svg' %}{% else %}{% static 'images/logo/logo_djceu27.svg' %}{% endif %}"
            alt="{{ event.name }}, {{ event.venue.city }}"
            width="224"
            height="56"
@@ -136,5 +136,43 @@
       </p>
       <p class="screen-fact screen-fact--site">{{ event.domain }}</p>
     </footer>
+    <div class="screen-options">
+      <button type="button"
+              class="screen-options-toggle"
+              aria-label="Display options"
+              aria-haspopup="true">
+        <svg viewBox="0 0 24 24"
+             width="24"
+             height="24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             aria-hidden="true">
+          <path d="M4 7h9m5 0h2M4 17h2m5 0h9" />
+          <circle cx="15.5" cy="7" r="2.5" />
+          <circle cx="8.5" cy="17" r="2.5" />
+        </svg>
+      </button>
+      <div class="screen-options-panel">
+        <div class="screen-options-box">
+          <p class="screen-options-title">Display options</p>
+          {% for group in options %}
+            <p class="screen-options-label">
+              {{ group.label }} <code>?{{ group.flag }}=</code>
+            </p>
+            <ul class="screen-options-choices">
+              {% for choice in group.choices %}
+                <li>
+                  <a href="{{ choice.url }}"
+                     {% if choice.current %}aria-current="true"{% endif %}>{{ choice.label }}</a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endfor %}
+          <p class="screen-options-note">Each choice is kept in the address: bookmark it for this display.</p>
+        </div>
+      </div>
+    </div>
   </body>
 </html>

@@ -9,6 +9,7 @@ the next (the script reloads the screen when it is not).
 import json
 import re
 import shutil
+from html import unescape
 from http import HTTPStatus
 from pathlib import Path
 
@@ -206,6 +207,62 @@ class TestLightningTalkSignUp:
         assert 'data-screen-slide="lightning"' in html
         assert qr.svg(SIGN_UP, "QR code to sign up for a lightning talk") in html
         assert html.index('data-screen-slide="lightning"') < html.index('data-screen-slide="schedule"')
+
+
+def _choices(page: str) -> dict[str, tuple[str, bool]]:
+    """The links in the options menu: label -> (address, whether it is the current choice)."""
+    menu = page[page.index('class="screen-options"') :]
+    links = re.findall(r'<a href="([^"]*)"\s*(aria-current="true")?\s*>([^<]*)</a>', menu)
+    return {label.strip(): (unescape(url), bool(current)) for url, current, label in links}
+
+
+class TestDisplayOptions:
+    def test_dark_with_every_room_unless_asked_otherwise(self, client: Client, venue):
+        page = client.get("/screen/").content.decode()
+        assert 'data-theme="dark"' in page
+        assert '<meta name="color-scheme" content="dark" />' in page
+        assert "logo_djceu27.svg" in page
+        assert _choices(page) == {
+            "Dark": ("/screen/", True),
+            "Light": ("/screen/?theme=light", False),
+            "All rooms": ("/screen/", True),
+            "Main hall": ("/screen/?room=main-hall", False),
+            "Workshops": ("/screen/?room=workshops", False),
+        }
+
+    def test_light_for_a_bright_room(self, client: Client, venue):
+        page = client.get("/screen/?theme=light").content.decode()
+        assert 'data-theme="light"' in page
+        assert '<meta name="color-scheme" content="light" />' in page
+        assert "logo_djceu27_light.svg" in page
+        assert _choices(page)["Light"] == ("/screen/?theme=light", True)
+        assert _choices(page)["Dark"] == ("/screen/", False)
+
+    def test_a_theme_it_does_not_have_is_the_dark_one(self, client: Client, venue):
+        page = client.get("/screen/?theme=neon").content.decode()
+        assert 'data-theme="dark"' in page
+        assert _choices(page)["Dark"][1]
+
+    def test_a_choice_keeps_the_other_flags(self, client: Client, venue):
+        choices = _choices(client.get("/screen/?theme=light&room=Workshops").content.decode())
+        assert choices["Dark"] == ("/screen/?room=Workshops", False)
+        assert choices["All rooms"] == ("/screen/?theme=light", False)
+        assert choices["Main hall"] == ("/screen/?theme=light&room=main-hall", False)
+        assert choices["Workshops"] == ("/screen/?theme=light&room=workshops", True)
+
+    def test_names_the_flags(self, client: Client, venue):
+        page = client.get("/screen/").content.decode()
+        assert "<code>?theme=</code>" in page
+        assert "<code>?room=</code>" in page
+        assert "<code>?now=</code>" not in page
+
+    def test_offers_moments_to_preview_while_developing(self, client: Client, venue, settings):
+        settings.DEBUG = True
+        choices = _choices(client.get("/screen/?theme=light&now=2027-02-18T11:10").content.decode())
+        assert choices["Day 2 · 11:10"] == ("/screen/?theme=light&now=2027-02-18T11%3A10", True)
+        assert choices["Sprints"] == ("/screen/?theme=light&now=2027-02-20T10%3A00", False)
+        assert choices["Real time"] == ("/screen/?theme=light", False)
+        assert choices["Dark"] == ("/screen/?now=2027-02-18T11%3A10", False)
 
 
 class TestSponsorSlides:
