@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% load static schedule_tags %}
+
+{% block content %}
+  {% with speaker=profile.speaker %}
+    <div class="container-fluid content-container odd-pages">
+      <div class="container speaker-page">
+        <a class="talk-back" href="{% url 'subpage' 'talks' 'speakers' %}">← Speakers</a>
+        <header class="speaker-page-header">
+          {% if speaker.avatar %}
+            <img src="{% static speaker.avatar %}"
+                 alt=""
+                 width="160"
+                 height="160"
+                 decoding="async"
+                 class="speaker-page-photo" />
+          {% else %}
+            <span class="speaker-page-photo speaker-avatar--initials"
+                  aria-hidden="true">{{ speaker.name|initials }}</span>
+          {% endif %}
+          <div>
+            <p class="speaker-page-kicker">Speaker · {{ event.name }}</p>
+            <h1 class="talk-title">{{ speaker.name }}</h1>
+          </div>
+        </header>
+        <div class="talk-body">
+          <div class="speaker-page-main">
+            {% if speaker.biography %}
+              <div class="speaker-page-bio simple-content">{{ speaker.biography|pretalx_markdown }}</div>
+            {% endif %}
+            <section class="speaker-page-sessions" aria-labelledby="sessions-heading">
+              <h2 id="sessions-heading" class="talk-aside-title">
+                {% if profile.sessions|length > 1 %}
+                  Sessions
+                {% else %}
+                  Session
+                {% endif %}
+              </h2>
+              <ul class="speaker-page-list">
+                {% for session in profile.sessions %}
+                  <li>
+                    {% if session.is_scheduled %}
+                      <p class="speaker-page-day">
+                        <time datetime="{{ session.start|date:'Y-m-d' }}">{{ session.start|date:"l j F" }}</time>
+                      </p>
+                    {% endif %}
+                    {% include "modules/session_card.html" with show_room=True %}
+                  </li>
+                {% endfor %}
+              </ul>
+            </section>
+          </div>
+          <aside class="talk-share" aria-labelledby="share-heading">
+            <h2 id="share-heading" class="talk-aside-title">Spread the word</h2>
+            {% with card=profile.sessions.0 %}
+              <a href="{% url 'talk' card.code %}">
+                <img src="{% static card.card %}"
+                     alt="Share card: {{ card.title }}, by {{ card.speaker_names }}"
+                     width="1200"
+                     height="630"
+                     loading="lazy"
+                     decoding="async"
+                     class="talk-card" />
+              </a>
+            {% endwith %}
+            <div class="share-buttons"
+                 data-share-url="{{ share_url }}"
+                 data-share-text="{{ share_text }}">{% include "modules/share_links.html" %}</div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  {% endwith %}
+{% endblock content %}

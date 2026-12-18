@@ -1,0 +1,18 @@
+<button type="button" class="chip" data-share-native hidden>Share...</button>
+<a class="chip"
+   target="_blank"
+   rel="noopener"
+   href="https://bsky.app/intent/compose?text={{ share_text|urlencode }}%20{{ share_url|urlencode }}">Bluesky</a>
+<a class="chip"
+   target="_blank"
+   rel="noopener"
+   href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url|urlencode }}">LinkedIn</a>
+<a class="chip"
+   target="_blank"
+   rel="noopener"
+   href="https://toot.kytta.dev/?text={{ share_text|urlencode }}%20{{ share_url|urlencode }}">Mastodon</a>
+<a class="chip"
+   target="_blank"
+   rel="noopener"
+   href="https://twitter.com/intent/tweet?text={{ share_text|urlencode }}&amp;url={{ share_url|urlencode }}">X</a>
+<button type="button" class="chip" data-copy-link hidden>Copy link</button>

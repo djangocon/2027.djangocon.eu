@@ -232,6 +232,15 @@ class Day:
 
 
 @dataclass(frozen=True)
+class Profile:
+    """A speaker, the sessions they give and the slug of the page that says so."""
+
+    slug: str
+    speaker: Speaker
+    sessions: tuple[Session, ...]
+
+
+@dataclass(frozen=True)
 class Schedule:
     sessions: tuple[Session, ...]
     rooms: tuple[str, ...]
@@ -303,8 +312,14 @@ class Schedule:
         return tuple(sorted(seen.values(), key=lambda s: (not s.avatar, s.name.casefold())))
 
     @cached_property
-    def lineup(self) -> tuple[tuple[Speaker, tuple[Session, ...]], ...]:
-        """Every speaker with their sessions, by name, for the speakers page."""
+    def profiles(self) -> tuple[Profile, ...]:
+        """Every speaker once, by name, with their sessions and the slug of their page.
+
+        The slug is the name (/talks/speakers/ada-lovelace/). A name that
+        leaves nothing in a slug falls back on the pretalx code, and a second
+        speaker with a name already taken gets their code after it, so two
+        people never share a page.
+        """
         sessions: dict[str, list[Session]] = {}
         people: dict[str, Speaker] = {}
         for session in self.sessions:
@@ -312,8 +327,38 @@ class Schedule:
                 key = speaker.code or speaker.name
                 people.setdefault(key, speaker)
                 sessions.setdefault(key, []).append(session)
-        order = sorted(people, key=lambda key: people[key].name.casefold())
-        return tuple((people[key], tuple(sessions[key])) for key in order)
+        taken: set[str] = set()
+        profiles = []
+        for key in sorted(people, key=lambda key: (people[key].name.casefold(), key)):
+            speaker = people[key]
+            code = slugify(speaker.code)
+            slug = slugify(speaker.name) or code or "speaker"
+            if slug in taken:
+                slug = f"{slug}-{code or len(taken)}"
+            taken.add(slug)
+            running = sorted(sessions[key], key=lambda s: s.start.timestamp() if s.start else float("inf"))
+            profiles.append(Profile(slug=slug, speaker=speaker, sessions=tuple(running)))
+        return tuple(profiles)
+
+    @cached_property
+    def _profile_by_slug(self) -> dict[str, Profile]:
+        return {profile.slug: profile for profile in self.profiles}
+
+    @cached_property
+    def _slug_by_speaker(self) -> dict[str, str]:
+        return {profile.speaker.code or profile.speaker.name: profile.slug for profile in self.profiles}
+
+    def profile(self, slug: str) -> Profile | None:
+        return self._profile_by_slug.get(slug)
+
+    def slug_of(self, speaker: Speaker) -> str:
+        """The slug of a speaker's page, or "" for someone who is not in the programme."""
+        return self._slug_by_speaker.get(speaker.code or speaker.name, "")
+
+    @cached_property
+    def lineup(self) -> tuple[tuple[Speaker, tuple[Session, ...]], ...]:
+        """Every speaker with their sessions, by name."""
+        return tuple((profile.speaker, profile.sessions) for profile in self.profiles)
 
 
 EMPTY = Schedule(sessions=(), rooms=(), source="featured")

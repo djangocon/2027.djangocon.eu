@@ -56,6 +56,11 @@ an `.ics` feed at `/talks/schedule.ics` (`?talks=CODE,CODE` for one person's pic
 The schedule page offers the feed two ways: "Subscribe" (a `webcal://` link, so
 the visitor's calendar follows room and time changes) and a one-off download.
 
+Every speaker has a page too, at `/talks/speakers/<name>/`
+(`/talks/speakers/ada-lovelace/`), with their bio and sessions; it is in the
+sitemap and unfurls with the share card of their first session. The address is
+made from the name in pretalx, so it changes if the name does.
+
 Breaks, registration and lightning talks are edited in pretalx as well (as
 breaks in its schedule editor) and fetched with the sessions, from the pretalx
 REST API's `slots/` endpoint, which needs no token for a published schedule.

@@ -127,4 +127,22 @@ class TalkSitemap(Sitemap):
         return timezone.datetime.fromtimestamp(newest, tz=timezone.get_current_timezone())
 
 
-SITEMAPS = {"content": ContentSitemap(), "talks": TalkSitemap()}
+class SpeakerSitemap(Sitemap):
+    """One URL per speaker in content/schedule.json."""
+
+    protocol = "https"
+    changefreq = "weekly"
+    priority = 0.5
+
+    def items(self) -> list[str]:
+        return [profile.slug for profile in get_schedule().profiles]
+
+    def location(self, item: str) -> str:
+        return reverse("speaker", args=[item])
+
+    def lastmod(self, item: str):
+        newest = last_changed([content_dir() / SCHEDULE_FILE])
+        return timezone.datetime.fromtimestamp(newest, tz=timezone.get_current_timezone())
+
+
+SITEMAPS = {"content": ContentSitemap(), "talks": TalkSitemap(), "speakers": SpeakerSitemap()}
