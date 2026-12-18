@@ -9,10 +9,10 @@ from django.shortcuts import render
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import slugify
 from django.views.decorators.http import require_safe
 
-from djangocon.site.templatetags.seo import TICKETS_URL
-from djangocon.site.templatetags.seo import home_graph
+from djangocon.site.templatetags.seo import event_description
 from djangocon.site.utils import ics
 from djangocon.site.utils.content import content_dir
 from djangocon.site.utils.content import get_navigation
@@ -22,6 +22,7 @@ from djangocon.site.utils.content import page_files
 from djangocon.site.utils.content import render_markdown_file
 from djangocon.site.utils.content import truncate
 from djangocon.site.utils.context_processors import request_now
+from djangocon.site.utils.event import get_event
 from djangocon.site.utils.schedule import Schedule
 from djangocon.site.utils.schedule import Session
 from djangocon.site.utils.schedule import doors_open
@@ -93,6 +94,7 @@ def talk(request, code):
     session = schedule.get(code)
     if session is None:
         raise Http404
+    event = get_event()
     return render(
         request,
         "pages/talk.html",
@@ -104,9 +106,9 @@ def talk(request, code):
             "description": truncate(" ".join(session.abstract.split())) or session.speaker_names,
             "og_image": session.card,
             "og_image_type": "image/png",
-            "og_image_alt": f"{session.title}, by {session.speaker_names}, at DjangoCon Europe 2027",
-            "share_url": f"https://2027.djangocon.eu{request.path}",
-            "share_text": f"“{session.title}” at #DjangoConEurope 2027 in Innsbruck",
+            "og_image_alt": f"{session.title}, by {session.speaker_names}, at {event.name}",
+            "share_url": f"{event.site}{request.path}",
+            "share_text": f"“{session.title}” at #DjangoConEurope {event.year} in {event.venue.city}",
         },
     )
 
@@ -119,20 +121,27 @@ def schedule_ics(request):
     in the URL; subscribing to that URL keeps their calendar in step with room
     and time changes. Unknown codes are dropped rather than rejected: a talk
     may have been withdrawn since the link was made.
+
+    The whole programme also carries what is not a session but is worth a
+    calendar entry (registration, lightning talks, the sprints); a person's
+    picks are only what they picked.
     """
     schedule = get_schedule()
     sessions = schedule.scheduled
+    extras = schedule.calendar_extras
     picked = [code for code in request.GET.get("talks", "").split(",") if code]
-    name = "DjangoCon Europe 2027"
+    filename = slugify(get_event().name)
+    name = get_event().name
     if picked:
         wanted = set(picked)
         sessions = [session for session in sessions if session.code in wanted]
-        name = "My DjangoCon Europe 2027"
+        extras = ()
+        name = f"My {name}"
     response = HttpResponse(
-        ics.calendar(sessions, name=name, stamp=timezone.now()),
+        ics.calendar(sessions, name=name, stamp=timezone.now(), extras=extras),
         content_type="text/calendar; charset=utf-8",
     )
-    response["Content-Disposition"] = 'inline; filename="djangocon-europe-2027.ics"'
+    response["Content-Disposition"] = f'inline; filename="{filename}.ics"'
     return response
 
 
@@ -195,35 +204,13 @@ def discord(request):
     return redirect(get_navigation()["social_media"]["discord"])
 
 
-def _event_facts() -> dict:
-    """Name, dates and venue, read from the home page's schema.org Event so they stay in step."""
-    event = next(node for node in home_graph() if node["@type"] == "Event")
-    start = dt.date.fromisoformat(event["startDate"])
-    end = dt.date.fromisoformat(event["endDate"])
-    place = next(loc for loc in event["location"] if loc["@type"] == "Place")
-    address = place["address"]
-    dash = chr(0x2013)
-    if start.month == end.month:
-        dates = f"{start.day}{dash}{end.day} {end:%B %Y}"
-    else:
-        dates = f"{start.day} {start:%B} {dash} {end.day} {end:%B %Y}"
-    street = f"{address['streetAddress']}, {address['postalCode']} {address['addressLocality']}"
-    return {
-        "name": event["name"],
-        "description": event["description"],
-        "dates": dates,
-        "venue": f"{place['name']}, {street}, Austria",
-    }
-
-
 @require_safe
 def llms_txt(request):
     """/llms.txt (https://llmstxt.org/): the site summarised for language models.
 
     Built from the same sources as the pages so it never drifts: the menu in
     navigation.json gives the sections and page names, each page's meta
-    description the one-line summary, and the home page's Event markup the
-    dates and venue.
+    description the one-line summary, and event.json the dates and venue.
     """
     sections = []
     for group, item in get_navigation().get("site_menu", {}).items():
@@ -246,9 +233,8 @@ def llms_txt(request):
         request,
         "llms.txt",
         {
-            "event": _event_facts(),
+            "summary": event_description(),
             "home_url": request.build_absolute_uri("/"),
-            "tickets_url": TICKETS_URL,
             "sitemap_url": request.build_absolute_uri(reverse("django.contrib.sitemaps.views.sitemap")),
             "sections": sections,
         },

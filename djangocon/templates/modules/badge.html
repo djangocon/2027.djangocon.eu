@@ -6,6 +6,10 @@
     <div class="simple-content">{{ content.html|safe }}</div>
     <div class="badge-maker"
          data-badge
+         data-event-name="{{ event.name }}"
+         data-event-when="{{ event.venue.city }} · {{ event.dates }}"
+         data-event-domain="{{ event.domain }}"
+         data-event-share="See you at #DjangoConEurope {{ event.year }} in {{ event.venue.city }}! {{ event.site }}/"
          data-mountain="{% static 'images/other/mountain_innsbruck-1200.png' %}">
       <div class="badge-controls">
         <label class="badge-field">
@@ -52,7 +56,7 @@
               width="1200"
               height="630"
               role="img"
-              aria-label="Preview of your DjangoCon Europe 2027 badge"></canvas>
+              aria-label="Preview of your {{ event.name }} badge"></canvas>
       <noscript>
         <p>The badge maker draws the image with JavaScript, which is turned off in this browser.</p>
       </noscript>

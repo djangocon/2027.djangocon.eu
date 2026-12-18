@@ -19,7 +19,7 @@
   <div class="countdown"
        data-countdown="{{ doors_open.isoformat }}"
        role="timer"
-       aria-label="Time until DjangoCon Europe 2027 starts">
+       aria-label="Time until {{ event.name }} starts">
     <span class="countdown-part"><span class="countdown-value"
                                        data-unit="days">{{ days_to_go }}</span><span class="countdown-label">days</span></span>
     <span class="countdown-part"
@@ -33,7 +33,7 @@
                        data-unit="seconds">00</span><span class="countdown-label">sec</span></span>
   </div>
   <div class="hero-actions">
-    <a href="https://pretix.evolutio.pt/evolutio/djceu27/" class="hero-btn">Grab your ticket now</a>
+    <a href="{{ event.tickets_url }}" class="hero-btn">Grab your ticket now</a>
     <a href="{% url 'subpage' 'talks' 'schedule' %}"
        class="hero-btn hero-btn--ghost">
       {% if schedule.is_released %}

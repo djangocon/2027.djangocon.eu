@@ -27,7 +27,7 @@
           <div class="fact">
             <span class="fact-label">Where</span>
             <span class="fact-value">{{ session.room|title|default:"To be announced" }}</span>
-            <span class="fact-note">SoWi University Innsbruck</span>
+            <span class="fact-note">{{ event.venue.name }}</span>
           </div>
         {% else %}
           <div class="fact">

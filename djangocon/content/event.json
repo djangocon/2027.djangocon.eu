@@ -1,0 +1,43 @@
+{
+  "_comment": "The facts about this edition that the code and the templates repeat: name, address, dates, venue and tickets. Change one here and the page titles, share tags, schema.org markup, calendar feed, llms.txt, countdown, ticket cards and the conference-week home page all follow. 'start' and 'end' are the first and last day including the sprints, 'sprints_start' the first sprint day, 'doors_open' the time registration opens on the first day (Innsbruck time). 'tickets' are the cards on the home page, in order; 'price' is the lowest price of that ticket, in euros. Text written in the Markdown pages is not read from here: search djangocon/content/ for the old value as well.",
+  "name": "DjangoCon Europe 2027",
+  "site": "https://2027.djangocon.eu",
+  "start": "2027-02-17",
+  "end": "2027-02-21",
+  "sprints_start": "2027-02-20",
+  "doors_open": "08:30",
+  "venue": {
+    "name": "SoWi University Innsbruck",
+    "street": "Universitätsstrasse 15",
+    "postal_code": "6020",
+    "city": "Innsbruck",
+    "region": "Tyrol",
+    "country": "Austria",
+    "country_code": "AT",
+    "latitude": 47.26986,
+    "longitude": 11.398466
+  },
+  "tickets_url": "https://pretix.evolutio.pt/evolutio/djceu27/",
+  "tickets": [
+    {
+      "name": "Virtual",
+      "price": 79,
+      "description": "If you wish to attend DjangoCon Europe from the comfort of your place."
+    },
+    {
+      "name": "Student",
+      "price": 129,
+      "description": "If you are currently enrolled as a full-time student or if you are currently without regular income."
+    },
+    {
+      "name": "Individual",
+      "price": 349,
+      "description": "If you are paying your ticket from your personal money and are not being reimbursed by your employer."
+    },
+    {
+      "name": "Business",
+      "price": 449,
+      "description": "If your employer is paying for the ticket or reimbursing you for your conference expenses."
+    }
+  ]
+}

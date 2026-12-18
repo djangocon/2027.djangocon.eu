@@ -2,6 +2,7 @@
 
 import datetime as dt
 import json
+import re
 import shutil
 from http import HTTPStatus
 from pathlib import Path
@@ -11,6 +12,8 @@ from django.test import Client
 from django.utils import timezone
 from django.utils.text import slugify
 
+from djangocon.site.management.commands.fetch_schedule import api_url
+from djangocon.site.management.commands.fetch_schedule import extras_from_slots
 from djangocon.site.management.commands.fetch_schedule import from_export
 from djangocon.site.management.commands.fetch_schedule import from_featured
 from djangocon.site.management.commands.fetch_schedule import speakers_from_talk_page
@@ -18,6 +21,8 @@ from djangocon.site.templatetags.schedule_tags import initials
 from djangocon.site.templatetags.schedule_tags import pretalx_markdown
 from djangocon.site.utils import ics
 from djangocon.site.utils.content import content_dir
+from djangocon.site.utils.event import get_event
+from djangocon.site.utils.schedule import EXTRAS_FILE
 from djangocon.site.utils.schedule import event_phase
 from djangocon.site.utils.schedule import get_schedule
 from djangocon.site.views import HOME_FEATURED
@@ -94,23 +99,53 @@ EXPORT = {
 }
 
 
-def _content_with_schedule(tmp_path, settings, data: dict) -> Path:
+SLOTS = [
+    {"start": "2027-02-17T07:30:00Z", "end": "2027-02-17T09:00:00+01:00", "description": {"en": "Registration"}},
+    {"start": "2027-02-17T09:00:00+01:00", "end": "2027-02-17T10:00:00+01:00", "submission": "KEY001"},
+    {"start": "2027-02-17T10:00:00+01:00", "end": "2027-02-17T10:05:00+01:00", "description": "Break"},
+    {"start": "2027-02-17T12:00:00+01:00", "end": "2027-02-17T13:30:00+01:00", "description": "  Lunch "},
+    {"start": "2027-02-17T10:05:00+01:00", "end": "2027-02-17T10:30:00+01:00", "description": "Coffee Break"},
+    {"start": "2027-02-17T16:45:00+01:00", "end": "2027-02-17T17:30:00+01:00", "description": "Lightning Talks"},
+]
+
+SPRINTS = {
+    "title": "Sprints",
+    "start": "2027-02-20T09:00",
+    "end": "2027-02-20T18:00",
+    "url": "/information/sprints/",
+}
+
+
+def _content_with_schedule(tmp_path, settings, data: dict, extras: tuple[dict, ...] = ()) -> Path:
+    """A copy of the content tree with ``data`` as schedule.json and only ``extras`` written by hand."""
     root = tmp_path / "content"
     shutil.copytree(content_dir(), root)
     (root / "schedule.json").write_text(json.dumps(data), encoding="utf-8")
+    (root / EXTRAS_FILE).write_text(json.dumps({"extras": list(extras)}), encoding="utf-8")
     settings.CONTENT_DIR = root
     return root
 
 
-@pytest.fixture
-def released(tmp_path, settings):
-    """A copy of the content tree with a published timetable in schedule.json."""
+def _exported() -> dict:
     data = from_export(EXPORT)
     for session in data["sessions"]:
         for speaker in session["speakers"]:
             speaker.pop("avatar_url")
             speaker["avatar"] = ""
-    return _content_with_schedule(tmp_path, settings, data)
+    return data
+
+
+@pytest.fixture
+def released(tmp_path, settings):
+    """A copy of the content tree with a published timetable in schedule.json."""
+    return _content_with_schedule(tmp_path, settings, _exported())
+
+
+@pytest.fixture
+def with_extras(tmp_path, settings):
+    """The published timetable with pretalx's breaks in it, and the sprints written by hand."""
+    data = {**_exported(), "extras": extras_from_slots(SLOTS)}
+    return _content_with_schedule(tmp_path, settings, data, extras=(SPRINTS,))
 
 
 @pytest.fixture
@@ -253,6 +288,124 @@ class TestCalendar:
         line = "DESCRIPTION:" + "ř" * 100
         for part in ics.fold(line).split("\r\n"):
             assert len(part.encode()) <= ics.LINE_LIMIT
+
+    def test_can_be_subscribed_to_or_downloaded(self, client: Client):
+        """A subscription is what carries a room change to a calendar; a download is a copy."""
+        html = client.get("/talks/schedule/").content.decode()
+        assert 'href="webcal://testserver/talks/schedule.ics"' in html
+        assert re.search(r'<a href="/talks/schedule\.ics" data-calendar download>', html)
+
+
+class TestBreaksFromPretalx:
+    def test_api_address_follows_the_event_address(self):
+        assert api_url("https://pretalx.example/djc-2027/") == "https://pretalx.example/api/events/djc-2027/"
+
+    def test_keeps_the_slots_that_are_not_sessions(self):
+        titles = [extra["title"] for extra in extras_from_slots(SLOTS)]
+        assert titles == ["Registration", "Coffee Break", "Lunch", "Lightning Talks"]
+
+    def test_leaves_out_the_changeovers(self):
+        assert "Break" not in [extra["title"] for extra in extras_from_slots(SLOTS)]
+
+    def test_times_are_written_in_innsbruck_time(self):
+        registration = extras_from_slots(SLOTS)[0]
+        assert registration["start"] == "2027-02-17T08:30:00+01:00"
+        assert registration["end"] == "2027-02-17T09:00:00+01:00"
+
+    def test_tells_a_pause_from_something_to_turn_up_to(self):
+        kinds = {extra["title"]: extra["kind"] for extra in extras_from_slots(SLOTS)}
+        assert kinds == {
+            "Registration": "event",
+            "Coffee Break": "break",
+            "Lunch": "break",
+            "Lightning Talks": "event",
+        }
+
+
+@pytest.mark.usefixtures("with_extras")
+class TestExtras:
+    """Breaks, registration and the sprints: on the timetable, and the ones worth it in the calendar."""
+
+    def test_take_their_place_among_the_sessions(self):
+        first_day = get_schedule().days[0]
+        rows = [
+            (
+                f"{timezone.localtime(slot.start):%H:%M}",
+                [e.title for e in slot.extras],
+                [c.session.code for c in slot.cells],
+            )
+            for slot in first_day.slots
+        ]
+        assert rows == [
+            ("08:30", ["Registration"], []),
+            ("09:00", [], ["KEY001"]),
+            ("10:05", ["Coffee Break"], []),
+            ("10:30", [], ["TLK002", "WRK003"]),
+            ("12:00", ["Lunch"], []),
+            ("16:45", ["Lightning Talks"], []),
+        ]
+
+    def test_a_day_with_no_sessions_is_still_a_day(self):
+        days = [day.date for day in get_schedule().days]
+        assert days == [dt.date(2027, 2, 17), dt.date(2027, 2, 18), dt.date(2027, 2, 20)]
+
+    def test_page_shows_them_across_the_rooms(self, client: Client):
+        html = client.get("/talks/schedule/").content.decode()
+        assert html.count('<div class="room-all">') == len(get_schedule().extras)
+        assert 'id="day-sat"' in html
+        assert 'href="#day-wed"' in html
+        assert 'href="#day-sat"' not in html, "a day of extras only gets no chip: five would wrap the toolbar"
+        assert '<a href="/information/sprints/">Sprints</a>' in html
+        assert re.search(
+            r'class="schedule-extra schedule-extra--break"\s+data-start="2027-02-17T12:00:00\+01:00"', html
+        )
+
+    def test_whole_programme_has_them_but_not_the_breaks(self, client: Client):
+        body = client.get("/talks/schedule.ics").content.decode()
+        schedule = get_schedule()
+        assert body.count("BEGIN:VEVENT") == len(schedule.scheduled) + 3
+        for title in ("Registration", "Lightning Talks", "Sprints"):
+            assert f"SUMMARY:{title}\r\n" in body
+        assert "Lunch" not in body
+        assert "UID:sprints-20270220T0800@2027.djangocon.eu" in body
+        assert "URL:https://2027.djangocon.eu/information/sprints/" in body
+
+    def test_a_persons_picks_are_only_their_picks(self, client: Client):
+        body = client.get("/talks/schedule.ics?talks=TLK002").content.decode()
+        assert body.count("BEGIN:VEVENT") == 1
+
+    def test_somewhere_else_is_the_calendar_entrys_location(self, settings):
+        party = {"title": "Party", "start": "2027-02-18T19:00", "end": "2027-02-18T23:00", "where": "Stiftskeller"}
+        (settings.CONTENT_DIR / EXTRAS_FILE).write_text(json.dumps({"extras": [party]}), encoding="utf-8")
+        schedule = get_schedule()
+        body = ics.calendar([], name="Test", stamp=timezone.now(), extras=schedule.calendar_extras)
+        assert "LOCATION:Stiftskeller\r\n" in body
+
+
+def test_breaks_stay_on_the_page_while_filtering():
+    """A filter hides the sessions that do not match, and the days left with none; not the day's breaks."""
+    css = " ".join(Path("djangocon/static/css/project.css").read_text(encoding="utf-8").split())
+    assert ".schedule-slot-sessions > :not(.room-all):not(:has(.session-card:not(.is-out)))" in css
+    assert ".schedule-slot:not(:has(.session-card:not(.is-out), .schedule-extra))" in css
+    assert ".schedule-day:not(:has(.session-card:not(.is-out)))" in css
+
+
+class TestCommittedExtras:
+    """content/schedule_extras.json is written by hand: a typo should fail here, not on the site."""
+
+    def test_every_entry_has_a_title_and_falls_within_the_conference(self):
+        event = get_event()
+        for extra in get_schedule().extras:
+            assert extra.title
+            assert extra.start < extra.end, extra.title
+            assert event.start <= timezone.localtime(extra.start).date() <= event.end, extra.title
+            assert timezone.localtime(extra.end).date() <= event.end, extra.title
+            assert extra.kind in {"break", "event"}, extra.title
+            assert not extra.url or extra.url.startswith(("/", "https://")), extra.title
+
+    def test_links_to_pages_of_the_site_resolve(self, client: Client):
+        for url in {extra.url for extra in get_schedule().extras if extra.url.startswith("/")}:
+            assert client.get(url).status_code == HTTPStatus.OK, url
 
 
 class TestCommittedSchedule:

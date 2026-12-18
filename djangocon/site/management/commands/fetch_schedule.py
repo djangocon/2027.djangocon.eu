@@ -6,20 +6,26 @@
 Run it whenever the programme changes in pretalx, review the diff, commit.
 It writes three things, all of them committed:
 
-    content/schedule.json             the sessions, rooms and speakers
+    content/schedule.json             the sessions, rooms, speakers and breaks
     static/images/speakers/<code>.webp  speaker photos, resized; served from
                                       our domain so visitors' browsers never
                                       call pretalx, and cached for offline use
     static/images/og/talks/<code>.png the share card for each session
 
 Once pretalx publishes the schedule, its frab-compatible JSON export is the
-source. Until then the only public listing is the "featured" page, which has
+source, with the breaks (registration, lunch, lightning talks) taken from the
+REST API's slots, since the export leaves them out. The API could not stand
+in for the export: without an organiser's token it does not say which
+sessions must not be recorded. Nor for the featured page: until a schedule is
+published it lists no sessions at all to a caller without a token. Until then
+the only public listing is the "featured" page, which has
 no times, rooms or photos; it is read as HTML, and the site shows those
 sessions as a list instead of a timetable.
 
 The photos and cards need Pillow, which is only in requirements/local.txt.
 """
 
+import datetime as dt
 import json
 import re
 import urllib.error
@@ -28,18 +34,25 @@ from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import urljoin
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.core.management.base import CommandError
+from django.utils import timezone
 from django.utils.text import slugify
 
 from djangocon.site.utils.content import content_dir
+from djangocon.site.utils.content import load_json
+from djangocon.site.utils.event import get_event
 from djangocon.site.utils.schedule import SCHEDULE_FILE
 from djangocon.site.utils.schedule import get_schedule
 
 TIMEOUT = 30
-USER_AGENT = "djangocon-eu-website (+https://2027.djangocon.eu/)"
+API_PAGE_SIZE = 50
+API_MAX_PAGES = 20
+MIN_EXTRA_MINUTES = 10
+PAUSE = re.compile(r"\b(break|coffee|lunch)\b", re.IGNORECASE)
 STATIC = Path(settings.APPS_DIR) / "static"
 AVATAR_DIR = STATIC / "images" / "speakers"
 CARD_DIR = STATIC / "images" / "og" / "talks"
@@ -52,7 +65,8 @@ def _get(url: str) -> bytes | None:
     if not url.startswith("https://"):
         msg = f"refusing a non-https URL: {url}"
         raise CommandError(msg)
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
+    user_agent = f"djangocon-eu-website (+{get_event().site}/)"
+    request = urllib.request.Request(url, headers={"User-Agent": user_agent})  # noqa: S310
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:  # noqa: S310
             return response.read()
@@ -95,6 +109,47 @@ def from_export(data: dict) -> dict:
                 for talk in room_talks
             )
     return {"source": "schedule", "version": data["schedule"].get("version", ""), "rooms": rooms, "sessions": sessions}
+
+
+def _local(value: str) -> str:
+    """A pretalx timestamp in Innsbruck time, the way the frab export writes the sessions'."""
+    return dt.datetime.fromisoformat(value).astimezone(timezone.get_default_timezone()).isoformat()
+
+
+def api_url(event_url: str) -> str:
+    """https://pretalx.example/my-event/ -> https://pretalx.example/api/events/my-event/"""
+    parts = urlsplit(event_url)
+    return f"{parts.scheme}://{parts.netloc}/api/events/{parts.path.strip('/')}/"
+
+
+def extras_from_slots(slots: list[dict]) -> list[dict]:
+    """The breaks among the API's slots: registration, lunch, lightning talks.
+
+    The frab export only lists submissions, so these come from the REST API
+    (https://docs.pretalx.org/api/), where a break is a slot with no
+    ``submission`` and its title in ``description``. pretalx makes every break
+    belong to a room, which says nothing about where lunch is, so the room is
+    dropped. The five-minute changeovers between talks are left out too: on a
+    timetable they are only noise.
+
+    ``kind`` is "break" when the title says break, coffee or lunch, and
+    "event" otherwise (see ``Extra`` in utils/schedule.py).
+    """
+    extras = []
+    for entry in slots:
+        if entry.get("submission") or not (entry.get("start") and entry.get("end")):
+            continue
+        title = entry.get("description") or ""
+        if isinstance(title, dict):
+            title = title.get("en") or next(iter(title.values()), "")
+        title = " ".join(str(title).split())
+        start, end = _local(entry["start"]), _local(entry["end"])
+        minutes = (dt.datetime.fromisoformat(end) - dt.datetime.fromisoformat(start)).total_seconds() / 60
+        if not title or minutes < MIN_EXTRA_MINUTES:
+            continue
+        kind = "break" if PAUSE.search(title) else "event"
+        extras.append({"title": title, "start": start, "end": end, "kind": kind})
+    return sorted(extras, key=lambda extra: (extra["start"], extra["title"].casefold()))
 
 
 class FeaturedParser(HTMLParser):
@@ -270,6 +325,7 @@ class Command(BaseCommand):
         if export is not None:
             data = from_export(json.loads(export))
             self.stdout.write(f"Schedule version {data['version'] or '?'} is published.")
+            data["extras"] = self._extras(base)
         else:
             featured = _get(f"{base}featured/")
             if featured is None:
@@ -295,6 +351,44 @@ class Command(BaseCommand):
         if not no_images:
             self._cards()
         self.stdout.write(self.style.SUCCESS(f"{len(data['sessions'])} sessions written to content/{SCHEDULE_FILE}."))
+
+    def _extras(self, base: str) -> list[dict]:
+        """The breaks from pretalx's API, or the ones already in schedule.json if it will not give them.
+
+        Unfiltered, the slots endpoint lists the latest published schedule,
+        and it answers without a token. If an instance stops doing that, or is
+        down for this one call, keeping the breaks we have beats both failing
+        the whole fetch and an automatic PR that quietly takes lunch off the
+        timetable.
+        """
+        try:
+            slots = self._slots(base)
+        except (urllib.error.URLError, ValueError, KeyError) as error:
+            self.stderr.write(f"Could not read the breaks from the pretalx API ({error}).")
+            slots = None
+        if slots is None:
+            self.stderr.write("Keeping the breaks already in schedule.json.")
+            if (content_dir() / SCHEDULE_FILE).exists():
+                return load_json(SCHEDULE_FILE).get("extras", [])
+            return []
+        extras = extras_from_slots(slots)
+        self.stdout.write(f"{len(extras)} breaks and other extras.")
+        return extras
+
+    def _slots(self, base: str) -> list[dict] | None:
+        """Every slot of the published schedule, following the API's pages; None if there is no such endpoint."""
+        url = f"{api_url(base)}slots/?lang=en&page_size={API_PAGE_SIZE}"
+        slots = []
+        for _ in range(API_MAX_PAGES):
+            page = _get(url)
+            if page is None:
+                return None
+            data = json.loads(page)
+            slots += data["results"]
+            url = data.get("next")
+            if not url:
+                break
+        return slots
 
     def _speaker_details(self, data: dict, base: str) -> None:
         """Fill in the bios and photos the featured list leaves out, from each session's page."""

@@ -725,5 +725,97 @@
         }
       ]
     }
+  ],
+  "extras": [
+    {
+      "title": "Registration + welcome",
+      "start": "2027-02-17T08:30:00+01:00",
+      "end": "2027-02-17T09:30:00+01:00",
+      "kind": "event"
+    },
+    {
+      "title": "Coffee break",
+      "start": "2027-02-17T11:00:00+01:00",
+      "end": "2027-02-17T11:30:00+01:00",
+      "kind": "break"
+    },
+    {
+      "title": "Lunch",
+      "start": "2027-02-17T12:35:00+01:00",
+      "end": "2027-02-17T14:05:00+01:00",
+      "kind": "break"
+    },
+    {
+      "title": "Coffee Break",
+      "start": "2027-02-17T15:10:00+01:00",
+      "end": "2027-02-17T15:40:00+01:00",
+      "kind": "break"
+    },
+    {
+      "title": "Lightning Talks",
+      "start": "2027-02-17T16:45:00+01:00",
+      "end": "2027-02-17T17:30:00+01:00",
+      "kind": "event"
+    },
+    {
+      "title": "Registration + welcome",
+      "start": "2027-02-18T09:00:00+01:00",
+      "end": "2027-02-18T09:30:00+01:00",
+      "kind": "event"
+    },
+    {
+      "title": "Coffee",
+      "start": "2027-02-18T11:00:00+01:00",
+      "end": "2027-02-18T11:30:00+01:00",
+      "kind": "break"
+    },
+    {
+      "title": "Lunch",
+      "start": "2027-02-18T12:35:00+01:00",
+      "end": "2027-02-18T14:05:00+01:00",
+      "kind": "break"
+    },
+    {
+      "title": "Coffee",
+      "start": "2027-02-18T15:10:00+01:00",
+      "end": "2027-02-18T15:40:00+01:00",
+      "kind": "break"
+    },
+    {
+      "title": "Lightning Talks",
+      "start": "2027-02-18T16:40:00+01:00",
+      "end": "2027-02-18T17:40:00+01:00",
+      "kind": "event"
+    },
+    {
+      "title": "Registration + welcome",
+      "start": "2027-02-19T09:00:00+01:00",
+      "end": "2027-02-19T09:30:00+01:00",
+      "kind": "event"
+    },
+    {
+      "title": "Coffee",
+      "start": "2027-02-19T11:00:00+01:00",
+      "end": "2027-02-19T11:30:00+01:00",
+      "kind": "break"
+    },
+    {
+      "title": "Lunch",
+      "start": "2027-02-19T12:35:00+01:00",
+      "end": "2027-02-19T14:05:00+01:00",
+      "kind": "break"
+    },
+    {
+      "title": "Coffee",
+      "start": "2027-02-19T15:10:00+01:00",
+      "end": "2027-02-19T15:40:00+01:00",
+      "kind": "break"
+    },
+    {
+      "title": "Lightning talks + closing",
+      "start": "2027-02-19T16:45:00+01:00",
+      "end": "2027-02-19T18:15:00+01:00",
+      "kind": "event"
+    }
   ]
 }

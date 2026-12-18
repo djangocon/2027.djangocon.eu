@@ -5938,6 +5938,41 @@ body {
   padding: 0;
 }
 
+.skip-link {
+  background: var(--ink);
+  border-radius: 0 0 8px 0;
+  color: var(--paper);
+  font-size: 0.875rem;
+  font-weight: 700;
+  left: 0;
+  padding: 0.75rem 1rem;
+  position: fixed;
+  text-decoration: none;
+  top: 0;
+  -webkit-transform: translateY(-100%);
+          transform: translateY(-100%);
+  z-index: 1100;
+}
+.skip-link:focus {
+  color: var(--paper);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  -webkit-transform: none;
+          transform: none;
+}
+
+#main {
+  scroll-margin-top: 7.125rem;
+}
+#main:focus {
+  outline: none;
+}
+@media (max-width: 768px) {
+  #main {
+    scroll-margin-top: 4rem;
+  }
+}
+
 .header .nav-link {
   color: var(--accent);
   font: normal 400 16px/19px var(--font-hero);
@@ -7688,6 +7723,9 @@ h2 {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+:root[data-theme=dark] .trailer-eyebrow {
+  color: var(--accent-light);
+}
 .trailer-eyebrow::before {
   content: "◀◀";
   margin-right: 0.5em;
@@ -8275,6 +8313,60 @@ h2 {
   text-align: center;
 }
 
+.calendar-menu {
+  position: relative;
+}
+.calendar-menu > summary {
+  height: 100%;
+  list-style: none;
+}
+.calendar-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.calendar-menu[open] > summary {
+  border-color: var(--accent);
+}
+
+.calendar-menu-list {
+  background: var(--paper);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  -webkit-box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  display: grid;
+  gap: 0.25rem;
+  min-width: 16rem;
+  padding: 0.5rem;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 6;
+}
+.innerBody .calendar-menu-list a {
+  border-radius: 4px;
+  color: var(--ink);
+  display: grid;
+  font-size: 0.875rem;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  text-decoration: none;
+}
+.innerBody .calendar-menu-list a:hover, .innerBody .calendar-menu-list a:focus-visible {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+.innerBody .calendar-menu-list a span {
+  color: var(--text-subtle);
+}
+
+.calendar-menu-scope {
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-subtle);
+  font-size: 0.75rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.25rem;
+}
+
 .session-grid {
   display: grid;
   gap: 1.5rem;
@@ -8534,6 +8626,14 @@ h2 {
   gap: 0.5rem;
 }
 
+.has-js .schedule-toolbar [data-filter-type][hidden],
+.has-js .schedule-toolbar [data-filter-mine][hidden] {
+  display: -webkit-inline-box !important;
+  display: -ms-inline-flexbox !important;
+  display: inline-flex !important;
+  visibility: hidden;
+}
+
 .schedule-empty {
   color: var(--text-subtle);
   font-size: 1.125rem;
@@ -8634,9 +8734,64 @@ h2 {
   padding-top: 1rem;
 }
 
+.schedule-slot-sessions > .room-all {
+  grid-column: 1/-1;
+}
+
+.schedule-extra {
+  -webkit-box-align: baseline;
+      -ms-flex-align: baseline;
+          align-items: baseline;
+  background: var(--surface-sunken);
+  border-left: 3px solid var(--border-subtle);
+  border-radius: 0 8px 8px 0;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
+  font-size: 0.875rem;
+  gap: 0.25rem 0.75rem;
+  padding: 0.75rem 1.5rem;
+  -webkit-transition: opacity 0.3s ease;
+  transition: opacity 0.3s ease;
+}
+.schedule-extra--break {
+  background: transparent;
+  border: 1px dashed var(--border-subtle);
+  border-radius: 8px;
+}
+.schedule-extra.is-now {
+  border-color: var(--accent);
+  border-style: solid;
+}
+.schedule-extra.is-over {
+  opacity: 0.55;
+}
+
+.schedule-extra-title {
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.schedule-extra--break .schedule-extra-title {
+  color: var(--text-subtle);
+  font-weight: 400;
+}
+.innerBody .schedule-extra-title a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.15em;
+}
+.innerBody .schedule-extra-title a:hover, .innerBody .schedule-extra-title a:focus-visible {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
 .schedule.is-filtering .session-card.is-out,
-.schedule.is-filtering .schedule-slot-sessions > :not(:has(.session-card:not(.is-out))),
-.schedule.is-filtering .schedule-slot:not(:has(.session-card:not(.is-out))),
+.schedule.is-filtering .schedule-slot-sessions > :not(.room-all):not(:has(.session-card:not(.is-out))),
+.schedule.is-filtering .schedule-slot:not(:has(.session-card:not(.is-out), .schedule-extra)),
 .schedule.is-filtering .schedule-day:not(:has(.session-card:not(.is-out))) {
   display: none;
 }
@@ -8644,6 +8799,13 @@ h2 {
 @media (max-width: 768px) {
   .schedule-toolbar {
     top: 4rem;
+  }
+  .calendar-menu {
+    position: static;
+  }
+  .calendar-menu-list {
+    left: 0;
+    top: 100%;
   }
   .schedule-rooms {
     display: none;

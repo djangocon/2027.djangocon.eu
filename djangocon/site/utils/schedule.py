@@ -11,6 +11,11 @@ so the file then holds sessions with no ``start``, ``end`` or ``room``. Every
 helper here copes with that: the schedule page shows them as a list of
 featured sessions, the calendar feed just leaves them out, and the homepage
 shows a few of them.
+
+What is on the timetable without being a session is an ``Extra``. The breaks,
+registration and lightning talks come from pretalx too and sit in the same
+file; the sprints and the party are not in pretalx and are written by hand in
+``content/schedule_extras.json``.
 """
 
 import datetime as dt
@@ -21,16 +26,15 @@ from functools import cached_property
 from itertools import groupby
 
 from django.utils import timezone
+from django.utils.text import slugify
 
 from djangocon.site.utils.content import content_dir
 from djangocon.site.utils.content import load_json
+from djangocon.site.utils.event import get_event
 
 SCHEDULE_FILE = "schedule.json"
 RECORDINGS_FILE = "recordings.json"
-
-EVENT_START = dt.date(2027, 2, 17)
-EVENT_END = dt.date(2027, 2, 21)
-DOORS_OPEN = dt.time(8, 30)
+EXTRAS_FILE = "schedule_extras.json"
 
 
 @dataclass(frozen=True)
@@ -149,6 +153,55 @@ def _session(data: dict, video: str = "") -> Session:
 
 
 @dataclass(frozen=True)
+class Extra:
+    """Something on the timetable that is not a session: lunch, registration, the sprints.
+
+    ``kind`` is "break" for a pause (coffee, lunch) and "event" for something
+    to turn up to (registration, lightning talks, the party). Breaks are drawn
+    quieter and left out of the calendar feed. ``where`` is free text, for the
+    ones that are not at the venue; ``url`` links the title to a page.
+    """
+
+    title: str
+    start: dt.datetime
+    end: dt.datetime
+    kind: str = "event"
+    where: str = ""
+    url: str = ""
+
+    @property
+    def is_break(self) -> bool:
+        return self.kind == "break"
+
+    @property
+    def uid(self) -> str:
+        """Stable across fetches as long as the title and start are: the calendar feed's UID."""
+        return f"{slugify(self.title)}-{self.start.astimezone(dt.UTC):%Y%m%dT%H%M}"
+
+
+def _extra(data: dict) -> Extra:
+    return Extra(
+        title=data["title"],
+        start=_parse_datetime(data["start"]),
+        end=_parse_datetime(data["end"]),
+        kind=data.get("kind") or "event",
+        where=data.get("where", ""),
+        url=data.get("url", ""),
+    )
+
+
+def hand_written_extras() -> list[dict]:
+    """What pretalx does not hold (the sprints, the party), from ``content/schedule_extras.json``.
+
+    schedule.json is rewritten by every fetch, so these live in a file of
+    their own, like the recordings.
+    """
+    if not (content_dir() / EXTRAS_FILE).exists():
+        return []
+    return load_json(EXTRAS_FILE).get("extras", [])
+
+
+@dataclass(frozen=True)
 class Cell:
     column: int
     session: Session
@@ -156,10 +209,11 @@ class Cell:
 
 @dataclass(frozen=True)
 class Slot:
-    """Sessions that start at the same time, one per room, in room order."""
+    """What starts at the same time: sessions, one per room in room order, and extras, which span the rooms."""
 
     start: dt.datetime
     cells: tuple[Cell, ...]
+    extras: tuple[Extra, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -171,12 +225,18 @@ class Day:
     def anchor(self) -> str:
         return f"day-{self.date:%a}".lower()
 
+    @property
+    def has_sessions(self) -> bool:
+        """False for a day of extras only (the sprints): it is on the page, but gets no chip in the day menu."""
+        return any(slot.cells for slot in self.slots)
+
 
 @dataclass(frozen=True)
 class Schedule:
     sessions: tuple[Session, ...]
     rooms: tuple[str, ...]
     source: str
+    extras: tuple[Extra, ...] = ()
 
     @property
     def is_released(self) -> bool:
@@ -201,17 +261,31 @@ class Schedule:
         return tuple(sorted(timed, key=lambda s: (s.start, self._room_order.get(s.room, last), s.title)))
 
     @cached_property
+    def calendar_extras(self) -> tuple[Extra, ...]:
+        """The extras worth a calendar entry: everything but the breaks."""
+        return tuple(extra for extra in self.extras if not extra.is_break)
+
+    @cached_property
     def days(self) -> tuple[Day, ...]:
+        """The timetable: each day's sessions and extras, grouped by the time they start."""
+        rows = sorted([*self.scheduled, *self.extras], key=lambda row: row.start)
         days = []
-        for date, day_sessions in groupby(self.scheduled, key=lambda s: timezone.localtime(s.start).date()):
-            slots = tuple(
-                Slot(
-                    start=start,
-                    cells=tuple(Cell(column=self._room_order.get(s.room, 0) + 1, session=s) for s in sessions),
+        for date, day_rows in groupby(rows, key=lambda row: timezone.localtime(row.start).date()):
+            slots = []
+            for start, group in groupby(day_rows, key=lambda row: row.start):
+                starting = tuple(group)
+                slots.append(
+                    Slot(
+                        start=start,
+                        cells=tuple(
+                            Cell(column=self._room_order.get(row.room, 0) + 1, session=row)
+                            for row in starting
+                            if isinstance(row, Session)
+                        ),
+                        extras=tuple(row for row in starting if isinstance(row, Extra)),
+                    )
                 )
-                for start, sessions in groupby(day_sessions, key=lambda s: s.start)
-            )
-            days.append(Day(date=date, slots=slots))
+            days.append(Day(date=date, slots=tuple(slots)))
         return tuple(days)
 
     @cached_property
@@ -258,15 +332,17 @@ def get_schedule() -> Schedule:
     path = content_dir() / SCHEDULE_FILE
     if not path.exists():
         return EMPTY
-    key = (path, _mtime(path), _mtime(content_dir() / RECORDINGS_FILE))
+    key = (path, _mtime(path), _mtime(content_dir() / RECORDINGS_FILE), _mtime(content_dir() / EXTRAS_FILE))
     if _built is not None and _built[0] == key:
         return _built[1]
     data = load_json(SCHEDULE_FILE)
     videos = recordings()
+    extras = [_extra(item) for item in [*data.get("extras", []), *hand_written_extras()]]
     schedule = Schedule(
         sessions=tuple(_session(item, videos.get(item["code"], "")) for item in data.get("sessions", [])),
         rooms=tuple(data.get("rooms", [])),
         source=data.get("source", "featured"),
+        extras=tuple(sorted(extras, key=lambda extra: (extra.start, extra.title))),
     )
     _built = (key, schedule)
     return schedule
@@ -275,14 +351,12 @@ def get_schedule() -> Schedule:
 def event_phase(now: dt.datetime | None = None) -> str:
     """ "before", "during" or "after" the conference, in Innsbruck's time."""
     today = timezone.localdate(now or timezone.now())
-    if today < EVENT_START:
+    event = get_event()
+    if today < event.start:
         return "before"
-    if today <= EVENT_END:
+    if today <= event.end:
         return "during"
     return "after"
-
-
-SPRINTS_START = dt.date(2027, 2, 20)
 
 
 def event_day(now: dt.datetime | None = None) -> dict | None:
@@ -291,15 +365,16 @@ def event_day(now: dt.datetime | None = None) -> dict | None:
     {"number": 2, "of": 5, "date": date(2027, 2, 18), "kind": "Conference"}
     """
     today = timezone.localdate(now or timezone.now())
-    if not EVENT_START <= today <= EVENT_END:
+    event = get_event()
+    if not event.start <= today <= event.end:
         return None
     return {
-        "number": (today - EVENT_START).days + 1,
-        "of": (EVENT_END - EVENT_START).days + 1,
+        "number": (today - event.start).days + 1,
+        "of": (event.end - event.start).days + 1,
         "date": today,
-        "kind": "Sprints" if today >= SPRINTS_START else "Conference",
+        "kind": "Sprints" if today >= event.sprints_start else "Conference",
     }
 
 
 def doors_open() -> dt.datetime:
-    return timezone.make_aware(dt.datetime.combine(EVENT_START, DOORS_OPEN))
+    return get_event().doors_open_at

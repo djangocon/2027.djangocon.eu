@@ -3,7 +3,7 @@
 {% load static %}
 
 {% block title %}
-  Page not found - DjangoCon Europe 2027
+  Page not found - {{ event.name }}
 {% endblock title %}
 {% block content %}
   <div class="container-fluid content-container">
@@ -24,8 +24,7 @@
                class="pages-links">Venue</a>
           </li>
           <li>
-            <a href="https://pretix.evolutio.pt/evolutio/djceu27/"
-               class="pages-links">Tickets</a>
+            <a href="{{ event.tickets_url }}" class="pages-links">Tickets</a>
           </li>
         </ul>
         <video src="{% static 'images/other/404.mp4' %}"
