@@ -92,16 +92,18 @@
               <h2 class="screen-slide-title">Our sponsors</h2>
               <div class="screen-sponsors">
                 {% for tier, entries in tiers %}
-                  <h3 class="screen-sponsor-tier">{{ tier }}</h3>
-                  <ul class="screen-sponsor-logos">
-                    {% for sponsor in entries %}
-                      <li>
-                        <img src="{% static sponsor.logo %}"
-                             alt="{{ sponsor.name }}"
-                             {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
-                      </li>
-                    {% endfor %}
-                  </ul>
+                  <div class="screen-sponsor-group">
+                    <h3 class="screen-sponsor-tier">{{ tier }}</h3>
+                    <ul class="screen-sponsor-logos">
+                      {% for sponsor in entries %}
+                        <li>
+                          <img src="{% static sponsor.logo %}"
+                               alt="{{ sponsor.name }}"
+                               {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  </div>
                 {% endfor %}
               </div>
             </section>
@@ -170,7 +172,9 @@
               {% endfor %}
             </ul>
           {% endfor %}
-          <p class="screen-options-note">Each choice is kept in the address: bookmark it for this display.</p>
+          <p class="screen-options-note">
+            Each choice is kept in the address: bookmark it for this display. The layout follows the display: turn it upright for the vertical one.
+          </p>
         </div>
       </div>
     </div>

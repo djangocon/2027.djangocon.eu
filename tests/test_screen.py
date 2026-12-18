@@ -188,6 +188,7 @@ class TestScreen:
         html = client.get("/screen/").content.decode()
         assert 'data-screen-slide="sponsors"' in html
         assert 'alt="Django Software Foundation"' in html
+        assert html.count('class="screen-sponsor-group"') == html.count('class="screen-sponsor-tier"') > 0
 
     def test_shows_the_venue_facts_the_app_shows(self, client: Client, venue):
         html = client.get("/screen/").content.decode()
