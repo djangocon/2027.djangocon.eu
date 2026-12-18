@@ -35,3 +35,12 @@ def test_is_named_as_in_the_menu(client: Client):
 
 def test_is_in_llms_txt(client: Client):
     assert "/sponsors/sponsors/)" in client.get("/llms.txt").content.decode()
+
+
+def test_description_ends_with_its_link(client: Client):
+    html = client.get("/sponsors/sponsors/").content.decode()
+    for entries in get_sponsors().values():
+        for sponsor in entries:
+            if link := sponsor.get("description_link"):
+                assert f'href="{link["url"]}"' in html
+                assert link["text"] in html

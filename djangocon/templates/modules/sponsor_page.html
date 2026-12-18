@@ -26,7 +26,16 @@
                      {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
               {% endif %}
             </a>
-            {% if sponsor.description %}<p class="sponsor-description">{{ sponsor.description }}</p>{% endif %}
+            {% if sponsor.description %}
+              <p class="sponsor-description">
+                {{ sponsor.description }}
+                {% if sponsor.description_link %}
+                  <a href="{{ sponsor.description_link.url }}"
+                     target="_blank"
+                     rel="noopener">{{ sponsor.description_link.text }}</a>
+                {% endif %}
+              </p>
+            {% endif %}
           </div>
         {% endfor %}
       </div>
