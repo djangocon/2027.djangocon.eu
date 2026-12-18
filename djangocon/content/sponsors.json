@@ -49,6 +49,16 @@
       "height": 57,
       "size_class": "logo-normal",
       "filter": false
+    },
+    {
+      "name": "JetBrains",
+      "url": "https://www.jetbrains.com",
+      "logo": "images/sponsors/jetbrains.svg",
+      "logo_dark": "images/sponsors/jetbrains-mono-white.svg",
+      "width": 298,
+      "height": 64,
+      "size_class": "logo-normal",
+      "filter": false
     }
   ],
   "Grants": [
@@ -105,20 +115,5 @@
       "size_class": "logo-normal",
       "filter": false
     }
-  ],
-  "_disabled": {
-    "_comment": "Sponsors ready but not shown yet: move an entry into its tier above to publish it. Any key starting with '_' is ignored by the site.",
-    "JetBrains (tier to be confirmed)": [
-      {
-        "name": "JetBrains",
-        "url": "https://www.jetbrains.com",
-        "logo": "images/sponsors/jetbrains.svg",
-        "logo_dark": "images/sponsors/jetbrains-mono-white.svg",
-        "width": 298,
-        "height": 64,
-        "size_class": "logo-normal",
-        "filter": false
-      }
-    ]
-  }
+  ]
 }
