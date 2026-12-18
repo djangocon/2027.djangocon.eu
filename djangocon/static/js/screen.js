@@ -94,10 +94,9 @@
     node.classList.toggle('screen-card--keynote', row.type === 'Keynote');
     node.classList.toggle('screen-card--wide', !isSession(row));
     const head = el('p', 'screen-card-head');
-    head.append(
-      el('span', 'screen-card-type', kindLabel(row)),
-      el('span', 'screen-card-time', `${time(row.startAt)}–${time(row.endAt)}`),
-    );
+    head.append(el('span', 'screen-card-type', kindLabel(row)));
+    if (isSession(row)) head.append(el('span', 'screen-card-room', row.room));
+    head.append(el('span', 'screen-card-time', `${time(row.startAt)}–${time(row.endAt)}`));
     node.append(head, el('h3', 'screen-card-title', row.title));
     const detail = row.speakers || row.where;
     if (detail) node.append(el('p', 'screen-card-detail', detail));
@@ -105,6 +104,8 @@
   };
 
   const MAX_UPCOMING = 4;
+  const MAX_UPCOMING_UPRIGHT = 7;
+  const upright = window.matchMedia('(orientation: portrait)');
   const programme = document.querySelector('.screen-programme');
   const list = document.querySelector('[data-screen-slots]');
   const done = document.querySelector('[data-screen-done]');
@@ -115,6 +116,7 @@
 
   const pick = (now) => {
     const live = rows.filter((row) => isLive(row, now));
+    const most = upright.matches ? MAX_UPCOMING_UPRIGHT : MAX_UPCOMING;
     const upcoming = [];
     rows
       .filter((row) => row.startAt > now)
@@ -124,7 +126,7 @@
           last.rows.push(row);
           return false;
         }
-        if (upcoming.length === MAX_UPCOMING) return true;
+        if (upcoming.length === most) return true;
         upcoming.push({ startAt: row.startAt, rows: [row] });
         return false;
       });
@@ -144,10 +146,10 @@
     if (day) head.append(el('span', 'screen-slot-day', day));
     head.append(el('span', 'screen-slot-time', label));
     const cards = el('div', 'screen-slot-cards');
-    items.filter(isSession).forEach((row) => {
+    const inRoomOrder = (a, b) => rooms.indexOf(a.room) - rooms.indexOf(b.room);
+    [...items.filter(isSession)].sort(inRoomOrder).forEach((row) => {
       const item = card(row, now);
-      item.style.gridColumn = String(rooms.indexOf(row.room) + 1);
-      item.style.gridRow = '1';
+      item.style.setProperty('--room', String(rooms.indexOf(row.room) + 1));
       cards.append(item);
     });
     items

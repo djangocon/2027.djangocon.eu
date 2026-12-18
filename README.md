@@ -80,6 +80,10 @@ everything else across the rooms, all as the same kind of card), and a panel
 that rotates between a QR code to the schedule, the sponsors and, once there is
 a link, a QR code to sign up for a lightning talk.
 
+A display turned upright gets its own layout without being asked: the rooms
+stacked in one list, each card naming its room, and the QR codes and sponsors
+in a band under it.
+
 Flags in the address change how it behaves: `?room=main-hall` keeps one room,
 for a screen at its door, and `?theme=light` suits a bright room (dark is the
 default). Move the mouse and an icon appears in the bottom left corner; point
