@@ -21,6 +21,8 @@ from typing import TYPE_CHECKING
 from django.conf import settings
 from django.utils import timezone
 
+from djangocon.site.utils.event import get_event
+
 if TYPE_CHECKING:
     from PIL import ImageDraw
     from PIL import ImageFont
@@ -171,7 +173,7 @@ def draw_card(session: Session, out: Path) -> None:
 
     draw = ImageDraw.Draw(card)
 
-    draw_text(draw, (MARGIN, MARGIN + 30), "DJANGOCON EUROPE 2027", (ANTON, 38), ACCENT)
+    draw_text(draw, (MARGIN, MARGIN + 30), get_event().name.upper(), (ANTON, 38), ACCENT)
     if session.type:
         label = session.type.upper()
         width = text_width(label, LATO_BOLD, 22)
@@ -205,7 +207,7 @@ def draw_card(session: Session, out: Path) -> None:
     draw_text(draw, (x, y), name_lines[0], (LATO_BOLD, name_size), PAPER)
 
     draw_text(draw, (MARGIN, y + 48), _when(session), (LATO, 26), MUTED)
-    domain = "2027.djangocon.eu"
+    domain = get_event().domain
     draw_text(draw, (WIDTH - MARGIN - text_width(domain, LATO_BOLD, 26), HEIGHT - 44), domain, (LATO_BOLD, 26), PAPER)
 
     out.parent.mkdir(parents=True, exist_ok=True)

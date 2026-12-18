@@ -1,11 +1,11 @@
 {% autoescape off %}# {{ event.name }}
 
-> {{ event.description }}
+> {{ summary }}
 
 - Dates: {{ event.dates }}
-- Venue: {{ event.venue }}
+- Venue: {{ event.venue.address }}
 - Website: {{ home_url }}
-- Tickets: {{ tickets_url }}
+- Tickets: {{ event.tickets_url }}
 {% for section in sections %}
 ## {{ section.title }}
 

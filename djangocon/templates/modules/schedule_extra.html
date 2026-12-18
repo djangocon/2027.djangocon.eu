@@ -1,0 +1,16 @@
+<div class="schedule-extra{% if extra.is_break %} schedule-extra--break{% endif %}"
+     data-start="{{ extra.start.isoformat }}"
+     data-end="{{ extra.end.isoformat }}">
+  <span class="schedule-extra-title">
+    {% if extra.url %}
+      <a href="{{ extra.url }}">{{ extra.title }}</a>
+    {% else %}
+      {{ extra.title }}
+    {% endif %}
+  </span>
+  <span class="session-when">
+    <time datetime="{{ extra.start.isoformat }}">{{ extra.start|date:"H:i" }}</time>–<time datetime="{{ extra.end.isoformat }}">{{ extra.end|date:"H:i" }}</time>
+    {% if extra.where %}· {{ extra.where }}{% endif %}
+  </span>
+  <span class="session-live" hidden>On now</span>
+</div>

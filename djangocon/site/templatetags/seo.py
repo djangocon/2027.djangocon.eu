@@ -5,12 +5,10 @@ Built here rather than written out in a template: djLint's formatter treats a
 json.dumps gets the escaping right for free.
 
 Every value is repeated from somewhere a visitor can read it, and Google
-drops markup that disagrees with the page, so keep them in step:
-
-    dates      content/home/dates.md (main conference + sprints)
-    location   content/information/venue/0_venue.md
-    low price  the cheapest "from" price in templates/modules/home_tickets.html
-    tickets    the Pretix link used across the site
+drops markup that disagrees with the page. The name, dates, venue, ticket
+link and lowest price all come from content/event.json, which the pages read
+too; the dates and the venue are also written out in content/home/dates.md
+and content/information/venue/0_venue.md, so keep those in step.
 
 Online tickets are sold too, hence MixedEventAttendanceMode and a
 VirtualLocation next to the venue.
@@ -24,58 +22,78 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from djangocon.site.utils.content import get_navigation
+from djangocon.site.utils.event import get_event
 
 register = template.Library()
 
-SITE = "https://2027.djangocon.eu"
-TICKETS_URL = "https://pretix.evolutio.pt/evolutio/djceu27/"
 
-EVENT_ID = f"{SITE}/#event"
-ORGANIZATION_ID = f"{SITE}/#organization"
-WEBSITE_ID = f"{SITE}/#website"
+def _site() -> str:
+    return get_event().site
 
-LOCATION = [
-    {
-        "@type": "Place",
-        "name": "SoWi University Innsbruck",
-        "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "Universitätsstrasse 15",
-            "postalCode": "6020",
-            "addressLocality": "Innsbruck",
-            "addressRegion": "Tyrol",
-            "addressCountry": "AT",
+
+def event_id() -> str:
+    return f"{_site()}/#event"
+
+
+def organization_id() -> str:
+    return f"{_site()}/#organization"
+
+
+def website_id() -> str:
+    return f"{_site()}/#website"
+
+
+def event_description() -> str:
+    venue = get_event().venue
+    return (
+        "The official Django conference in Europe - run by the community for the community. "
+        f"Three days of talks and two days of sprints in {venue.city}, {venue.country}."
+    )
+
+
+def location() -> list[dict]:
+    venue = get_event().venue
+    return [
+        {
+            "@type": "Place",
+            "name": venue.name,
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": venue.street,
+                "postalCode": venue.postal_code,
+                "addressLocality": venue.city,
+                "addressRegion": venue.region,
+                "addressCountry": venue.country_code,
+            },
+            "geo": {"@type": "GeoCoordinates", "latitude": venue.latitude, "longitude": venue.longitude},
         },
-        "geo": {"@type": "GeoCoordinates", "latitude": 47.26986, "longitude": 11.398466},
-    },
-    {"@type": "VirtualLocation", "url": f"{SITE}/"},
-]
+        {"@type": "VirtualLocation", "url": f"{_site()}/"},
+    ]
 
 
 def home_graph() -> list[dict]:
     """The Event, and the Organization and WebSite it belongs to."""
-    organization = ORGANIZATION_ID
+    event = get_event()
+    site = event.site
+    organization = organization_id()
     return [
         {
             "@type": "Event",
-            "@id": EVENT_ID,
-            "name": "DjangoCon Europe 2027",
-            "description": (
-                "The official Django conference in Europe - run by the community for the community. "
-                "Three days of talks and two days of sprints in Innsbruck, Austria."
-            ),
-            "url": f"{SITE}/",
-            "image": SITE + static("images/other/opengraph.jpg"),
-            "startDate": "2027-02-17",
-            "endDate": "2027-02-21",
+            "@id": event_id(),
+            "name": event.name,
+            "description": event_description(),
+            "url": f"{site}/",
+            "image": site + static("images/other/opengraph.jpg"),
+            "startDate": event.start.isoformat(),
+            "endDate": event.end.isoformat(),
             "eventStatus": "https://schema.org/EventScheduled",
             "eventAttendanceMode": "https://schema.org/MixedEventAttendanceMode",
             "inLanguage": "en",
-            "location": LOCATION,
+            "location": location(),
             "offers": {
                 "@type": "AggregateOffer",
-                "url": TICKETS_URL,
-                "lowPrice": "79",
+                "url": event.tickets_url,
+                "lowPrice": str(event.low_price),
                 "priceCurrency": "EUR",
                 "availability": "https://schema.org/InStock",
             },
@@ -85,15 +103,15 @@ def home_graph() -> list[dict]:
             "@type": "Organization",
             "@id": organization,
             "name": "DjangoCon Europe",
-            "url": f"{SITE}/",
-            "logo": SITE + static("images/favicons/android-chrome-512x512.png"),
+            "url": f"{site}/",
+            "logo": site + static("images/favicons/android-chrome-512x512.png"),
             "sameAs": list(get_navigation().get("social_media", {}).values()),
         },
         {
             "@type": "WebSite",
-            "@id": WEBSITE_ID,
-            "name": "DjangoCon Europe 2027",
-            "url": f"{SITE}/",
+            "@id": website_id(),
+            "name": event.name,
+            "url": f"{site}/",
             "publisher": {"@id": organization},
         },
     ]
@@ -115,15 +133,15 @@ def session_event(session, url: str) -> dict:
         "name": session.title,
         "description": _abstract(session),
         "url": url,
-        "image": SITE + static(session.card),
+        "image": _site() + static(session.card),
         "startDate": session.start.isoformat(),
         "endDate": session.end.isoformat(),
         "eventStatus": "https://schema.org/EventScheduled",
         "eventAttendanceMode": "https://schema.org/MixedEventAttendanceMode",
         "inLanguage": "en",
-        "location": LOCATION,
-        "superEvent": {"@id": EVENT_ID},
-        "organizer": {"@id": ORGANIZATION_ID},
+        "location": location(),
+        "superEvent": {"@id": event_id()},
+        "organizer": {"@id": organization_id()},
     }
     if session.speakers:
         event["performer"] = _people(session)
@@ -146,7 +164,7 @@ def video_object(session, url: str) -> dict:
         "embedUrl": f"https://www.youtube-nocookie.com/embed/{session.video}",
         "url": url,
         "inLanguage": "en",
-        "recordedAt": {"@id": f"{url}#session" if session.is_scheduled else EVENT_ID},
+        "recordedAt": {"@id": f"{url}#session" if session.is_scheduled else event_id()},
     }
     if session.is_scheduled:
         video["uploadDate"] = session.start.isoformat()
@@ -163,7 +181,8 @@ def page_graph(context) -> list[dict]:
     description are the ones in the title and meta description tags.
     """
     path = context["request"].path
-    url = SITE + path
+    site = _site()
+    url = site + path
     name = context["menu"]
     session = context.get("session")
     image = context.get("og_image") or "images/other/opengraph.jpg"
@@ -177,12 +196,12 @@ def page_graph(context) -> list[dict]:
         "@type": "WebPage",
         "@id": f"{url}#webpage",
         "url": url,
-        "name": f"{name} - DjangoCon Europe 2027",
+        "name": f"{name} - {get_event().name}",
         "description": context.get("description") or context.get("site_description", ""),
         "inLanguage": "en",
-        "isPartOf": {"@id": WEBSITE_ID},
-        "about": {"@id": EVENT_ID},
-        "primaryImageOfPage": SITE + static(image),
+        "isPartOf": {"@id": website_id()},
+        "about": {"@id": event_id()},
+        "primaryImageOfPage": site + static(image),
         "breadcrumb": {"@id": f"{url}#breadcrumb"},
     }
     graph = [
@@ -191,7 +210,7 @@ def page_graph(context) -> list[dict]:
             "@type": "BreadcrumbList",
             "@id": f"{url}#breadcrumb",
             "itemListElement": [
-                {"@type": "ListItem", "position": position, "name": label, "item": SITE + href}
+                {"@type": "ListItem", "position": position, "name": label, "item": site + href}
                 for position, (label, href) in enumerate(trail, start=1)
             ],
         },

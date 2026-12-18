@@ -4,23 +4,27 @@ from django.conf import settings
 from django.utils import timezone
 
 from djangocon.site.utils.content import get_navigation
+from djangocon.site.utils.event import get_event
 from djangocon.site.utils.schedule import event_phase
 from djangocon.site.utils.version import deployed_commit
-
-SITE_DESCRIPTION = (
-    "The official Django conference in Europe - run by the community for the community. "
-    "Innsbruck, Austria, 17-21 February 2027."
-)
 
 
 def links(request):
     """Expose the nav and social links from content/navigation.json to every template.
 
-    The site-wide description rides along: it is the fallback for pages that do
-    not pass their own, and error pages render without a view's context. So
-    does the deployed commit, which the footer shows.
+    The edition's facts from content/event.json ride along as ``event`` (name,
+    site address, dates, venue, tickets), and with them the site-wide
+    description: it is the fallback for pages that do not pass their own, and
+    error pages render without a view's context. So does the deployed commit,
+    which the footer shows.
     """
-    return {**get_navigation(), "site_description": SITE_DESCRIPTION, "deployed_commit": deployed_commit()}
+    event = get_event()
+    return {
+        **get_navigation(),
+        "event": event,
+        "site_description": event.description,
+        "deployed_commit": deployed_commit(),
+    }
 
 
 def analytics(request):

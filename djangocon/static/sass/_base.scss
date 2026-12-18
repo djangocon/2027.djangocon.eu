@@ -36,3 +36,37 @@ body {
   margin: 0;
   padding: 0;
 }
+
+.skip-link {
+  background: var(--ink);
+  border-radius: 0 0 $radius-sm 0;
+  color: var(--paper);
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  left: 0;
+  padding: $space-xs $space-sm;
+  position: fixed;
+  text-decoration: none;
+  top: 0;
+  transform: translateY(-100%);
+  z-index: 1100;
+
+  &:focus {
+    color: var(--paper);
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    transform: none;
+  }
+}
+
+#main {
+  scroll-margin-top: 7.125rem;
+
+  &:focus {
+    outline: none;
+  }
+
+  @media (max-width: $bp-md) {
+    scroll-margin-top: 4rem;
+  }
+}

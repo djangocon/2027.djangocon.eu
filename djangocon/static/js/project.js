@@ -286,7 +286,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!buttons.length) return;
   const schedule = document.querySelector('[data-schedule]');
   const filter = document.querySelector('[data-filter-mine]');
-  const calendar = document.querySelector('[data-calendar]');
+  const calendars = [...document.querySelectorAll('[data-calendar]')].map((link) => ({
+    link,
+    base: link.getAttribute('href'),
+  }));
+  const calendarScope = document.querySelector('[data-calendar-scope]');
   const empty = document.querySelector('[data-mine-empty]');
   const noMatch = document.querySelector('[data-filter-empty]');
   const typeButtons = [...document.querySelectorAll('[data-filter-type]')];
@@ -319,10 +323,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-star-count]').forEach((el) => {
       el.textContent = String(mine.length);
     });
-    if (calendar) {
-      const onlyMine = state.mine && mine.length > 0;
-      calendar.href = onlyMine ? `${calendar.pathname}?talks=${encodeURIComponent(mine.join(','))}` : calendar.pathname;
-      calendar.title = onlyMine ? 'The sessions in my schedule' : 'Every session';
+    const onlyMine = state.mine && mine.length > 0;
+    const picks = onlyMine ? `?talks=${encodeURIComponent(mine.join(','))}` : '';
+    calendars.forEach(({ link, base }) => {
+      link.href = base + picks;
+    });
+    if (calendarScope) {
+      calendarScope.textContent = onlyMine ? `Only the ${mine.length} in my schedule` : 'Every session';
     }
     applyFilters();
   };
@@ -364,45 +371,71 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-  const timed = [...document.querySelectorAll('[data-start][data-end]')];
+  const menu = document.querySelector('[data-calendar-menu]');
+  if (!menu) return;
+  const close = (refocus) => {
+    if (!menu.open) return;
+    menu.open = false;
+    if (refocus) menu.querySelector('summary').focus();
+  };
+  document.addEventListener('click', (event) => {
+    if (!menu.contains(event.target) || event.target.closest('a')) close(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close(menu.contains(document.activeElement));
+  });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const timed = [...document.querySelectorAll('[data-start][data-end]')].map((el) => ({
+    el,
+    start: Date.parse(el.getAttribute('data-start')),
+    end: Date.parse(el.getAttribute('data-end')),
+  }));
   if (!timed.length) return;
   const jump = document.querySelector('[data-jump-now]');
   const DAY = 86400000;
+  const first = Math.min(...timed.map((row) => row.start));
+  const last = Math.max(...timed.map((row) => row.end));
 
+  const navigation = performance.getEntriesByType('navigation')[0];
   let jumpOnLoad =
-    document.documentElement.classList.contains('is-companion') &&
-    !window.location.hash;
+    document.documentElement.dataset.phase === 'during' &&
+    !window.location.hash &&
+    !(navigation && navigation.type === 'back_forward');
+
+  const target = (now) => {
+    const shown = timed.filter((row) => row.el.getClientRects().length > 0);
+    const live = shown.filter((row) => row.start <= now && now < row.end);
+    const pool = live.length ? live : shown.filter((row) => row.start > now);
+    if (!pool.length) return null;
+    const starts = pool.map((row) => row.start);
+    const pick = live.length ? Math.max(...starts) : Math.min(...starts);
+    return pool.find((row) => row.start === pick).el;
+  };
 
   const update = () => {
     const now = djcClock();
-    let current = null;
-    let upcoming = null;
-    timed.forEach((el) => {
-      const start = Date.parse(el.getAttribute('data-start'));
-      const end = Date.parse(el.getAttribute('data-end'));
+    timed.forEach(({ el, start, end }) => {
       const live = start <= now && now < end;
       el.classList.toggle('is-now', live);
       el.classList.toggle('is-over', now >= end);
       const badge = el.querySelector('.session-live');
       if (badge) badge.hidden = !live;
-      if (live && !current) current = el;
-      if (start > now && (!upcoming || start < upcoming.start)) {
-        upcoming = { el, start };
-      }
     });
-    if (jump) {
-      const target = current || (upcoming && upcoming.el);
-
-      const first = Date.parse(timed[0].getAttribute('data-start'));
-      const last = Date.parse(timed[timed.length - 1].getAttribute('data-end'));
-      jump.hidden = !target || now < first - DAY || now > last;
-      jump.onclick = () => {
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      };
-      if (jumpOnLoad && !jump.hidden) target.scrollIntoView({ block: 'center' });
-      jumpOnLoad = false;
-    }
+    if (!jump) return;
+    const el = target(now);
+    jump.hidden = !el || now < first - DAY || now > last;
+    if (jumpOnLoad && !jump.hidden) el.scrollIntoView({ block: 'center' });
+    jumpOnLoad = false;
   };
+
+  if (jump) {
+    jump.addEventListener('click', () => {
+      const el = target(djcClock());
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
 
   update();
   setInterval(update, 30000);
@@ -627,6 +660,7 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', () => {
   const root = document.querySelector('[data-badge]');
   if (!root) return;
+  const facts = root.dataset;
   const canvas = root.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const form = {
@@ -680,7 +714,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = ACCENT;
     ctx.font = '38px Anton, sans-serif';
-    ctx.fillText('DJANGOCON EUROPE 2027', M, M + 30);
+    ctx.fillText(facts.eventName.toUpperCase(), M, M + 30);
 
     let y = square ? 330 : 230;
     if (photo) {
@@ -713,22 +747,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     ctx.fillStyle = MUTED;
     ctx.font = '30px Lato, sans-serif';
-    ctx.fillText('Innsbruck · 17–21 February 2027', M, y + (name ? 136 : 80));
+    ctx.fillText(facts.eventWhen, M, y + (name ? 136 : 80));
 
     ctx.fillStyle = PAPER;
     ctx.font = '700 28px Lato, sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText('#DjangoConEurope · 2027.djangocon.eu', W - M, H - 44);
+    ctx.fillText(`#DjangoConEurope · ${facts.eventDomain}`, W - M, H - 44);
     ctx.textAlign = 'left';
   };
 
-  const filename = () => {
-    const slug = form.name.value
+  const slugify = (text) =>
+    text
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
-    return `djangocon-europe-2027${slug ? `-${slug}` : ''}.png`;
+
+  const filename = () => {
+    const slug = slugify(form.name.value);
+    return `${slugify(facts.eventName)}${slug ? `-${slug}` : ''}.png`;
   };
 
   root.querySelector('[data-badge-download]').addEventListener('click', () => {
@@ -748,7 +785,7 @@ document.addEventListener('DOMContentLoaded', () => {
         navigator
           .share({
             files: [file],
-            text: 'See you at #DjangoConEurope 2027 in Innsbruck! https://2027.djangocon.eu/',
+            text: facts.eventShare,
           })
           .catch(() => {});
       });

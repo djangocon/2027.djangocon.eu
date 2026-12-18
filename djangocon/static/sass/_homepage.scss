@@ -628,6 +628,10 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 
+  :root[data-theme='dark'] & {
+    color: var(--accent-light);
+  }
+
   &::before {
     content: '◀◀';
     margin-right: 0.5em;

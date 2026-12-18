@@ -11,8 +11,10 @@
         <div class="schedule-toolbar">
           {% if schedule.is_released %}
             <nav class="schedule-days" aria-label="Days">
-              {% for day in schedule.days %}<a href="#{{ day.anchor }}"
-                                               class="chip">{{ day.date|date:"D j" }}</a>{% endfor %}
+              {% for day in schedule.days %}
+                {% if day.has_sessions %}<a href="#{{ day.anchor }}"
+                                            class="chip">{{ day.date|date:"D j" }}</a>{% endif %}
+              {% endfor %}
             </nav>
           {% endif %}
           {% if schedule.types|length > 1 %}
@@ -37,11 +39,21 @@
             </button>
             {% if schedule.is_released %}
               <button type="button" class="chip" data-jump-now hidden>Now</button>
-              <a class="chip"
-                 href="{% url 'schedule_ics' %}"
-                 title="Every session"
-                 data-calendar
-                 download>Add to calendar</a>
+              <details class="calendar-menu" data-calendar-menu>
+                <summary class="chip">Add to calendar</summary>
+                <div class="calendar-menu-list">
+                  <a href="webcal://{{ request.get_host }}{% url 'schedule_ics' %}"
+                     data-calendar>
+                    <strong>Subscribe</strong>
+                    <span>Follows room and time changes</span>
+                  </a>
+                  <a href="{% url 'schedule_ics' %}" data-calendar download>
+                    <strong>Download .ics</strong>
+                    <span>A copy as it is now</span>
+                  </a>
+                  <p class="calendar-menu-scope" data-calendar-scope>Every session</p>
+                </div>
+              </details>
             {% endif %}
           </div>
         </div>
@@ -62,6 +74,9 @@
                   <time class="schedule-slot-time"
                         datetime="{{ slot.start.isoformat }}">{{ slot.start|date:"H:i" }}</time>
                   <div class="schedule-slot-sessions rooms-{{ schedule.rooms|length }}">
+                    {% for extra in slot.extras %}
+                      <div class="room-all">{% include "modules/schedule_extra.html" %}</div>
+                    {% endfor %}
                     {% for cell in slot.cells %}
                       <div class="room-{{ cell.column }}">
                         {% include "modules/session_card.html" with session=cell.session show_room=True %}

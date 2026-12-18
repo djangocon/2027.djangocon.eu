@@ -53,6 +53,19 @@ the timetable, only the featured sessions are public, and `/talks/schedule/`
 lists them; afterwards it becomes a timetable by day and room, with
 `/talks/<code>/` pages, stars ("My schedule", kept in the visitor's browser) and
 an `.ics` feed at `/talks/schedule.ics` (`?talks=CODE,CODE` for one person's picks).
+The schedule page offers the feed two ways: "Subscribe" (a `webcal://` link, so
+the visitor's calendar follows room and time changes) and a one-off download.
+
+Breaks, registration and lightning talks are edited in pretalx as well (as
+breaks in its schedule editor) and fetched with the sessions, from the pretalx
+REST API's `slots/` endpoint, which needs no token for a published schedule.
+What pretalx does not hold, such as the sprints and the party, goes in
+`djangocon/content/schedule_extras.json` by hand; the file's first lines explain
+the fields. Both show on the timetable across the rooms, and stay there while a
+filter is on. The calendar feed carries all of them except the breaks.
+
+During the conference the schedule page opens scrolled to what is on, unless the
+link names a day (`#day-thu`) or the visitor came back to the page with Back.
 
 The home page hero changes with the date: countdown before, "on now" during,
 recordings and photos after (links in `content/home/hero.md`). With `DEBUG`
@@ -145,8 +158,15 @@ paragraph that is at least 50 characters long. To write it yourself, add
 `description:` (160 characters at most) to the metadata of the page's first
 file.
 
+**The edition's facts** (name, site address, dates, venue, ticket link and the
+ticket cards with their prices) live in `djangocon/content/event.json`. Page
+titles, share tags, the schema.org markup, the calendar feed, `llms.txt`, the
+countdown and the conference-week home page all read them from there. Text
+written in the Markdown pages does not: when a fact changes, search
+`djangocon/content/` for the old value too.
+
 Some layouts carry their own copy in the template rather than in the `.md`
-(`home_about`, `home_tickets`, `home_dates`, `past_edition`, `credits`); edit
+(`home_about`, `home_dates`, `past_edition`, `credits`); edit
 those under `djangocon/templates/modules/`.
 
 **Images** go under `djangocon/static/images/` and are referenced as

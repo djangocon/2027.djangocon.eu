@@ -16,28 +16,27 @@
     <title>
       {% block title %}
         {% if menu == "Home" %}
-          DjangoCon Europe 2027 - Innsbruck, 17-21 February
+          {{ event.name }} - {{ event.venue.city }}, {{ event.days_ascii }}
         {% else %}
-          {{ menu }} - DjangoCon Europe 2027
+          {{ menu }} - {{ event.name }}
         {% endif %}
       {% endblock title %}
     </title>
     <meta name="description"
           content="{{ description|default:site_description }}" />
-    <link rel="canonical" href="https://2027.djangocon.eu{{ request.path }}" />
+    <link rel="canonical" href="{{ event.site }}{{ request.path }}" />
     <meta name="google-site-verification"
           content="uiI76vHBbpi49tt35izGgwiLvlMTHgM8OKQsM-N2feQ" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="DjangoCon Europe 2027" />
+    <meta property="og:site_name" content="{{ event.name }}" />
     <meta property="og:title"
-          content="{% if menu and menu != "Home" %}{{ menu }} - {% endif %}DjangoCon Europe 2027" />
+          content="{% if menu and menu != "Home" %}{{ menu }} - {% endif %}{{ event.name }}" />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:description"
           content="{{ description|default:site_description }}" />
-    <meta property="og:url"
-          content="https://2027.djangocon.eu{{ request.path }}" />
+    <meta property="og:url" content="{{ event.site }}{{ request.path }}" />
     <meta property="og:image"
-          content="https://2027.djangocon.eu{% if og_image %}{% static og_image %}{% else %}{% static 'images/other/opengraph.jpg' %}{% endif %}" />
+          content="{{ event.site }}{% if og_image %}{% static og_image %}{% else %}{% static 'images/other/opengraph.jpg' %}{% endif %}" />
     <meta property="og:image:type"
           content="{{ og_image_type|default:'image/jpeg' }}" />
     <meta property="og:image:width" content="1200" />
@@ -99,12 +98,13 @@
     {% endblock javascript %}
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     {% if menu and menu != "Home" and not own_h1 %}<h1 class="visually-hidden">{{ menu }}</h1>{% endif %}
     {% include "modules/header.html" %}
-    <div class="innerBody">
+    <main class="innerBody" id="main" tabindex="-1">
       {% block content %}
       {% endblock content %}
-    </div>
+    </main>
     {% block modal %}
     {% endblock modal %}
     {% block inline_javascript %}
