@@ -151,14 +151,16 @@ def schedule_ics(request):
 def screen(request):
     """/screen/, for a TV at the venue: what is on now and next in each room, and a few things to know.
 
-    ``?room=main-hall`` keeps one room, for a screen at its door. The page is
-    not linked from anywhere and asks not to be indexed: it is of no use on a
-    phone. The Wi-Fi, the Code of Conduct contact and the lightning talk
-    sign-up link are the ones the installed app shows, from
+    ``?room=main-hall`` keeps one room, for a screen at its door, and
+    ``?theme=light`` suits a bright room; the icon in the page's corner lists
+    both. The page is not linked from anywhere and asks not to be indexed: it
+    is of no use on a phone. The Wi-Fi, the Code of Conduct contact and the
+    lightning talk sign-up link are the ones the installed app shows, from
     content/home/companion.md.
     """
     schedule = get_schedule()
     rooms = schedule.rooms
+    options = screen_data.options(request.path, request.GET, rooms, preview=settings.DEBUG)
     wanted = request.GET.get("room", "")
     if wanted:
         rooms = tuple(room for room in rooms if slugify(room) == slugify(wanted))
@@ -170,6 +172,8 @@ def screen(request):
         "pages/screen.html",
         {
             "rooms": rooms,
+            "theme": screen_data.theme(request.GET),
+            "options": options,
             "rows": screen_data.rows(schedule, rooms),
             "sponsor_slides": screen_data.sponsor_slides(get_sponsors()),
             "onsite": render_markdown_file(files["companion"])["meta"] if "companion" in files else {},

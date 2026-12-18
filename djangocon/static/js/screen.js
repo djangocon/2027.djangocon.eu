@@ -259,6 +259,17 @@
   refresh();
   setInterval(refresh, REFRESH_SECONDS * 1000);
 
+  const POINTER_SECONDS = 4;
+  let pointing = 0;
+  const point = () => {
+    body.classList.add('is-pointing');
+    clearTimeout(pointing);
+    pointing = setTimeout(() => body.classList.remove('is-pointing'), POINTER_SECONDS * 1000);
+  };
+  ['pointermove', 'pointerdown', 'keydown'].forEach((type) =>
+    window.addEventListener(type, point),
+  );
+
   const stayAwake = () => {
     if ('wakeLock' in navigator && document.visibilityState === 'visible') {
       navigator.wakeLock.request('screen').catch(() => {});
