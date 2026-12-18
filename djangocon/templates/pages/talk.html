@@ -86,24 +86,7 @@
           <div class="share-buttons"
                data-share-url="{{ share_url }}"
                data-share-text="{{ share_text }}">
-            <button type="button" class="chip" data-share-native hidden>Share...</button>
-            <a class="chip"
-               target="_blank"
-               rel="noopener"
-               href="https://bsky.app/intent/compose?text={{ share_text|urlencode }}%20{{ share_url|urlencode }}">Bluesky</a>
-            <a class="chip"
-               target="_blank"
-               rel="noopener"
-               href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url|urlencode }}">LinkedIn</a>
-            <a class="chip"
-               target="_blank"
-               rel="noopener"
-               href="https://toot.kytta.dev/?text={{ share_text|urlencode }}%20{{ share_url|urlencode }}">Mastodon</a>
-            <a class="chip"
-               target="_blank"
-               rel="noopener"
-               href="https://twitter.com/intent/tweet?text={{ share_text|urlencode }}&amp;url={{ share_url|urlencode }}">X</a>
-            <button type="button" class="chip" data-copy-link hidden>Copy link</button>
+            {% include "modules/share_links.html" %}
             <a class="chip"
                href="{% static session.card %}"
                download="djangocon-europe-2027-{{ session.code }}.png">Download image</a>
@@ -140,9 +123,9 @@
               {% endif %}
               <div>
                 <h3 class="speaker-name">
-                  <a href="{% url 'subpage' 'talks' 'speakers' %}#{{ speaker.name|slugify }}">{{ speaker.name }}</a>
+                  <a href="{% speaker_url speaker %}">{{ speaker.name }}</a>
                 </h3>
-                {% if speaker.biography %}{{ speaker.biography|linebreaks }}{% endif %}
+                {% if speaker.biography %}{{ speaker.biography|pretalx_markdown }}{% endif %}
               </div>
             </div>
           {% endfor %}

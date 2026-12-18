@@ -265,10 +265,29 @@ class TestStructuredData:
         assert talk["name"] == "Key"
         assert talk["startDate"] == "2027-02-17T09:00:00+01:00"
         assert talk["superEvent"] == {"@id": "https://2027.djangocon.eu/#event"}
-        assert [person["name"] for person in talk["performer"]] == ["Speaker KEY001"]
+        assert talk["performer"] == [
+            {
+                "@type": "Person",
+                "name": "Speaker KEY001",
+                "@id": "https://2027.djangocon.eu/talks/speakers/speaker-key001/#person",
+                "url": "https://2027.djangocon.eu/talks/speakers/speaker-key001/",
+            }
+        ]
         assert graph["WebPage"]["mainEntity"] == {"@id": talk["@id"]}
         names = [crumb["name"] for crumb in graph["BreadcrumbList"]["itemListElement"]]
         assert names == ["Home", "Schedule", "Key"]
+
+    @pytest.mark.usefixtures("released")
+    def test_a_speaker_page_is_a_profile_of_a_person(self, client: Client):
+        url = "https://2027.djangocon.eu/talks/speakers/speaker-key001/"
+        graph = {node["@type"]: node for node in self._graph(client, "/talks/speakers/speaker-key001/")}
+        assert graph["ProfilePage"]["mainEntity"] == {"@id": f"{url}#person"}
+        person = graph["Person"]
+        assert person["@id"] == f"{url}#person"
+        assert person["name"] == "Speaker KEY001"
+        assert person["performerIn"] == [{"@id": "https://2027.djangocon.eu/talks/KEY001/#session"}]
+        names = [crumb["name"] for crumb in graph["BreadcrumbList"]["itemListElement"]]
+        assert names == ["Home", "Speakers", "Speaker KEY001"]
 
     def test_an_unscheduled_talk_is_not_an_event(self, client: Client):
         """Before the timetable a talk has no date, and an Event without startDate is invalid."""

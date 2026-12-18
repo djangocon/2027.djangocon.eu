@@ -15,12 +15,12 @@ urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": SITEMAPS}, name="django.contrib.sitemaps.views.sitemap"),
     path("llms.txt", views.llms_txt, name="llms_txt"),
     path("home/", RedirectView.as_view(url="/", permanent=True)),
-    path("sponsors/sponsors/", views.sponsors, name="sponsors"),
     path("discord/", views.discord, name="discord"),
     path("sw.js", views.service_worker, name="service_worker"),
     path("screen/", views.screen, name="screen"),
     path("talks/schedule.ics", views.schedule_ics, name="schedule_ics"),
     re_path(r"^talks/(?P<code>[A-Z0-9]{4,10})/$", views.talk, name="talk"),
+    path("talks/speakers/<slug:slug>/", views.speaker, name="speaker"),
     path("<slug:menu>/", views.page, name="page"),
     path("<slug:menu>/<slug:submenu>/", views.page, name="subpage"),
 ]

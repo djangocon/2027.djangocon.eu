@@ -1,6 +1,7 @@
 {% load markdown_extras %}
 {% load static %}
 
+{% get_sponsors as sponsors %}
 <div class="container" id="pages">
   {% include "modules/page_title.html" with title=content|meta:"title" %}
   <div class="simple-content">{{ content.html|safe }}</div>

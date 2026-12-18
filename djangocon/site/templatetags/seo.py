@@ -18,11 +18,13 @@ import json
 
 from django import template
 from django.templatetags.static import static
+from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from djangocon.site.utils.content import get_navigation
 from djangocon.site.utils.event import get_event
+from djangocon.site.utils.schedule import get_schedule
 
 register = template.Library()
 
@@ -117,8 +119,36 @@ def home_graph() -> list[dict]:
     ]
 
 
+def _person(speaker) -> dict:
+    """A speaker, pointing at their page on this site when they have one."""
+    person = {"@type": "Person", "name": speaker.name}
+    slug = get_schedule().slug_of(speaker)
+    if slug:
+        url = _site() + reverse("speaker", args=[slug])
+        person |= {"@id": f"{url}#person", "url": url}
+    return person
+
+
 def _people(session) -> list[dict]:
-    return [{"@type": "Person", "name": speaker.name} for speaker in session.speakers]
+    return [_person(speaker) for speaker in session.speakers]
+
+
+def profile_person(profile, url: str) -> dict:
+    """The speaker a speaker page is about, with the scheduled sessions they give."""
+    speaker = profile.speaker
+    person = _person(speaker)
+    if speaker.biography:
+        person["description"] = " ".join(speaker.biography.split())
+    if speaker.avatar:
+        person["image"] = _site() + static(speaker.avatar)
+    giving = [
+        {"@id": f"{_site()}{reverse('talk', args=[session.code])}#session"}
+        for session in profile.sessions
+        if session.is_scheduled
+    ]
+    if giving:
+        person["performerIn"] = giving
+    return person
 
 
 def _abstract(session) -> str:
@@ -177,19 +207,24 @@ def page_graph(context) -> list[dict]:
     """Every page but the home: a WebPage in the site and its breadcrumb trail.
 
     A talk page adds the talk as an Event (once it has a time) and its
-    recording as a VideoObject (once it has one). The page name and
-    description are the ones in the title and meta description tags.
+    recording as a VideoObject (once it has one). A speaker page is a
+    ProfilePage about a Person, who performs in their scheduled talks. The
+    page name and description are the ones in the title and meta description
+    tags.
     """
     path = context["request"].path
     site = _site()
     url = site + path
     name = context["menu"]
     session = context.get("session")
+    profile = context.get("profile")
     image = context.get("og_image") or "images/other/opengraph.jpg"
 
     trail = [("Home", "/")]
     if session:
         trail.append(("Schedule", "/talks/schedule/"))
+    if profile:
+        trail.append(("Speakers", "/talks/speakers/"))
     trail.append((name, path))
 
     page = {
@@ -221,6 +256,10 @@ def page_graph(context) -> list[dict]:
     if session and session.video:
         graph.append(video_object(session, url))
         page["video"] = {"@id": f"{url}#recording"}
+    if profile:
+        graph.append(profile_person(profile, url))
+        page["@type"] = "ProfilePage"
+        page["mainEntity"] = {"@id": f"{url}#person"}
     return graph
 
 

@@ -9097,6 +9097,87 @@ h2 {
   margin-bottom: 0;
 }
 
+.innerBody .speaker-entry-name a {
+  color: inherit;
+  text-decoration: none;
+}
+.innerBody .speaker-entry-name a:hover, .innerBody .speaker-entry-name a:focus-visible {
+  text-decoration: underline;
+}
+
+.speaker-page {
+  max-width: 71.5rem;
+}
+
+.speaker-page-header {
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.content-container .speaker-page-photo {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 2.5rem;
+  height: auto;
+  -o-object-fit: cover;
+     object-fit: cover;
+  width: clamp(5rem, 18vw, 10rem);
+}
+
+.speaker-page-kicker {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.speaker-page-main {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 2rem;
+  min-width: 0;
+}
+
+.speaker-page-bio {
+  font-size: 1.25rem;
+  line-height: 1.8;
+}
+.speaker-page-bio p:last-child {
+  margin-bottom: 0;
+}
+
+.speaker-page-list {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.speaker-page-day {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
 .talk-source {
   color: var(--text-subtle);
   font-size: 0.875rem;

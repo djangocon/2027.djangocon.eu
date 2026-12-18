@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import re
 import shutil
+from html import unescape
 from http import HTTPStatus
 from pathlib import Path
 
@@ -23,6 +24,9 @@ from djangocon.site.utils import ics
 from djangocon.site.utils.content import content_dir
 from djangocon.site.utils.event import get_event
 from djangocon.site.utils.schedule import EXTRAS_FILE
+from djangocon.site.utils.schedule import Schedule
+from djangocon.site.utils.schedule import Session
+from djangocon.site.utils.schedule import Speaker
 from djangocon.site.utils.schedule import event_phase
 from djangocon.site.utils.schedule import get_schedule
 from djangocon.site.views import HOME_FEATURED
@@ -595,10 +599,107 @@ class TestSpeakersPage:
         assert 'href="/talks/speakers/"' in client.get("/").content.decode()
         assert "/talks/speakers/</loc>" in client.get("/sitemap.xml").content.decode()
 
+    def test_links_every_speaker_to_their_own_page(self, client: Client):
+        html = client.get("/talks/speakers/").content.decode()
+        for profile in get_schedule().profiles:
+            assert f'id="{profile.slug}"' in html
+            assert f'href="/talks/speakers/{profile.slug}/"' in html
+
+
+def _programme(*sessions: Session) -> Schedule:
+    return Schedule(sessions=sessions, rooms=("MAIN HALL",), source="schedule")
+
+
+class TestSpeakerProfiles:
+    def test_the_slug_is_the_name(self):
+        ada = Speaker(name="Ada Lovelace", code="ADA001")
+        zoe = Speaker(name="Zoë Müller-Ørsted", code="ZOE001")
+        schedule = _programme(Session(code="AAA111", title="T", speakers=(zoe, ada)))
+        assert [profile.slug for profile in schedule.profiles] == ["ada-lovelace", "zoe-muller-rsted"]
+        assert schedule.slug_of(ada) == "ada-lovelace"
+        assert schedule.profile("ada-lovelace").speaker == ada
+        assert schedule.profile("nobody") is None
+
+    def test_two_people_with_one_name_get_a_page_each(self):
+        first = Speaker(name="Sam Smith", code="AAA001")
+        second = Speaker(name="Sam Smith", code="BBB002")
+        schedule = _programme(
+            Session(code="AAA111", title="One", speakers=(first,)),
+            Session(code="BBB222", title="Two", speakers=(second,)),
+        )
+        assert [profile.slug for profile in schedule.profiles] == ["sam-smith", "sam-smith-bbb002"]
+        assert [s.title for s in schedule.profile("sam-smith-bbb002").sessions] == ["Two"]
+
+    def test_a_name_with_nothing_for_a_slug_uses_the_code(self):
+        speaker = Speaker(name="山田太郎", code="YAM001")
+        schedule = _programme(Session(code="AAA111", title="T", speakers=(speaker,)))
+        assert schedule.slug_of(speaker) == "yam001"
+
+    def test_someone_not_in_the_programme_has_no_page(self):
+        assert _programme().slug_of(Speaker(name="Nobody")) == ""
+
+    def test_sessions_are_in_running_order(self):
+        ada = Speaker(name="Ada Lovelace", code="ADA001")
+        at = lambda hour: dt.datetime(2027, 2, 17, hour, tzinfo=dt.UTC)  # noqa: E731
+        schedule = _programme(
+            Session(code="CCC333", title="Unscheduled", speakers=(ada,)),
+            Session(code="BBB222", title="Afternoon", speakers=(ada,), start=at(14), end=at(15)),
+            Session(code="AAA111", title="Morning", speakers=(ada,), start=at(9), end=at(10)),
+        )
+        assert [s.title for s in schedule.profiles[0].sessions] == ["Morning", "Afternoon", "Unscheduled"]
+
+
+class TestSpeakerPage:
+    def test_every_speaker_has_a_page(self, client: Client):
+        for profile in get_schedule().profiles:
+            response = client.get(f"/talks/speakers/{profile.slug}/")
+            assert response.status_code == HTTPStatus.OK, profile.slug
+            html = response.content.decode()
+            title = " ".join(re.search(r"<title>(.*?)</title>", html, re.S).group(1).split())
+            assert unescape(title) == f"{profile.speaker.name} - {get_event().name}"
+            for session in profile.sessions:
+                assert f'href="/talks/{session.code}/"' in html
+
+    def test_says_who_they_are_and_what_they_give(self, client: Client, released):
+        profile = get_schedule().profiles[0]
+        html = client.get(f"/talks/speakers/{profile.slug}/").content.decode()
+        assert f'<h1 class="talk-title">{profile.speaker.name}</h1>' in html
+        assert profile.sessions[0].title in html
+        assert profile.sessions[0].start.strftime("%A") in html
+        assert 'href="/talks/speakers/">← Speakers</a>' in html
+
+    def test_unfurls_with_the_card_of_their_first_session(self, client: Client):
+        profile = get_schedule().profiles[0]
+        html = client.get(f"/talks/speakers/{profile.slug}/").content.decode()
+        assert f"/static/images/og/talks/{profile.sessions[0].code}.png" in html
+        assert f'<link rel="canonical" href="https://2027.djangocon.eu/talks/speakers/{profile.slug}/" />' in html
+        assert profile.speaker.name in re.search(r'<meta name="description"\s+content="([^"]*)"', html).group(1)
+
+    def test_an_unknown_speaker_is_not_found(self, client: Client):
+        assert client.get("/talks/speakers/nobody-at-all/").status_code == HTTPStatus.NOT_FOUND
+
     def test_talk_pages_link_their_speakers_to_it(self, client: Client):
-        session = get_schedule().sessions[0]
+        schedule = get_schedule()
+        session = schedule.sessions[0]
         html = client.get(f"/talks/{session.code}/").content.decode()
-        assert f'href="/talks/speakers/#{session.speakers[0].name.lower().replace(" ", "-")}"' in html
+        assert f'href="/talks/speakers/{schedule.slug_of(session.speakers[0])}/"' in html
+
+    def test_is_in_the_sitemap(self, client: Client):
+        sitemap = client.get("/sitemap.xml").content.decode()
+        for profile in get_schedule().profiles:
+            assert f"/talks/speakers/{profile.slug}/</loc>" in sitemap
+
+    def test_a_bio_written_in_markdown_is_rendered(self, client: Client, tmp_path, settings):
+        data = _exported()
+        person = data["sessions"][0]["speakers"][0]
+        person["biography"] = "I maintain [a thing](https://example.org) and **more**. <script>no</script>"
+        _content_with_schedule(tmp_path, settings, data)
+        slug = get_schedule().slug_of(Speaker(name=person["name"], code=person["code"]))
+        for path in (f"/talks/speakers/{slug}/", "/talks/speakers/", f"/talks/{data['sessions'][0]['code']}/"):
+            html = client.get(path).content.decode()
+            assert '<a href="https://example.org" rel="nofollow noopener">a thing</a>' in html, path
+            assert "<strong>more</strong>" in html, path
+            assert "<script>no</script>" not in html, path
 
 
 class TestTypeFilter:

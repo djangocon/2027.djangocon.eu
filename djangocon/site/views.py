@@ -116,6 +116,40 @@ def talk(request, code):
 
 
 @require_safe
+def speaker(request, slug):
+    """One speaker: who they are and what they are giving, at an address of their own.
+
+    The picture a link to the page unfurls with is the share card of their
+    first session, which has their name and face on it.
+    """
+    schedule = get_schedule()
+    profile = schedule.profile(slug)
+    if profile is None:
+        raise Http404
+    event = get_event()
+    person = profile.speaker
+    titles = ", ".join(f"“{session.title}”" for session in profile.sessions)
+    about = f"{person.name} is giving {titles} at {event.name}. {' '.join(person.biography.split())}"
+    first = profile.sessions[0]
+    return render(
+        request,
+        "pages/speaker.html",
+        {
+            "menu": person.name,
+            "own_h1": True,
+            "profile": profile,
+            "schedule": schedule,
+            "description": truncate(about.strip()),
+            "og_image": first.card,
+            "og_image_type": "image/png",
+            "og_image_alt": f"{first.title}, by {first.speaker_names}, at {event.name}",
+            "share_url": f"{event.site}{request.path}",
+            "share_text": f"{person.name} is speaking at #DjangoConEurope {event.year} in {event.venue.city}",
+        },
+    )
+
+
+@require_safe
 def schedule_ics(request):
     """The programme as a calendar: all of it, or ``?talks=CODE,CODE`` for one person's picks.
 
@@ -209,19 +243,12 @@ def service_worker(request):
 
 
 @require_safe
-def sponsors(request):
-    """Same page pipeline as every other content page, plus the sponsor list."""
-    files = page_files(content_dir() / "sponsors" / "sponsors")
-    return render(
-        request,
-        "pages/default.html",
-        {"menu": "Sponsors", "files": files, "sponsors": get_sponsors(), "description": page_description(files)},
-    )
-
-
-@require_safe
 def page(request, menu, submenu=None):
-    """A content page: every ``.md`` under ``content/<menu>/[<submenu>/]`` becomes a section."""
+    """A content page: every ``.md`` under ``content/<menu>/[<submenu>/]`` becomes a section.
+
+    A section that needs more than its own text (the speakers, the sponsors)
+    names a layout, and the layout fetches the rest with a template tag.
+    """
     directory = content_dir() / menu / submenu if submenu else content_dir() / menu
     files = page_files(directory)
     if not files:
@@ -258,7 +285,7 @@ def llms_txt(request):
         for label, href in item.get("submenu", {}).items():
             parts = [part for part in href.split("/") if part]
             files = page_files(content_dir().joinpath(*parts)) if parts else {}
-            if not files and href != reverse("sponsors"):
+            if not files:
                 continue
             links.append(
                 {

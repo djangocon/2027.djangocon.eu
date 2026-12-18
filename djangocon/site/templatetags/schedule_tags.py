@@ -58,6 +58,15 @@ def get_schedule():
     return schedule_module.get_schedule()
 
 
+@register.simple_tag
+def speaker_url(speaker) -> str:
+    """The address of a speaker's own page; the list of speakers for someone without one."""
+    slug = schedule_module.get_schedule().slug_of(speaker)
+    if not slug:
+        return reverse("subpage", args=["talks", "speakers"])
+    return reverse("speaker", args=[slug])
+
+
 @register.filter
 def initials(name: str) -> str:
     """ "Ada Lovelace" -> "AL": the stand-in for a speaker without a photo."""

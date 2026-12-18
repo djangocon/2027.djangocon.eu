@@ -5,11 +5,18 @@ from django import template
 from django.template.loader import select_template
 from django.utils import timezone
 
+from djangocon.site.utils import content as content_module
 from djangocon.site.utils.content import render_markdown_file
 
 register = template.Library()
 
 FALLBACK_LAYOUT = "simple"
+
+
+@register.simple_tag
+def get_sponsors():
+    """``{% get_sponsors as sponsors %}``, for a content layout that lists them."""
+    return content_module.get_sponsors()
 
 
 @register.filter
