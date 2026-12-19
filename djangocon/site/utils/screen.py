@@ -14,7 +14,6 @@ from django.utils.text import slugify
 from djangocon.site.utils.event import get_event
 from djangocon.site.utils.schedule import Schedule
 
-SPONSORS_PER_SLIDE = 4
 THEMES = ("dark", "light")
 
 _LIGHTNING = re.compile(r"\blightning\b", re.IGNORECASE)
@@ -119,17 +118,19 @@ def options(path: str, query: QueryDict, rooms: tuple[str, ...], *, preview: boo
     ]
 
 
-def sponsor_slides(sponsors: dict[str, list[dict]]) -> list[list[tuple[str, list[dict]]]]:
-    """The sponsor tiers, in order, cut into slides of a few logos each.
+def sponsor_slides(sponsors: dict[str, list[dict]]) -> list[dict]:
+    """One slide per sponsor, tiers in order, each logo shown large on its own.
 
-    A tier is never split: one with more logos than fit gets a slide to itself.
+    Every slide carries its tier and the sponsor's address without the scheme,
+    short enough to read from across the room.
     """
-    slides: list[list[tuple[str, list[dict]]]] = []
-    count = 0
-    for tier, entries in sponsors.items():
-        if not slides or count + len(entries) > SPONSORS_PER_SLIDE:
-            slides.append([])
-            count = 0
-        slides[-1].append((tier, entries))
-        count += len(entries)
-    return slides
+    return [
+        {**sponsor, "tier": tier, "domain": _domain(sponsor.get("url", ""))}
+        for tier, entries in sponsors.items()
+        for sponsor in entries
+    ]
+
+
+def _domain(url: str) -> str:
+    """``https://www.example.com/cloud/`` -> ``example.com/cloud``."""
+    return re.sub(r"^(?:https?://)?(?:www\.)?", "", url).rstrip("/")
