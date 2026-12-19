@@ -5,6 +5,8 @@
 
   const DAY = 86400000;
   const SLIDE_SECONDS = 12;
+  const SPONSOR_SECONDS = 8;
+  const SPONSORS_BETWEEN = 3;
   const REFRESH_SECONDS = 60;
 
   const isSession = (row) => row.kind === 'session';
@@ -183,8 +185,12 @@
 
   const slides = [...document.querySelectorAll('[data-screen-slide]')];
   const lightningWhen = document.querySelector('[data-screen-lightning-when]');
+  const sponsors = slides.filter((node) => node.dataset.screenSlide === 'sponsor');
   let slide = null;
   let slideSince = 0;
+  let lastInfo = null;
+  let sponsor = -1;
+  let sponsorRun = 0;
 
   const rotate = (now) => {
     const upcoming = lightning.find((row) => row.startAt > now);
@@ -193,13 +199,28 @@
         ? `${dayName(upcoming.startAt, now)} at ${time(upcoming.startAt)}`
         : '';
     }
-    const pool = slides.filter(
-      (node) => node.dataset.screenSlide !== 'lightning' || !lightning.length || upcoming,
+    const info = slides.filter(
+      (node) =>
+        node.dataset.screenSlide !== 'sponsor' &&
+        (node.dataset.screenSlide !== 'lightning' || !lightning.length || upcoming),
     );
-    if (!pool.length) return;
-    const due = !pool.includes(slide) || Date.now() - slideSince >= SLIDE_SECONDS * 1000;
-    if (!due) return;
-    slide = pool[(pool.indexOf(slide) + 1) % pool.length];
+    if (!info.length && !sponsors.length) return;
+    const onSponsor = sponsors.includes(slide);
+    const onInfo = info.includes(slide);
+    const seconds = onSponsor ? SPONSOR_SECONDS : SLIDE_SECONDS;
+    if ((onSponsor || onInfo) && Date.now() - slideSince < seconds * 1000) return;
+    // A few sponsors after each info slide, so neither waits long for its turn.
+    const toSponsor =
+      sponsors.length > 0 &&
+      (!info.length || onInfo || (onSponsor && sponsorRun < SPONSORS_BETWEEN));
+    if (toSponsor) {
+      sponsorRun = onSponsor ? sponsorRun + 1 : 1;
+      sponsor = (sponsor + 1) % sponsors.length;
+      slide = sponsors[sponsor];
+    } else {
+      lastInfo = info[(info.indexOf(lastInfo) + 1) % info.length];
+      slide = lastInfo;
+    }
     slideSince = Date.now();
     slides.forEach((node) => {
       node.classList.toggle('is-active', node === slide);

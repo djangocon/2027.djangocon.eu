@@ -85,27 +85,25 @@
             <p class="screen-slide-text">Star the talks you want and add them to your calendar.</p>
             <p class="screen-slide-url">{{ event.domain }}/talks/schedule</p>
           </section>
-          {% for tiers in sponsor_slides %}
-            <section class="screen-slide screen-slide--sponsors"
-                     data-screen-slide="sponsors">
-              <p class="screen-slide-kicker">Thank you</p>
-              <h2 class="screen-slide-title">Our sponsors</h2>
-              <div class="screen-sponsors">
-                {% for tier, entries in tiers %}
-                  <div class="screen-sponsor-group">
-                    <h3 class="screen-sponsor-tier">{{ tier }}</h3>
-                    <ul class="screen-sponsor-logos">
-                      {% for sponsor in entries %}
-                        <li>
-                          <img src="{% static sponsor.logo %}"
-                               alt="{{ sponsor.name }}"
-                               {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
-                        </li>
-                      {% endfor %}
-                    </ul>
-                  </div>
-                {% endfor %}
+          {% for sponsor in sponsor_slides %}
+            <section class="screen-slide screen-slide--sponsor"
+                     data-screen-slide="sponsor">
+              <p class="screen-slide-kicker">Thank you to our sponsors</p>
+              <div class="screen-sponsor">
+                <h2 class="screen-sponsor-tier">{{ sponsor.tier }}</h2>
+                <img src="{% static sponsor.logo %}"
+                     alt="{{ sponsor.name }}"
+                     class="screen-sponsor-logo"
+                     {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
               </div>
+              {% if sponsor.domain %}<p class="screen-slide-url">{{ sponsor.domain }}</p>{% endif %}
+              {% with current=forloop.counter %}
+                <p class="screen-sponsor-dots" aria-hidden="true">
+                  {% for other in sponsor_slides %}
+                    <span{% if forloop.counter == current %} class="is-current"{% endif %}></span>
+                  {% endfor %}
+                </p>
+              {% endwith %}
             </section>
           {% endfor %}
         </div>

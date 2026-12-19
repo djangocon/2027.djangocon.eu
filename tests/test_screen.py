@@ -19,8 +19,8 @@ from django.test import Client
 
 from djangocon.site.utils import qr
 from djangocon.site.utils.content import content_dir
+from djangocon.site.utils.content import get_sponsors
 from djangocon.site.utils.schedule import EXTRAS_FILE
-from djangocon.site.utils.screen import SPONSORS_PER_SLIDE
 from djangocon.site.utils.screen import sponsor_slides
 
 SIGN_UP = "https://forms.example/lightning?day=1&slot=2"
@@ -186,9 +186,10 @@ class TestScreen:
 
     def test_thanks_the_sponsors(self, client: Client, venue):
         html = client.get("/screen/").content.decode()
-        assert 'data-screen-slide="sponsors"' in html
         assert 'alt="Django Software Foundation"' in html
-        assert html.count('class="screen-sponsor-group"') == html.count('class="screen-sponsor-tier"') > 0
+        count = sum(len(entries) for entries in get_sponsors().values())
+        assert html.count('data-screen-slide="sponsor"') == html.count('class="screen-sponsor-logo"') == count > 0
+        assert html.count('class="is-current"') == count
 
     def test_shows_the_venue_facts_the_app_shows(self, client: Client, venue):
         html = client.get("/screen/").content.decode()
@@ -267,21 +268,31 @@ class TestDisplayOptions:
 
 
 class TestSponsorSlides:
-    def test_tiers_stay_in_order_and_whole(self):
+    def test_one_slide_per_sponsor_in_tier_order(self):
         sponsors = {
             "Gold": [{"name": "a"}],
             "Silver": [{"name": "b"}, {"name": "c"}],
-            "Bronze": [{"name": "d"}, {"name": "e"}],
-            "Venue": [{"name": "f"}],
+            "Venue": [{"name": "d"}],
         }
         slides = sponsor_slides(sponsors)
-        assert [[tier for tier, _ in slide] for slide in slides] == [["Gold", "Silver"], ["Bronze", "Venue"]]
-        assert all(sum(len(entries) for _, entries in slide) <= SPONSORS_PER_SLIDE for slide in slides)
+        assert [(slide["tier"], slide["name"]) for slide in slides] == [
+            ("Gold", "a"),
+            ("Silver", "b"),
+            ("Silver", "c"),
+            ("Venue", "d"),
+        ]
 
-    def test_a_big_tier_gets_a_slide_to_itself(self):
-        many = [{"name": str(number)} for number in range(SPONSORS_PER_SLIDE + 2)]
-        slides = sponsor_slides({"Gold": [{"name": "a"}], "Community": many, "Venue": [{"name": "z"}]})
-        assert [[tier for tier, _ in slide] for slide in slides] == [["Gold"], ["Community"], ["Venue"]]
+    def test_shows_a_short_address(self):
+        slides = sponsor_slides(
+            {
+                "Gold": [
+                    {"name": "a", "url": "https://www.example.com/cloud/"},
+                    {"name": "b", "url": "http://example.org"},
+                    {"name": "c"},
+                ]
+            }
+        )
+        assert [slide["domain"] for slide in slides] == ["example.com/cloud", "example.org", ""]
 
     def test_no_sponsors_no_slides(self):
         assert sponsor_slides({}) == []
