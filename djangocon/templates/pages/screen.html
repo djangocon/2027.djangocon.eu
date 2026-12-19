@@ -99,7 +99,9 @@
               {% if sponsor.domain %}<p class="screen-slide-url">{{ sponsor.domain }}</p>{% endif %}
               {% with current=forloop.counter %}
                 <p class="screen-sponsor-dots" aria-hidden="true">
-                  {% for other in sponsor_slides %}<span{% if forloop.counter == current %} class="is-current"{% endif %}></span>{% endfor %}
+                  {% for other in sponsor_slides %}
+                    <span{% if forloop.counter == current %} class="is-current"{% endif %}></span>
+                  {% endfor %}
                 </p>
               {% endwith %}
             </section>
