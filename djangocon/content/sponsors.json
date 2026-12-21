@@ -83,10 +83,11 @@
     {
       "name": "Healthchecks.io",
       "url": "https://healthchecks.io",
-      "logo": "images/sponsors/healthchecksio-logo.svg",
-      "width": 59,
-      "height": 50,
-      "size_class": "logo-large",
+      "logo": "images/sponsors/healthchecks-logo.svg",
+      "logo_dark": "images/sponsors/healthchecks-logo-white.svg",
+      "width": 212,
+      "height": 53,
+      "size_class": "logo-normal",
       "filter": false,
       "description": "Healthchecks.io is an open-source monitoring service for cron jobs, background services and scheduled tasks. Healthchecks.io is used both in professional environments to monitor servers and services in datacenters, and in DIY setups to monitor residential internet connections, Raspberry PIs, power cuts in summer houses, and services in homelabs. Healthchecks.io is built on Django and relies on its mature development process, regular releases, and excellent documentation."
     }
