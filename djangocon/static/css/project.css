@@ -7989,48 +7989,104 @@ h2 {
 }
 
 .sponsors-grid {
-  -webkit-box-align: start;
-      -ms-flex-align: start;
-          align-items: flex-start;
+  -webkit-box-align: stretch;
+      -ms-flex-align: stretch;
+          align-items: stretch;
+  gap: 24px;
   margin-inline: auto;
   max-width: 68rem;
+  padding-bottom: 3rem;
   text-align: left;
   width: 100%;
 }
 .sponsors-grid .sponsor-row {
-  -webkit-box-pack: start;
-      -ms-flex-pack: start;
-          justify-content: start;
   -webkit-box-align: start;
       -ms-flex-align: start;
           align-items: start;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  -webkit-box-pack: stretch;
+      -ms-flex-pack: stretch;
+          justify-content: stretch;
 }
-.sponsors-grid .sponsor-logo {
-  -webkit-box-pack: start;
-      -ms-flex-pack: start;
-          justify-content: flex-start;
+.sponsors-grid .sponsor-row + .sponsors-categories {
+  margin-top: 32px;
+}
+.sponsors-grid .sponsor-logo img {
+  max-width: min(200px, 100%);
+}
+.sponsors-grid .sponsor-row--featured {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sponsors-grid .sponsor-row--featured .sponsor-logo {
+  height: 208px;
+}
+.sponsors-grid .sponsor-row--featured .sponsor-logo img {
+  max-height: 72px;
+  max-width: min(400px, 100%);
+}
+.sponsors-grid .sponsor-row--featured .sponsor-logo img.logo-large {
+  max-height: 112px;
+}
+.sponsors-grid .sponsor-row--featured .sponsor-about {
+  font-size: 1rem;
 }
 
 .sponsor-card {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-orient: vertical;
-  -webkit-box-direction: normal;
-      -ms-flex-direction: column;
-          flex-direction: column;
-  gap: 24px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 24px;
+  -webkit-transition: border-color 0.3s ease;
+  transition: border-color 0.3s ease;
 }
-.sponsor-card:has(.sponsor-description) {
-  width: 320px;
-  max-width: 100%;
+.sponsor-card:hover, .sponsor-card:focus-within {
+  border-color: var(--accent);
+}
+.sponsor-card .sponsor-logo {
+  height: 144px;
+  max-width: none;
+}
+
+.sponsor-about {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin-top: -1lh;
+}
+.sponsor-about summary {
+  color: var(--link);
+  cursor: pointer;
+  list-style: none;
+  margin-inline: auto;
+  position: relative;
+  text-align: center;
+  width: -webkit-fit-content;
+  width: -moz-fit-content;
+  width: fit-content;
+}
+.sponsor-about summary::-webkit-details-marker {
+  display: none;
+}
+.sponsor-about summary::after {
+  content: " +";
+}
+.sponsor-about summary:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+.sponsor-about[open] summary::after {
+  content: " −";
 }
 
 .sponsor-description {
   color: var(--ink);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  margin: 0;
+  margin: 12px 0 0;
+}
+.sponsor-description a {
+  color: var(--link);
+}
+.sponsor-description a:hover {
+  color: var(--link-hover);
 }
 
 .sponsors-categories {
@@ -8086,10 +8142,19 @@ h2 {
     --sponsor-columns: 2;
   }
 }
+@media (max-width: 1065px) {
+  .sponsors-grid .sponsor-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 576px) {
   .sponsor-row {
     grid-template-columns: minmax(0, -webkit-max-content);
     grid-template-columns: minmax(0, max-content);
+  }
+  .sponsors-grid .sponsor-row,
+  .sponsors-grid .sponsor-row--featured {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 768px) {

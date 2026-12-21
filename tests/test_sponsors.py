@@ -27,6 +27,14 @@ def test_lists_every_sponsor_under_its_tier(client: Client):
             assert f'alt="{sponsor["name"]}"' in html
 
 
+def test_only_gold_and_above_are_featured(client: Client):
+    html = client.get("/sponsors/sponsors/").content.decode()
+    rows = re.findall(r'<p class="sponsors-categories">(.*?)</p>\s*<div class="(.*?)">', html)
+    assert [tier for tier, _ in rows] == list(get_sponsors())
+    for tier, classes in rows:
+        assert ("sponsor-row--featured" in classes) == (tier in {"Diamond", "Platinum", "Gold"})
+
+
 def test_is_named_as_in_the_menu(client: Client):
     html = client.get("/sponsors/sponsors/").content.decode()
     title = " ".join(re.search(r"<title>(.*?)</title>", html, re.S).group(1).split())
