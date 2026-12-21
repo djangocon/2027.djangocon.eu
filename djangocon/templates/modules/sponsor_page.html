@@ -27,18 +27,17 @@
               {% endif %}
             </a>
             {% if sponsor.description %}
-              <p class="sponsor-description">
-                {{ sponsor.description }}
-                {% if sponsor.description_link %}
-                  <a href="{{ sponsor.description_link.url }}"
-                     target="_blank"
-                     rel="noopener">{{ sponsor.description_link.text }}</a>
-                {% endif %}
-              </p>
-              <button type="button"
-                      class="sponsor-more"
-                      data-sponsor-more="{{ sponsor.name }}"
-                      hidden>Read more</button>
+              <details class="sponsor-about">
+                <summary>About {{ sponsor.name }}</summary>
+                <p class="sponsor-description">
+                  {{ sponsor.description }}
+                  {% if sponsor.description_link %}
+                    <a href="{{ sponsor.description_link.url }}"
+                       target="_blank"
+                       rel="noopener">{{ sponsor.description_link.text }}</a>
+                  {% endif %}
+                </p>
+              </details>
             {% endif %}
           </div>
         {% endfor %}

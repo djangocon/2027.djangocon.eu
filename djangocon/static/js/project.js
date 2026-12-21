@@ -574,28 +574,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('[data-sponsor-more]').forEach((btn) => {
-    const text = btn.previousElementSibling;
-    const isOpen = () => text.classList.contains('is-open');
-
-    const setOpen = (open) => {
-      text.classList.toggle('is-open', open);
-      btn.textContent = open ? 'Read less' : 'Read more';
-      btn.setAttribute('aria-label', `${btn.textContent} about ${btn.dataset.sponsorMore}`);
-    };
-    const sync = () => {
-      if (!isOpen()) btn.hidden = text.scrollHeight <= text.clientHeight;
-    };
-
-    btn.addEventListener('click', () => setOpen(!isOpen()));
-    text.addEventListener('focusin', () => setOpen(true));
-    setOpen(false);
-    sync();
-    if ('ResizeObserver' in window) new ResizeObserver(sync).observe(text);
-  });
-});
-
 const opensInPlace = (event) => !(event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0);
 
 function embedYouTube(target, video, title) {

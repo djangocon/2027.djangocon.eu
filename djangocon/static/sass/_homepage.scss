@@ -911,28 +911,22 @@
   }
 
   .sponsor-row--featured {
-    align-items: stretch;
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
-    .sponsor-card {
-      gap: 20px;
-      padding: 32px;
-    }
-
     .sponsor-logo {
-      min-height: 64px;
+      height: 208px;
     }
 
     .sponsor-logo img {
-      max-height: 64px;
-      max-width: min(280px, 100%);
+      max-height: 72px;
+      max-width: min(400px, 100%);
     }
 
     .sponsor-logo img.logo-large {
-      max-height: 96px;
+      max-height: 112px;
     }
 
-    .sponsor-description {
+    .sponsor-about {
       font-size: $text-base;
     }
   }
@@ -942,10 +936,6 @@
   background: var(--surface-sunken);
   border: 1px solid var(--border-subtle);
   border-radius: $radius-md;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 208px;
   padding: 24px;
   transition: border-color $duration-base $ease-base;
 
@@ -955,44 +945,47 @@
   }
 
   .sponsor-logo {
-    flex: 1;
+    height: 144px;
     max-width: none;
-  }
-
-  &:has(.sponsor-description) .sponsor-logo {
-    flex: none;
-    min-height: 50px;
   }
 }
 
-.sponsor-more {
-  align-self: flex-start;
-  background: none;
-  border: 0;
-  color: var(--link);
+.sponsor-about {
   font-size: $text-sm;
   line-height: $leading-normal;
-  padding: 0;
-  text-decoration: underline;
+  margin-top: -1lh;
 
-  &:hover {
-    color: var(--link-hover);
+  summary {
+    color: var(--link);
+    cursor: pointer;
+    list-style: none;
+    margin-inline: auto;
+    position: relative;
+    text-align: center;
+    width: fit-content;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: ' +';
+    }
+
+    &:hover {
+      color: var(--link-hover);
+      text-decoration: underline;
+    }
+  }
+
+  &[open] summary::after {
+    content: ' −';
   }
 }
 
 .sponsor-description {
   color: var(--ink);
-  font-size: $text-sm;
-  line-height: $leading-normal;
-  margin: 0;
-
-  .has-js .sponsor-row:not(.sponsor-row--featured) &:not(.is-open) {
-    -webkit-box-orient: vertical;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    overflow: hidden;
-  }
+  margin: 12px 0 0;
 
   a {
     color: var(--link);

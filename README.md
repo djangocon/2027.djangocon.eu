@@ -225,8 +225,8 @@ line.
 **Sponsors** live in `djangocon/content/sponsors.json`, grouped by tier. Copy an
 existing entry to add one. Empty tiers are hidden automatically. Set `filter` to
 `true` when a dark logo needs inverting to white. On the sponsors page, Gold and
-above get larger cards and logos with their whole `description`; other tiers show
-its first three lines and a "Read more".
+above get larger cards and logos, and a `description` opens from an "About" link
+under the logo.
 
 **The menu** lives in `djangocon/content/navigation.json`. Submenu URLs must match
 a folder under `content/` and end with a trailing slash. To hide an item without
