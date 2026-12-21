@@ -596,7 +596,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-const opensInPlace =(event) => !(event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0);
+const opensInPlace = (event) => !(event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0);
 
 function embedYouTube(target, video, title) {
   const frame = document.createElement('iframe');
