@@ -5,10 +5,10 @@
 <div class="container" id="pages">
   {% include "modules/page_title.html" with title=content|meta:"title" %}
   <div class="simple-content">{{ content.html|safe }}</div>
-  <div class="sponsors-grid p-0 pt-4">
+  <div class="sponsors-grid pt-4">
     {% for category, sponsors_list in sponsors.items %}
       <p class="sponsors-categories">{{ category }}</p>
-      <div class="sponsor-row">
+      <div class="sponsor-row{% if category == "Diamond" or category == "Platinum" or category == "Gold" %} sponsor-row--featured{% endif %}">
         {% for sponsor in sponsors_list %}
           <div class="sponsor-card">
             <a href="{{ sponsor.url }}"
@@ -35,6 +35,10 @@
                      rel="noopener">{{ sponsor.description_link.text }}</a>
                 {% endif %}
               </p>
+              <button type="button"
+                      class="sponsor-more"
+                      data-sponsor-more="{{ sponsor.name }}"
+                      hidden>Read more</button>
             {% endif %}
           </div>
         {% endfor %}
