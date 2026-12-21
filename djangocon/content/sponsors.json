@@ -59,6 +59,36 @@
       "height": 64,
       "size_class": "logo-normal",
       "filter": false
+    },
+    {
+      "name": "Maykin",
+      "url": "https://maykin.nl/nl/",
+      "logo": "images/sponsors/maykin-logo.svg",
+      "logo_dark": "images/sponsors/maykin-logo-white.svg",
+      "width": 232,
+      "height": 51,
+      "size_class": "logo-normal",
+      "filter": false
+    },
+    {
+      "name": "REVSYS",
+      "url": "https://www.revsys.com/",
+      "logo": "images/sponsors/revsys-logo.svg",
+      "logo_dark": "images/sponsors/revsys-logo-white.svg",
+      "width": 1280,
+      "height": 455,
+      "size_class": "logo-normal",
+      "filter": false
+    },
+    {
+      "name": "Healthchecks.io",
+      "url": "https://healthchecks.io",
+      "logo": "images/sponsors/healthchecksio-logo.svg",
+      "width": 59,
+      "height": 50,
+      "size_class": "logo-large",
+      "filter": false,
+      "description": "Healthchecks.io is an open-source monitoring service for cron jobs, background services and scheduled tasks. Healthchecks.io is used both in professional environments to monitor servers and services in datacenters, and in DIY setups to monitor residential internet connections, Raspberry PIs, power cuts in summer houses, and services in homelabs. Healthchecks.io is built on Django and relies on its mature development process, regular releases, and excellent documentation."
     }
   ],
   "Grants": [
