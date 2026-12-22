@@ -1,7 +1,7 @@
 {
   "_comment": "Written by `manage.py fetch_schedule` from pretalx -- edit the programme there, not here. 'source' is 'featured' until pretalx publishes the schedule.",
   "source": "schedule",
-  "version": "0.2",
+  "version": "0.3",
   "rooms": [
     "Main hall",
     "Workshops"
@@ -140,35 +140,6 @@
       ]
     },
     {
-      "code": "FZ9VMG",
-      "title": "Make sense of Django in production with Python 3.15’s Tachyon profiler",
-      "type": "Workshop",
-      "track": "",
-      "abstract": "Python 3.15 ships with Tachyon, a sampling profiler that attaches to running processes with no code changes and near-zero overhead. In this hands-on workshop, we’ll use it on a Django app under load to find the bottlenecks, fix them, and prove our fixes.",
-      "description": "Have you run into 502s during a traffic spike, only to find the database perfectly healthy? Have you seen an async view slow down every other request on the same worker? Have you added more workers or pods, only to see throughput stay flat? This is where a profiler can show you what’s really going on.\n\n## What profilers do\nA sampling profiler reads a process's call stack thousands of times per second and aggregates the samples into a picture of where time goes, usually a flame graph. It tells you which code is eating your process's time. You need one when the database isn't the culprit, when latency or CPU grows with no obvious cause, and before you optimize anything.\n\n## What is new\nUntil now, the standard library only offered cProfile: high overhead and code changes, so nobody ran it in production. Python 3.15 ships with profiling.sampling, code-named Tachyon (PEP 799). It reads the interpreter's stacks from outside the process, so it can attach to a live uvicorn, gunicorn or Celery process by PID, with no restart and near-zero overhead.\n\n## Structure\nWe will work on a small Django app with known bottlenecks, running under uvicorn with a load generator.\n\n1. **How sampling works.** Sampling vs instrumenting profilers, how Tachyon reads memory, and what \"near-zero overhead\" does and doesn't mean.\n2. **First profile.** Profile runserver, read pstats and flame graphs, and compare wall and CPU modes.\n3. **Attach to production.** Attach Tachyon to uvicorn workers under load. Find ORM overhead, a costly template, and middleware every request pays for.\n4. **Fix and prove it.** Record a baseline, fix the bottlenecks, and confirm each fix with a diff flame graph.\n5. **Advanced.** A quick look at profiling async views, C extensions, hung workers and Celery tasks.\n6. **Takeaways and caveats.** Which production symptoms call for a profiler, and when other tooling (e.g. traces) is better.",
-      "room": "Workshops",
-      "start": "2027-02-17T14:05:00+01:00",
-      "end": "2027-02-17T14:55:00+01:00",
-      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/FZ9VMG/",
-      "do_not_record": false,
-      "speakers": [
-        {
-          "code": "BAJSSQ",
-          "name": "Paris Kasidiaris",
-          "biography": "I am co-founder at LOGIC, where we love creating Python and Django products for our clients and ourselves. I love Django, Python and open source. In the past I also created xterm.js; the terminal used in VS Code and most web-based terminal applications.",
-          "avatar": "images/speakers/BAJSSQ.webp",
-          "avatar_thumb": "images/speakers/BAJSSQ-64.webp"
-        },
-        {
-          "code": "39TRVD",
-          "name": "Antonis Kalipetis",
-          "biography": "I’m a co-founder at LOGIC, the company behind Xterm.js, Ceryx, Django Prose and many more interesting projects. I’ve been working with Python and Django for more than a decade, building anything from Online IDEs to digital work card applications. When I'm not fiddling with developer environments, I'm experimenting with AI to build all kinds of fun stuff.",
-          "avatar": "images/speakers/39TRVD.webp",
-          "avatar_thumb": "images/speakers/39TRVD-64.webp"
-        }
-      ]
-    },
-    {
       "code": "QZP9XG",
       "title": "Storing PII Even Your Database Can't Read (But Your QuerySet Can)",
       "type": "Talk",
@@ -286,8 +257,8 @@
       "abstract": "Broken Access Control is OWASP's #1 most common web vulnerability. Django has famously secure defaults, but it can't know who should access what in our applications. That is up to us. In this hands-on workshop, you'll exploit common access control bugs in a Django app, then fix the code.",
       "description": "Short exercises that switch between user and developer perspectives. As users, we'll explore the UI and REST API, getting access to things we shouldn't. Then, as developers, we'll find the code responsible and fix the vulnerability.\n\nWe'll start with simple mistakes like missing object ownership checks, then explore some less obvious vulnerabilities.",
       "room": "Workshops",
-      "start": "2027-02-18T09:30:00+01:00",
-      "end": "2027-02-18T11:00:00+01:00",
+      "start": "2027-02-18T10:30:00+01:00",
+      "end": "2027-02-18T12:00:00+01:00",
       "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/BP38T3/",
       "do_not_record": false,
       "speakers": [
@@ -363,6 +334,35 @@
           "biography": "My name is Ronny, I'm born Austrian and grew up, studied and started working with Django in Cologne, Germany. \n\nI studied Business Information Systems at the University of Cologne I tried hard to avoid getting a regular consulting job after I got my diploma. Ending up (and staying) at Ambient Digital - now Beyonder Deutschland - in 2012 as a web developer, I've done and seen many things but Django was always an essential part of all of it.\n\nMy first DjangoCon experience was in Heidelberg in 2018 where I expected... something different. I was honestly astonished that it's possible to sit and listen to talks all day and not getting bored. #notuni Ever since, I attended all European cons, either in person or remotely (due to the pandemic).",
           "avatar": "images/speakers/UE8JNA.webp",
           "avatar_thumb": "images/speakers/UE8JNA-64.webp"
+        }
+      ]
+    },
+    {
+      "code": "FZ9VMG",
+      "title": "Make sense of Django in production with Python 3.15’s Tachyon profiler",
+      "type": "Workshop",
+      "track": "",
+      "abstract": "Python 3.15 ships with Tachyon, a sampling profiler that attaches to running processes with no code changes and near-zero overhead. In this hands-on workshop, we’ll use it on a Django app under load to find the bottlenecks, fix them, and prove our fixes.",
+      "description": "Have you run into 502s during a traffic spike, only to find the database perfectly healthy? Have you seen an async view slow down every other request on the same worker? Have you added more workers or pods, only to see throughput stay flat? This is where a profiler can show you what’s really going on.\n\n## What profilers do\nA sampling profiler reads a process's call stack thousands of times per second and aggregates the samples into a picture of where time goes, usually a flame graph. It tells you which code is eating your process's time. You need one when the database isn't the culprit, when latency or CPU grows with no obvious cause, and before you optimize anything.\n\n## What is new\nUntil now, the standard library only offered cProfile: high overhead and code changes, so nobody ran it in production. Python 3.15 ships with profiling.sampling, code-named Tachyon (PEP 799). It reads the interpreter's stacks from outside the process, so it can attach to a live uvicorn, gunicorn or Celery process by PID, with no restart and near-zero overhead.\n\n## Structure\nWe will work on a small Django app with known bottlenecks, running under uvicorn with a load generator.\n\n1. **How sampling works.** Sampling vs instrumenting profilers, how Tachyon reads memory, and what \"near-zero overhead\" does and doesn't mean.\n2. **First profile.** Profile runserver, read pstats and flame graphs, and compare wall and CPU modes.\n3. **Attach to production.** Attach Tachyon to uvicorn workers under load. Find ORM overhead, a costly template, and middleware every request pays for.\n4. **Fix and prove it.** Record a baseline, fix the bottlenecks, and confirm each fix with a diff flame graph.\n5. **Advanced.** A quick look at profiling async views, C extensions, hung workers and Celery tasks.\n6. **Takeaways and caveats.** Which production symptoms call for a profiler, and when other tooling (e.g. traces) is better.",
+      "room": "Workshops",
+      "start": "2027-02-18T12:05:00+01:00",
+      "end": "2027-02-18T12:55:00+01:00",
+      "url": "https://pretalx.evolutio.pt/djangocon-europe-2027/talk/FZ9VMG/",
+      "do_not_record": false,
+      "speakers": [
+        {
+          "code": "BAJSSQ",
+          "name": "Paris Kasidiaris",
+          "biography": "I am co-founder at LOGIC, where we love creating Python and Django products for our clients and ourselves. I love Django, Python and open source. In the past I also created xterm.js; the terminal used in VS Code and most web-based terminal applications.",
+          "avatar": "images/speakers/BAJSSQ.webp",
+          "avatar_thumb": "images/speakers/BAJSSQ-64.webp"
+        },
+        {
+          "code": "39TRVD",
+          "name": "Antonis Kalipetis",
+          "biography": "I’m a co-founder at LOGIC, the company behind Xterm.js, Ceryx, Django Prose and many more interesting projects. I’ve been working with Python and Django for more than a decade, building anything from Online IDEs to digital work card applications. When I'm not fiddling with developer environments, I'm experimenting with AI to build all kinds of fun stuff.",
+          "avatar": "images/speakers/39TRVD.webp",
+          "avatar_thumb": "images/speakers/39TRVD-64.webp"
         }
       ]
     },
