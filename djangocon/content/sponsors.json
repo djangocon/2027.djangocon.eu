@@ -78,7 +78,8 @@
       "width": 1280,
       "height": 455,
       "size_class": "logo-normal",
-      "filter": false
+      "filter": false,
+      "description": "We are performance tuners, Django and Python experts, infrastructure and AI architects, but if you're attending DjangoCon Europe you probably already know that! 😆"
     },
     {
       "name": "Healthchecks.io",
@@ -139,10 +140,10 @@
     {
       "name": "Evolutio",
       "url": "https://evolutio.pt",
-      "logo": "images/sponsors/evolutio-logo-dark.svg",
-      "logo_dark": "images/sponsors/evolutio-logo-white.svg",
-      "width": 168,
-      "height": 35,
+      "logo": "images/sponsors/evolutio-logo.webp",
+      "logo_dark": "images/sponsors/evolutio-logo-white.webp",
+      "width": 1094,
+      "height": 320,
       "size_class": "logo-normal",
       "filter": false
     }
