@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.14'
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
@@ -32,7 +32,7 @@ jobs:
       - run: pre-commit run --show-diff-on-failure --color=always --all-files
 
   django:
-    name: check + collectstatic (production settings, Python 3.11)
+    name: check + collectstatic (production settings, Python 3.14)
     runs-on: ubuntu-latest
     env:
       DJANGO_SETTINGS_MODULE: config.settings.production
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.14'
           cache: pip
           cache-dependency-path: requirements/*.txt
       - run: pip install -r requirements/production.txt
