@@ -109,7 +109,7 @@ at it for the list of flags, each choice a link that keeps the others. With
 
 ### Without Docker
 
-Python 3.11+ (production runs 3.11) and Node 22 are required (see `pyproject.toml` / `package.json`).
+Python 3.11+ (production runs 3.14) and Node 22 are required (see `pyproject.toml` / `package.json`).
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
