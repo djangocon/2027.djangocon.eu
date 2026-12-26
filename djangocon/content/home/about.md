@@ -1,6 +1,8 @@
+---
 title: about
 layout: home_about
 heading: Run by the community for the community
+---
 
 DjangoCon Europe is organized by a team made up of Django practitioners from all levels. We welcome people from all over the world.
 

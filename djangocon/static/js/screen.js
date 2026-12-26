@@ -1,15 +1,18 @@
 (() => {
   const body = document.body;
   const source = document.getElementById('screen-rows');
-  if (!source || !('screen' in body.dataset)) return;
+  const roomsSource = document.getElementById('screen-rooms');
+  if (!source || !roomsSource || !('screen' in body.dataset)) return;
 
   const DAY = 86400000;
-  const SLIDE_SECONDS = 12;
+  // Long enough to get a phone out and point it at the code.
+  const SLIDE_SECONDS = 15;
   const SPONSOR_SECONDS = 8;
   const SPONSORS_BETWEEN = 3;
   const REFRESH_SECONDS = 60;
 
   const isSession = (row) => row.kind === 'session';
+  let rooms = [];
   let rows = [];
   let lightning = [];
   const load = (json) => {
@@ -23,6 +26,7 @@
     lightning = rows.filter((row) => row.lightning);
   };
   try {
+    rooms = JSON.parse(roomsSource.textContent);
     load(source.textContent);
   } catch (e) {
     return;
@@ -81,106 +85,111 @@
     if (text !== undefined) node.textContent = text;
     return node;
   };
+  const setText = (node, text) => {
+    if (node.textContent !== text) node.textContent = text;
+  };
 
   const isLive = (row, now) => row.startAt <= now && now < row.endAt;
 
-  const kindLabel = (row) => {
-    if (isSession(row)) return row.type || 'Session';
-    return row.kind === 'break' ? 'Break' : 'Everyone';
-  };
+  // Sessions in the order of their rooms, then what is for everyone.
+  const place = (row) => (isSession(row) ? rooms.indexOf(row.room) : rooms.length);
+  const inOrder = (a, b) => place(a) - place(b);
 
-  const card = (row, now) => {
-    const live = isLive(row, now);
-    const node = el('article', 'screen-card');
-    node.classList.toggle('screen-card--now', live);
-    node.classList.toggle('screen-card--keynote', row.type === 'Keynote');
-    node.classList.toggle('screen-card--wide', !isSession(row));
-    const head = el('p', 'screen-card-head');
-    head.append(el('span', 'screen-card-type', kindLabel(row)));
-    if (isSession(row)) head.append(el('span', 'screen-card-room', row.room));
-    head.append(el('span', 'screen-card-time', `${time(row.startAt)}–${time(row.endAt)}`));
-    node.append(head, el('h3', 'screen-card-title', row.title));
+  // The bars under what is on, which follow the clock between two drawings.
+  let bars = [];
+
+  // What is on: where, until when, what and who. Nothing else is worth the
+  // room it would take from the size of the letters.
+  const nowBlock = (row) => {
+    const node = el('article', 'screen-live');
+    node.classList.toggle('screen-live--keynote', row.type === 'Keynote');
+    node.classList.toggle('screen-live--everyone', !isSession(row));
+    const where = isSession(row) ? row.room : row.kind === 'break' ? 'Break' : 'Everyone';
+    const head = el('p', 'screen-live-head');
+    head.append(
+      el('span', 'screen-live-room', where),
+      el('span', 'screen-live-until', `until ${time(row.endAt)}`),
+    );
+    node.append(head, el('h3', 'screen-live-title', row.title));
     const detail = row.speakers || row.where;
-    if (detail) node.append(el('p', 'screen-card-detail', detail));
+    if (detail) node.append(el('p', 'screen-live-detail', detail));
+    const meter = el('div', 'screen-meter');
+    const bar = el('span', 'screen-meter-bar');
+    meter.append(bar);
+    node.append(meter);
+    bars.push((now) => {
+      const done = (now - row.startAt) / (row.endAt - row.startAt);
+      bar.style.setProperty('--done', Math.min(1, Math.max(0, done)).toFixed(4));
+    });
     return node;
   };
 
-  const MAX_UPCOMING = 4;
-  const MAX_UPCOMING_UPRIGHT = 7;
+  // What follows, on one line each: when, what and where.
+  const nextRow = (row, now) => {
+    const node = el('article', 'screen-up');
+    const when = el('p', 'screen-up-when');
+    if (daysAhead(row.startAt, now) !== 0) {
+      when.append(el('span', 'screen-up-day', dayName(row.startAt, now)));
+    }
+    when.append(el('span', 'screen-up-time', time(row.startAt)));
+    node.append(when, el('h3', 'screen-up-title', row.title));
+    if (isSession(row)) node.append(el('p', 'screen-up-room', row.room));
+    return node;
+  };
+
+  const MAX_NEXT = 4;
+  const MAX_NEXT_UPRIGHT = 6;
   const upright = window.matchMedia('(orientation: portrait)');
-  const programme = document.querySelector('.screen-programme');
-  const list = document.querySelector('[data-screen-slots]');
+  const main = document.querySelector('.screen-main');
+  const nowSection = document.querySelector('[data-screen-now]');
+  const nowList = document.querySelector('[data-screen-now-list]');
+  const nextSection = document.querySelector('[data-screen-next]');
+  const nextList = document.querySelector('[data-screen-next-list]');
   const done = document.querySelector('[data-screen-done]');
-  const rooms = [...document.querySelectorAll('[data-screen-room]')].map(
-    (node) => node.dataset.screenRoom,
-  );
-  programme.style.setProperty('--rooms', String(rooms.length || 1));
 
   const pick = (now) => {
     const live = rows.filter((row) => isLive(row, now));
-    const most = upright.matches ? MAX_UPCOMING_UPRIGHT : MAX_UPCOMING;
+    const most = upright.matches ? MAX_NEXT_UPRIGHT : MAX_NEXT;
+    const later = rows.filter((row) => row.startAt > now);
     const upcoming = [];
-    rows
-      .filter((row) => row.startAt > now)
-      .some((row) => {
-        const last = upcoming[upcoming.length - 1];
-        if (last && last.startAt === row.startAt) {
-          last.rows.push(row);
-          return false;
-        }
-        if (upcoming.length === most) return true;
-        upcoming.push({ startAt: row.startAt, rows: [row] });
-        return false;
-      });
+    // Whole starting times only: a line for one room and none for the room
+    // beside it would read as if nothing were on there.
+    while (later.length) {
+      const together = later.filter((row) => row.startAt === later[0].startAt);
+      if (upcoming.length && upcoming.length + together.length > most) break;
+      upcoming.push(...together.sort(inOrder));
+      later.splice(0, together.length);
+    }
     return { live, upcoming };
   };
 
+  const id = (row) => row.start + row.title;
   const signature = ({ live, upcoming }, now) =>
-    [
-      dayKey(now),
-      live.map((row) => row.start + row.title).join(','),
-      upcoming.map((slot) => slot.startAt).join(','),
-    ].join('|');
-
-  const slot = (label, day, items, now) => {
-    const node = el('section', 'screen-slot');
-    const head = el('p', 'screen-slot-label');
-    if (day) head.append(el('span', 'screen-slot-day', day));
-    head.append(el('span', 'screen-slot-time', label));
-    const cards = el('div', 'screen-slot-cards');
-    const inRoomOrder = (a, b) => rooms.indexOf(a.room) - rooms.indexOf(b.room);
-    [...items.filter(isSession)].sort(inRoomOrder).forEach((row) => {
-      const item = card(row, now);
-      item.style.setProperty('--room', String(rooms.indexOf(row.room) + 1));
-      cards.append(item);
-    });
-    items
-      .filter((row) => !isSession(row))
-      .forEach((row) => cards.append(card(row, now)));
-    node.append(head, cards);
-    return node;
-  };
+    [dayKey(now), live.map(id).join(','), upcoming.map(id).join(',')].join('|');
 
   const draw = ({ live, upcoming }, now) => {
-    const shown = [];
-    if (live.length) {
-      const node = slot('Now', '', live, now);
-      node.classList.add('screen-slot--now');
-      shown.push(node);
+    bars = [];
+    const sessions = live.filter(isSession).sort(inOrder);
+    const everyone = live.filter((row) => !isSession(row));
+    // A break takes the place of a room with nothing on. While every room is
+    // busy it is left out: the rooms are what people are looking for.
+    const shown =
+      sessions.length < Math.max(rooms.length, 1) ? [...sessions, ...everyone.slice(0, 1)] : sessions;
+
+    nowList.replaceChildren(...shown.map(nowBlock));
+    nowList.classList.toggle('screen-now-list--solo', shown.length === 1);
+    nowSection.hidden = !shown.length;
+    nextList.replaceChildren(...upcoming.map((row) => nextRow(row, now)));
+    nextSection.hidden = !upcoming.length;
+    main.classList.toggle('screen-main--quiet', !shown.length);
+    done.hidden = shown.length > 0 || upcoming.length > 0;
+    bars.forEach((update) => update(now));
+
+    // What is on keeps its size; what follows gives up the lines that do not fit.
+    const floor = main.getBoundingClientRect().bottom + 0.5;
+    while (nextList.children.length > 1 && nextSection.getBoundingClientRect().bottom > floor) {
+      nextList.lastElementChild.remove();
     }
-    upcoming.forEach(({ startAt, rows: items }) => {
-      const day = daysAhead(startAt, now) === 0 ? '' : dayName(startAt, now);
-      shown.push(slot(time(startAt), day, items, now));
-    });
-    list.replaceChildren(...shown);
-    while (list.children.length > 1 && list.scrollHeight > list.clientHeight) {
-      list.lastElementChild.remove();
-    }
-    programme.classList.toggle(
-      'screen-programme--quiet',
-      !list.querySelector('.screen-card:not(.screen-card--wide)'),
-    );
-    done.hidden = shown.length > 0;
   };
 
   const slides = [...document.querySelectorAll('[data-screen-slide]')];
@@ -234,16 +243,16 @@
 
   const tick = () => {
     const now = clock();
-    const hour = time(now);
-    if (clockText.textContent !== hour) clockText.textContent = hour;
-    const label = dayLabel(now);
-    if (dayText.textContent !== label) dayText.textContent = label;
+    setText(clockText, time(now));
+    setText(dayText, dayLabel(now));
 
     const picked = pick(now);
     const current = signature(picked, now);
     if (current !== drawn) {
       draw(picked, now);
       drawn = current;
+    } else {
+      bars.forEach((update) => update(now));
     }
     rotate(now);
   };
@@ -255,7 +264,11 @@
     drawn = null;
   };
   window.addEventListener('resize', redraw);
-  if (document.fonts) document.fonts.ready.then(redraw);
+  // A font that arrives late changes how much fits, each time one does.
+  if (document.fonts) {
+    document.fonts.ready.then(redraw);
+    document.fonts.addEventListener('loadingdone', redraw);
+  }
 
   const DATA = /<script id="screen-rows" type="application\/json">([\s\S]*?)<\/script>/;
   const around = (page) => page.replace(DATA, '');

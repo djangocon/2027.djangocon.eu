@@ -1,6 +1,8 @@
+---
 title: Innsbruck
 layout: simple
 order: 0
+---
 
 Welcome to **Innsbruck**, the capital of the Alps. Squeezed between the Nordkette mountain range and the Patscherkofel, centred on the River Inn and crowned by the famous Golden Roof, the city mixes 800 years of Habsburg history with a young, outdoorsy student vibe. Walk its compact Old Town, and you'll pass imperial palaces, pastel-coloured riverside houses, cosy coffee houses and, at the end of almost every street, a mountain.
 

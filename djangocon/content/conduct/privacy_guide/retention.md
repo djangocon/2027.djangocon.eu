@@ -1,6 +1,8 @@
+---
 title: data retention
 layout: simple
 order: 7
+---
 
 - General registration and ticketing data: retained for as long as the organizing entity's tax and accounting obligations require, and no longer, after which it is deleted or anonymized.
 - Speaker and sponsor data needed for the published program or sponsorship record: retained indefinitely as part of the historical conference record, unless you request removal (see [Your Rights](#your-rights)).

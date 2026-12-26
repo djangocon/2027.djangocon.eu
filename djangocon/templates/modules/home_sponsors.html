@@ -11,18 +11,7 @@
         <div class="sponsor-row">
           {% for sponsor in sponsors_list %}
             <a href="{{ sponsor.url }}" target="_blank" class="sponsor-logo">
-              <img src="{% static sponsor.logo %}"
-                   alt="{{ sponsor.name }}"
-                   class="{{ sponsor.size_class|default:'logo-normal' }}{% if sponsor.logo_dark %} sponsor-logo__light{% endif %}{% if sponsor.filter %} sponsor-logo__invert{% endif %}"
-                   {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %}
-                   loading="lazy" />
-              {% if sponsor.logo_dark %}
-                <img src="{% static sponsor.logo_dark %}"
-                     alt="{{ sponsor.name }}"
-                     class="{{ sponsor.size_class|default:'logo-normal' }} sponsor-logo__dark"
-                     {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %}
-                     loading="lazy" />
-              {% endif %}
+              {% include "modules/sponsor_page.html#logo" with lazy=True %}
             </a>
           {% endfor %}
         </div>

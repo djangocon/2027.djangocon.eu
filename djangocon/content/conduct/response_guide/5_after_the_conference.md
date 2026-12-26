@@ -1,6 +1,8 @@
+---
 title: after the conference
 layout: simple
 order: 5
+---
 
 - Complete the anonymized transparency report within 4 weeks.
 - Hold a CARE retrospective: what worked, what was slow, what needs to change for the next edition.

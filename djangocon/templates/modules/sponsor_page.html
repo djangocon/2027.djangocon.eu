@@ -1,6 +1,21 @@
 {% load markdown_extras %}
 {% load static %}
 
+{# A sponsor's logo, with its dark-mode version if it has one. The home page includes it too. #}
+{% partialdef logo %}
+  <img src="{% static sponsor.logo %}"
+       alt="{{ sponsor.name }}"
+       class="{{ sponsor.size_class|default:'logo-normal' }}{% if sponsor.logo_dark %} sponsor-logo__light{% endif %}{% if sponsor.filter %} sponsor-logo__invert{% endif %}"
+       {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %}
+       {% if lazy %}loading="lazy"{% endif %} />
+  {% if sponsor.logo_dark %}
+    <img src="{% static sponsor.logo_dark %}"
+         alt="{{ sponsor.name }}"
+         class="{{ sponsor.size_class|default:'logo-normal' }} sponsor-logo__dark"
+         {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %}
+         {% if lazy %}loading="lazy"{% endif %} />
+  {% endif %}
+{% endpartialdef logo %}
 {% get_sponsors as sponsors %}
 <div class="container" id="pages">
   {% include "modules/page_title.html" with title=content|meta:"title" %}
@@ -14,18 +29,7 @@
             <a href="{{ sponsor.url }}"
                target="_blank"
                rel="noopener"
-               class="sponsor-logo">
-              <img src="{% static sponsor.logo %}"
-                   alt="{{ sponsor.name }}"
-                   class="{{ sponsor.size_class|default:'logo-normal' }}{% if sponsor.logo_dark %} sponsor-logo__light{% endif %}{% if sponsor.filter %} sponsor-logo__invert{% endif %}"
-                   {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
-              {% if sponsor.logo_dark %}
-                <img src="{% static sponsor.logo_dark %}"
-                     alt="{{ sponsor.name }}"
-                     class="{{ sponsor.size_class|default:'logo-normal' }} sponsor-logo__dark"
-                     {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
-              {% endif %}
-            </a>
+               class="sponsor-logo">{% partial logo %}</a>
             {% if sponsor.description %}
               <details class="sponsor-about">
                 <summary>About {{ sponsor.name }}</summary>

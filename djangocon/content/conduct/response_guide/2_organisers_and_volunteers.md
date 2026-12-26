@@ -1,6 +1,8 @@
+---
 title: for general staff and volunteers
 layout: simple
 order: 2
+---
 
 Every organizer and volunteer represents DjangoCon Europe's commitment to the <a href="/conduct/code_of_conduct/" class="pages-links">Code of Conduct</a>, and participants notice how staff behave and respond.
 

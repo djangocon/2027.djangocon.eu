@@ -1,8 +1,10 @@
+---
 title: hero
 layout: none
 livestream:
 videos: https://youtube.com/user/djangoconeurope/
 photos: https://www.flickr.com/photos/djangocon/albums/
+---
 
 The links the home page hero switches to as the conference comes and goes. It
 changes by itself with the date (see templates/pages/home.html); fill these

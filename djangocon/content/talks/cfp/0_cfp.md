@@ -1,7 +1,9 @@
+---
+title: Call for Participation
 layout: simple
 order: 0
 description: The DjangoCon Europe 2027 call for participation closed on 15 November 2026. Thank you to everyone who submitted a talk or workshop.
-title: Call for Participation
+---
 
 This page contains all information regarding the proposal process for DjangoCon Europe — we will update it regularly as new information becomes available.
 

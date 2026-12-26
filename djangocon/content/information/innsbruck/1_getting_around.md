@@ -1,6 +1,8 @@
+---
 title: Getting around
 layout: simple
 order: 1
+---
 
 Innsbruck's centre is compact — most sights, cafés and the <a href="/information/venue/" class="pages-links">conference venue</a> are within a 20-minute walk of the Golden Roof, and the river, the Old Town and the main station are all close together. When you do need to cover distance (or climb a mountain), buses, trams and cable cars have you covered.
 

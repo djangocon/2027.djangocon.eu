@@ -1,6 +1,8 @@
+---
 title: venue and local context
 layout: simple
 order: 1
+---
 
 DjangoCon Europe 2027 is held at <b>SoWi University Innsbruck</b> (Universitätsstrasse 15, 6020 Innsbruck). Organizers should confirm on-site medical and security staff contacts with the venue ahead of the event and post them at registration.
 

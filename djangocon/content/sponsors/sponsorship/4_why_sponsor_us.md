@@ -1,6 +1,8 @@
+---
 title: Why sponsor us?
 layout: simple
 order: 4
+---
 
 Five reasons companies come back to DjangoCon Europe year after year.
 

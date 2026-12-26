@@ -1,7 +1,9 @@
+---
 title: Past editions
 layout: past_edition
 order: 4
 heading: Take a look at past editions
+---
 
 <div>
 <a class="edition" href="https://www.flickr.com/photos/djangocon/albums/72177720308904800/" target="_blank" rel="noopener">

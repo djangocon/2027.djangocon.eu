@@ -1,7 +1,7 @@
 ---
+title: Venue
 layout: simple
 order: 0
-title: Venue
 ---
 
 **DjangoCon Europe 2027** will be held in Innsbruck! The capital of Tyrol sits in the heart of the Austrian Alps, framed by the Nordkette mountain range and split by the River Inn. Its compact medieval Old Town, imperial history and lively student scene make it a city where you can walk from a conference talk to a cable car in minutes.

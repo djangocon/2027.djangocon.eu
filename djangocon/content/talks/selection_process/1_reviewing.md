@@ -1,6 +1,8 @@
+---
 title: reviewing
 layout: simple
 order: 1
+---
 
 Reviewers will be asked to review a set of submissions and submit a review (both a few words and a rough rating). After the review period is over, we will go through the talks by category and select the talks based on the accumulated reviews. If we can't decide between two or three talks, we'll check back with the reviewers and ask them for their opinions.
 

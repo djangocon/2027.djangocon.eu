@@ -18,7 +18,7 @@
     "autoprefixer": "^10.7.1",
     "bootstrap": "^5.3.9",
     "browser-sync": "^3.0.4",
-    "cssnano": "^10.1.1",
+    "cssnano": "^10.2.0",
     "esbuild": "^0.28.2",
     "gulp": "^5.0.1",
     "gulp-plumber": "^1.2.1",

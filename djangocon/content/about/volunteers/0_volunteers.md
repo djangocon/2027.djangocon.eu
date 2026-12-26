@@ -1,6 +1,8 @@
+---
 title: Volunteers
 layout: simple
 order: 0
+---
 
 **DjangoCon Europe 2027 is run by volunteers, and we would love you to be one of them.**
 

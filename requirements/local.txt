@@ -4,6 +4,6 @@ pytest==9.2.0
 pytest-django==4.14.0
 Pillow==13.0.0
 
-ruff==0.17.7
-djlint==1.54.9
+ruff==0.17.8
+djlint==1.54.17
 pre-commit==4.7.0

@@ -1,6 +1,8 @@
+---
+title: T-Shirts
 layout: simple
 order: 0
-title: T-Shirts
+---
 
 At DjangoCon Europe 2027 we're not just about code – we're about making a statement. And what better way to do so than with our official T-shirt?
 

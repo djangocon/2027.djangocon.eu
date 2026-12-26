@@ -1,6 +1,8 @@
+---
+title: Code of Conduct
 layout: simple
 order: 0
-title: Code of Conduct
+---
 
 DjangoCon Europe is committed to providing a safe, inclusive, and respectful environment for everyone who takes part — in person at SoWi University Innsbruck, and online.
 

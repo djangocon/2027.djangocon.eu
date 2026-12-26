@@ -1,6 +1,8 @@
+---
 title: topics
 layout: simple
 order: 2
+---
 
 - Django internals and challenges in modern web development.
 - Wild ideas, clever hacks, surprising or cool use cases.

@@ -1,6 +1,8 @@
+---
 title: Custom Sponsorship Packages
 layout: simple
 order: 2
+---
 
 To leverage your brand exposure, or to generate specific or even private networking opportunities, we can build a package around your business goals instead of a stock one. Options we regularly put together:
 
