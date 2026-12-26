@@ -25,7 +25,9 @@ just down
 `just` on its own lists every recipe. The node container watches `djangocon/static/sass`
 and recompiles `project.css` on change — edit the SCSS, never the CSS. Other useful
 recipes: `just manage <cmd>`, `just shell`, `just lint` (all pre-commit hooks),
-`just pytest`, `just assets` (one-off SCSS/JS build), `just collectstatic`.
+`just pytest`, `just assets` (one-off SCSS/JS build), `just collectstatic`,
+`just prune-branches` (deletes your local branches that were merged and removed
+on GitHub).
 
 The site has no database and no models: every page is rendered from the files in
 `djangocon/content/`. There is nothing to migrate.
@@ -79,15 +81,23 @@ on, add `?now=2027-02-18T11:00` to any URL to see it as it will be then.
 ### The screen at the venue
 
 `/screen/` is a page for a TV: open it full screen (F11, or a browser in kiosk
-mode) on whatever drives the display and leave it. It shows the clock, what is
-on now and the slots that follow (sessions in their room's column, breaks and
-everything else across the rooms, all as the same kind of card), and a panel
-that rotates between a QR code to the schedule, the sponsors and, once there is
-a link, a QR code to sign up for a lightning talk.
+mode) on whatever drives the display and leave it. It is made to be read in a
+glance from across a foyer, so it shows little and shows it large:
 
-A display turned upright gets its own layout without being asked: the rooms
-stacked in one list, each card naming its room, and the QR codes and sponsors
-in a band under it.
+- the clock;
+- what is on now, one block per room: the room, the title, the speaker, when
+  it ends, and a bar that fills as it runs (a break takes the place of a room
+  with nothing on);
+- what is next, one line each: the time, the title and the room;
+- one panel that shows one thing at a time: a QR code to the schedule, the
+  Wi-Fi and Code of Conduct contact, each sponsor in turn and, once there is a
+  link, a QR code to sign up for a lightning talk.
+
+Session types, abstracts and anything else that would shrink the letters are
+left to the schedule page the QR code opens.
+
+A display turned upright gets its own layout without being asked: the same
+blocks and lines down the screen, and the panel in a band under them.
 
 Flags in the address change how it behaves: `?room=main-hall` keeps one room,
 for a screen at its door, and `?theme=light` suits a bright room (dark is the
@@ -172,16 +182,24 @@ a `<noscript>` block could not report anything.
 
 ## Editing site content
 
-No Python needed for any of this.
+No Python needed for any of this. The footer of every page has an "edit this
+page" link to its text on GitHub: the Markdown file when the page is one file,
+its folder when it is several sections. (A talk or a speaker page links to its
+template instead: their words come from pretalx and are edited there.)
 
 **Page text** lives in `djangocon/content/<section>/<page>/*.md`. Each file starts
-with a small metadata block:
+with a small metadata block between two `---` lines:
 
 ```
+---
 title: How to Apply
 layout: simple
 order: 1
+---
 ```
+
+It looks like YAML front matter but is read as plain `key: value` lines: write
+the value as it should appear, without quotes, even when it has a colon in it.
 
 `order` sets the position on the page, and `layout` picks a template from
 `djangocon/templates/modules/`. A layout name that doesn't exist falls back to
