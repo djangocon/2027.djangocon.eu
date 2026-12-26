@@ -1,18 +1,4 @@
-FROM python:3.14-slim-bookworm AS python
-
-FROM python AS python-build-stage
-
-ARG BUILD_ENVIRONMENT=local
-
-RUN apt-get update && apt-get install --no-install-recommends -y \
-  build-essential
-
-COPY ./requirements .
-
-RUN pip wheel --wheel-dir /usr/src/app/wheels  \
-  -r ${BUILD_ENVIRONMENT}.txt
-
-FROM python AS python-run-stage
+FROM python:3.14-slim-bookworm
 
 ARG BUILD_ENVIRONMENT=local
 ARG APP_HOME=/app
@@ -23,28 +9,24 @@ ENV BUILD_ENV=${BUILD_ENVIRONMENT}
 
 WORKDIR ${APP_HOME}
 
+# git: pre-commit runs in this image.
+# libfribidi0: Pillow kerns text (raqm) only when it finds FriBiDi. Without it,
+#   the share cards fetch_schedule draws differ from the ones CI draws.
+# libatomic1: the Node.js pre-commit downloads for prettier does not start
+#   without it.
 RUN apt-get update && apt-get install --no-install-recommends -y \
-  sudo git bash-completion nano ssh
-
-RUN groupadd --gid 1000 dev-user \
-  && useradd --uid 1000 --gid dev-user --shell /bin/bash --create-home dev-user \
-  && echo dev-user ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/dev-user \
-  && chmod 0440 /etc/sudoers.d/dev-user
-
-RUN apt-get update && apt-get install --no-install-recommends -y \
-  gettext \
+  git \
   libfribidi0 \
   libatomic1 \
-  && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
   && rm -rf /var/lib/apt/lists/*
 
-COPY --from=python-build-stage /usr/src/app/wheels  /wheels/
-
-RUN pip install --no-cache-dir --no-index --find-links=/wheels/ /wheels/* \
-  && rm -rf /wheels/
+# Every package comes as a wheel, so the image needs no compiler. If a new one
+# has none for this platform, --only-binary stops the build and says so.
+COPY ./requirements /requirements
+RUN --mount=type=cache,target=/root/.cache/pip \
+  pip install --only-binary=:all: -r /requirements/${BUILD_ENVIRONMENT}.txt
 
 COPY ./compose/django/start /start
-RUN sed -i 's/\r$//g' /start
-RUN chmod +x /start
+RUN sed -i 's/\r$//g' /start && chmod +x /start
 
 COPY . ${APP_HOME}

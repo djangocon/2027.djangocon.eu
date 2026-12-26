@@ -1,9 +1,9 @@
-FROM docker.io/node:22-bookworm-slim
+FROM docker.io/node:22-alpine
 
 WORKDIR /app
 
 COPY ./package.json ./package-lock.json /app/
 
-RUN npm ci && npm cache clean --force
+RUN --mount=type=cache,target=/root/.npm npm ci
 
 ENV PATH=./node_modules/.bin/:$PATH
