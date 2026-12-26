@@ -5,6 +5,7 @@ Base settings to build other settings files upon.
 from pathlib import Path
 
 import environ
+from django.utils.csp import CSP
 
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent.parent
 APPS_DIR = BASE_DIR / "djangocon"
@@ -42,6 +43,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "djangocon.site.security_headers.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.http.ConditionalGetMiddleware",
@@ -77,6 +79,32 @@ TEMPLATES = [
 
 X_FRAME_OPTIONS = "DENY"
 SILENCED_SYSTEM_CHECKS = ["security.W003"]
+
+# The Content-Security-Policy, sent by Django's ContentSecurityPolicyMiddleware.
+# No inline script or style is allowed. The outside hosts are Google Analytics
+# (loaded only after consent), the YouTube player and thumbnails on talk pages,
+# and the OpenStreetMap embed on the venue page.
+GOOGLE_ANALYTICS_HOSTS = [
+    "https://*.google-analytics.com",
+    "https://*.analytics.google.com",
+    "https://*.googletagmanager.com",
+]
+SECURE_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF, "https://www.googletagmanager.com"],
+    "style-src": [CSP.SELF],
+    "img-src": [CSP.SELF, "data:", "blob:", "https://i.ytimg.com", *GOOGLE_ANALYTICS_HOSTS],
+    "font-src": [CSP.SELF],
+    "connect-src": [CSP.SELF, *GOOGLE_ANALYTICS_HOSTS],
+    "media-src": [CSP.SELF],
+    "frame-src": ["https://www.youtube-nocookie.com", "https://www.openstreetmap.org"],
+    "worker-src": [CSP.SELF],
+    "manifest-src": [CSP.SELF],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+}
 
 LOGGING = {
     "version": 1,

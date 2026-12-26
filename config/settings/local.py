@@ -18,3 +18,8 @@ CACHES = {
 INSTALLED_APPS = ["whitenoise.runserver_nostatic", *INSTALLED_APPS]
 
 X_FRAME_OPTIONS = "SAMEORIGIN"
+
+# In development the policy only reports: browser-sync injects an inline script.
+# What it would have blocked goes to /csp-report/ (config/urls.py), which logs it.
+SECURE_CSP_REPORT_ONLY = {**SECURE_CSP, "report-uri": "/csp-report/"}
+SECURE_CSP = {}
