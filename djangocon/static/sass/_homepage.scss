@@ -202,6 +202,7 @@
 .hero-section--during .hero-content,
 .hero-section--after .hero-content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .hero-ghost,

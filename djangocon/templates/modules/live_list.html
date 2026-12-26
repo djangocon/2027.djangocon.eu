@@ -1,0 +1,17 @@
+<ul class="live-list" {% if not items %}hidden{% endif %}>
+  {% for item in items %}
+    <li class="live-item live-item--{% if item.is_live %}now{% else %}next{% endif %}">
+      <span class="live-tag">
+        {% if item.is_live %}
+          On now
+        {% elif item.is_today %}
+          Next · {{ item.session.start|date:"H:i" }}
+        {% else %}
+          Next · {{ item.session.start|date:"D H:i" }}
+        {% endif %}
+      </span>
+      <a href="{% url 'talk' item.session.code %}">{{ item.session.title }}</a>
+      <span class="live-meta">{{ item.session.room.title }}{% if item.session.room and item.session.speakers %} · {% endif %}{{ item.session.speaker_names }}</span>
+    </li>
+  {% endfor %}
+</ul>

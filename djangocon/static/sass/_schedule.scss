@@ -987,8 +987,50 @@ $time-column: 4.5rem;
 
 .live-now {
   margin: 0 auto $space-lg;
-  max-width: 44rem;
   text-align: start;
+
+  .live-list {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .live-item {
+    align-content: start;
+
+    a {
+      -webkit-box-orient: vertical;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-height: $leading-tight;
+      overflow: hidden;
+    }
+  }
+
+  .live-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: $bp-md) {
+    margin-bottom: $space-sm;
+
+    .live-list {
+      grid-auto-columns: 80%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .live-item {
+      padding-block: $space-2xs;
+      scroll-snap-align: start;
+
+      a {
+        font-size: $text-md;
+      }
+    }
+  }
 }
 
 .live-now-fallback {
