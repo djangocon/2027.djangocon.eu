@@ -115,8 +115,6 @@ typings/
 !.vscode/extensions.json
 *.code-workspace
 
-.devcontainer/bash_history
-
 .idea/**/workspace.xml
 .idea/**/tasks.xml
 .idea/dictionaries
