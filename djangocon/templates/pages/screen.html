@@ -42,6 +42,7 @@
         data-end="{{ event.end|date:'Y-m-d' }}"
         data-sprints-start="{{ event.sprints_start|date:'Y-m-d' }}">
     {{ rows|json_script:"screen-rows" }}
+    {{ rooms|json_script:"screen-rooms" }}
     <header class="screen-header">
       <img src="{% if theme == 'light' %}{% static 'images/logo/logo_djceu27_light.svg' %}{% else %}{% static 'images/logo/logo_djceu27.svg' %}{% endif %}"
            alt="{{ event.name }}, {{ event.venue.city }}"
@@ -52,90 +53,86 @@
       <p class="screen-clock" data-screen-clock></p>
     </header>
     <main class="screen-main">
-      <section class="screen-programme" aria-label="Now and next">
-        <h1 class="screen-hidden">Now and next at {{ event.name }}</h1>
-        <div class="screen-room-names">
-          {% for room in rooms %}<h2 class="screen-room-name" data-screen-room="{{ room }}">{{ room }}</h2>{% endfor %}
-        </div>
-        <div class="screen-slots" data-screen-slots></div>
-        <p class="screen-done" data-screen-done hidden>
-          That is all for this year.
-          <br />
-          Thank you, {{ event.venue.city }}!
-        </p>
-        <noscript>
-          <p class="screen-done">This screen needs JavaScript to follow the clock.</p>
-        </noscript>
+      <h1 class="screen-hidden">Now and next at {{ event.name }}</h1>
+      <section class="screen-now" data-screen-now hidden>
+        <h2 class="screen-label">Now</h2>
+        <div class="screen-now-list" data-screen-now-list></div>
       </section>
-      <aside class="screen-side" aria-label="Good to know">
-        <div class="screen-slides" data-screen-slides>
-          {% if onsite.lightning_signup.0 %}
-            <section class="screen-slide" data-screen-slide="lightning">
-              <p class="screen-slide-kicker">Lightning talks</p>
-              <h2 class="screen-slide-title">Five minutes, any topic. Yours?</h2>
-              <div class="screen-qr">{% qr_code onsite.lightning_signup.0 "QR code to sign up for a lightning talk" %}</div>
-              <p class="screen-slide-text">Scan to sign up for a slot.</p>
-              <p class="screen-slide-url" data-screen-lightning-when></p>
-            </section>
-          {% endif %}
-          <section class="screen-slide" data-screen-slide="schedule">
-            <p class="screen-slide-kicker">On your phone</p>
-            <h2 class="screen-slide-title">The schedule, in your pocket</h2>
-            <div class="screen-qr">{% qr_code schedule_url "QR code to the schedule" %}</div>
-            <p class="screen-slide-text">Star the talks you want and add them to your calendar.</p>
-            <p class="screen-slide-url">{{ event.domain }}/talks/schedule</p>
-          </section>
-          {% for sponsor in sponsor_slides %}
-            <section class="screen-slide screen-slide--sponsor"
-                     data-screen-slide="sponsor">
-              <p class="screen-slide-kicker">Thank you to our sponsors</p>
-              <div class="screen-sponsor">
-                <h2 class="screen-sponsor-tier">{{ sponsor.tier }}</h2>
-                <img src="{% static sponsor.logo %}"
-                     alt="{{ sponsor.name }}"
-                     class="screen-sponsor-logo"
-                     {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
-              </div>
-              {% if sponsor.domain %}<p class="screen-slide-url">{{ sponsor.domain }}</p>{% endif %}
-              {% with current=forloop.counter %}
-                <p class="screen-sponsor-dots" aria-hidden="true">
-                  {% for other in sponsor_slides %}
-                    <span{% if forloop.counter == current %} class="is-current"{% endif %}></span>
-                  {% endfor %}
-                </p>
-              {% endwith %}
-            </section>
-          {% endfor %}
-        </div>
-      </aside>
+      <section class="screen-next" data-screen-next hidden>
+        <h2 class="screen-label">Next</h2>
+        <div class="screen-next-list" data-screen-next-list></div>
+      </section>
+      <p class="screen-done" data-screen-done hidden>
+        That is all for this year.
+        <br />
+        Thank you, {{ event.venue.city }}!
+      </p>
+      <noscript>
+        <p class="screen-done">This screen needs JavaScript to follow the clock.</p>
+      </noscript>
     </main>
-    <footer class="screen-footer">
-      {% if onsite.wifi_network.0 %}
-        <p class="screen-fact">
-          <span class="screen-fact-label">Wi-Fi</span>
-          {{ onsite.wifi_network.0 }}
-          {% if onsite.wifi_password.0 %}
-            <span class="screen-fact-label">Password</span>
-            {{ onsite.wifi_password.0 }}
-          {% endif %}
-        </p>
-      {% endif %}
-      <p class="screen-fact">
-        <span class="screen-fact-label">Code of Conduct</span>
-        {% if onsite.coc_phone.0 %}
-          {{ onsite.coc_phone.0 }}
-        {% elif onsite.coc_email.0 %}
-          {{ onsite.coc_email.0 }}
-        {% else %}
-          Any organiser or volunteer
+    <aside class="screen-side" aria-label="Good to know">
+      <div class="screen-slides" data-screen-slides>
+        {% if onsite.lightning_signup.0 %}
+          <section class="screen-slide" data-screen-slide="lightning">
+            <p class="screen-slide-kicker">Lightning talks</p>
+            <h2 class="screen-slide-title">Five minutes, any topic. Yours?</h2>
+            <div class="screen-qr">{% qr_code onsite.lightning_signup.0 "QR code to sign up for a lightning talk" %}</div>
+            <p class="screen-slide-note">Scan to sign up</p>
+            <p class="screen-slide-note" data-screen-lightning-when></p>
+          </section>
         {% endif %}
-      </p>
-      <p class="screen-fact">
-        <span class="screen-fact-label">Emergency</span>
-        112
-      </p>
-      <p class="screen-fact screen-fact--site">{{ event.domain }}</p>
-    </footer>
+        <section class="screen-slide" data-screen-slide="schedule">
+          <p class="screen-slide-kicker">On your phone</p>
+          <h2 class="screen-slide-title">The schedule, in your pocket</h2>
+          <div class="screen-qr">{% qr_code schedule_url "QR code to the schedule" %}</div>
+          <p class="screen-slide-note">{{ event.domain }}/talks/schedule</p>
+        </section>
+        <section class="screen-slide screen-slide--facts" data-screen-slide="facts">
+          <p class="screen-slide-kicker">Good to know</p>
+          {% if onsite.wifi_network.0 %}
+            <p class="screen-fact">
+              <span class="screen-fact-label">Wi-Fi</span>
+              {{ onsite.wifi_network.0 }}
+            </p>
+            {% if onsite.wifi_password.0 %}
+              <p class="screen-fact">
+                <span class="screen-fact-label">Password</span>
+                {{ onsite.wifi_password.0 }}
+              </p>
+            {% endif %}
+          {% endif %}
+          <p class="screen-fact">
+            <span class="screen-fact-label">Code of Conduct</span>
+            {% if onsite.coc_phone.0 %}
+              {{ onsite.coc_phone.0 }}
+            {% elif onsite.coc_email.0 %}
+              {{ onsite.coc_email.0 }}
+            {% else %}
+              Any organiser or volunteer
+            {% endif %}
+          </p>
+          <p class="screen-fact">
+            <span class="screen-fact-label">Emergency</span>
+            112
+          </p>
+        </section>
+        {% for sponsor in sponsor_slides %}
+          <section class="screen-slide screen-slide--sponsor"
+                   data-screen-slide="sponsor">
+            <p class="screen-slide-kicker">Thank you to our sponsors</p>
+            <div class="screen-sponsor">
+              <img src="{% static sponsor.logo %}"
+                   alt="{{ sponsor.name }}"
+                   class="screen-sponsor-logo"
+                   {% if sponsor.width %}width="{{ sponsor.width }}" height="{{ sponsor.height }}"{% endif %} />
+            </div>
+            <h2 class="screen-slide-title">{{ sponsor.tier }}</h2>
+            {% if sponsor.domain %}<p class="screen-slide-note">{{ sponsor.domain }}</p>{% endif %}
+          </section>
+        {% endfor %}
+      </div>
+    </aside>
     <div class="screen-options">
       <button type="button"
               class="screen-options-toggle"

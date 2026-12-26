@@ -92,6 +92,11 @@ def _rows(html: str) -> list[dict]:
     return json.loads(match.group(1))
 
 
+def _rooms(html: str) -> list[str]:
+    match = re.search(r'<script id="screen-rooms" type="application/json">(.*?)</script>', html, re.S)
+    return json.loads(match.group(1))
+
+
 class TestQrCode:
     def test_draws_every_dark_module_inside_a_quiet_zone(self):
         matrix = segno.make(SIGN_UP, error="m", micro=False).matrix
@@ -148,10 +153,9 @@ class TestScreen:
         assert (lightning["kind"], lightning["lightning"]) == ("event", True)
         assert (sprints["where"], sprints["start"]) == ("Room 3", "2027-02-20T09:00:00+01:00")
 
-    def test_has_a_column_per_room_and_the_event_dates_for_the_script(self, client: Client, venue):
+    def test_sends_the_rooms_in_order_and_the_event_dates_for_the_script(self, client: Client, venue):
         html = client.get("/screen/").content.decode()
-        assert html.count("data-screen-room=") == len(SCHEDULE["rooms"])
-        assert 'data-screen-room="Main hall"' in html
+        assert _rooms(html) == SCHEDULE["rooms"]
         assert 'data-time-zone="Europe/Vienna"' in html
         assert 'data-start="2027-02-17"' in html
         assert 'data-end="2027-02-21"' in html
@@ -160,7 +164,7 @@ class TestScreen:
 
     def test_one_room_for_a_screen_at_its_door(self, client: Client, venue):
         html = client.get("/screen/?room=WORKSHOPS").content.decode()
-        assert html.count("data-screen-room=") == 1
+        assert _rooms(html) == ["Workshops"]
         assert "screen--one-room" in html
         assert [row["title"] for row in _rows(html) if row["kind"] == "session"] == ["A workshop"]
         assert "Coffee" in [row["title"] for row in _rows(html)]
@@ -189,12 +193,13 @@ class TestScreen:
         assert 'alt="Django Software Foundation"' in html
         count = sum(len(entries) for entries in get_sponsors().values())
         assert html.count('data-screen-slide="sponsor"') == html.count('class="screen-sponsor-logo"') == count > 0
-        assert html.count('class="is-current"') == count
 
-    def test_shows_the_venue_facts_the_app_shows(self, client: Client, venue):
+    def test_shows_the_venue_facts_the_app_shows_on_a_slide_of_their_own(self, client: Client, venue):
         html = client.get("/screen/").content.decode()
-        assert "conduct@djangocon.eu" in html
-        assert "Emergency" in html
+        facts = html[html.index('data-screen-slide="facts"') :]
+        facts = facts[: facts.index("</section>")]
+        assert "conduct@djangocon.eu" in facts
+        assert "Emergency" in facts
 
     def test_is_not_in_the_sitemap(self, client: Client, venue):
         assert "/screen/" not in client.get("/sitemap.xml").content.decode()
