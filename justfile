@@ -8,9 +8,10 @@ build *args:
     @echo "Building images..."
     @docker compose build {{ args }}
 
+# Start the containers (-V: with the node_modules of the current image, not of the last container).
 up:
     @echo "Starting up containers..."
-    @docker compose up -d --remove-orphans
+    @docker compose up -d --remove-orphans -V
 
 down:
     @echo "Stopping containers..."

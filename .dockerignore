@@ -2,11 +2,18 @@
 .gitattributes
 .github
 .gitignore
-.gitlab-ci.yml
 .idea
+.vscode
 .pre-commit-config.yaml
-.readthedocs.yml
-.travis.yml
-venv
 .git
 .envs/
+
+# Installed or generated on the host; the images make their own.
+.venv
+venv
+node_modules
+staticfiles
+**/__pycache__
+.cache
+.pytest_cache
+.ruff_cache

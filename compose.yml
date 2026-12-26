@@ -7,6 +7,8 @@ services:
     container_name: djangocon_local_django
     volumes:
       - .:/app:z
+      # Keeps the hooks `just lint` installs, so only the first run waits for them.
+      - pre-commit:/root/.cache/pre-commit
     env_file:
       - ./.envs/.django
     ports:
@@ -28,3 +30,6 @@ services:
     ports:
       - '3000:3000'
       - '3001:3001'
+
+volumes:
+  pre-commit:
