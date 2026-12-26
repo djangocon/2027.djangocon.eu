@@ -27,8 +27,7 @@ class TestEditLink:
     def test_a_page_of_one_file_opens_that_file_to_edit(self, client: Client):
         html = client.get("/conduct/code_of_conduct/").content.decode()
         assert (
-            _edit_link(html)
-            == f"{REPOSITORY}/edit/main/djangocon/content/conduct/code_of_conduct/code_of_conduct.md"
+            _edit_link(html) == f"{REPOSITORY}/edit/main/djangocon/content/conduct/code_of_conduct/code_of_conduct.md"
         )
 
     def test_a_page_of_several_sections_opens_their_folder(self, client: Client):
