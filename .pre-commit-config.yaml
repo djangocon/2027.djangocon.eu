@@ -53,7 +53,7 @@ repos:
     hooks:
       - id: pyproject-fmt
 
-  - repo: https://github.com/Riverside-Healthcare/djLint
+  - repo: https://github.com/djlint/djLint
     rev: v1.54.17
     hooks:
       - id: djlint-reformat-django
