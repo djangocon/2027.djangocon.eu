@@ -1,6 +1,6 @@
 ---
 title: T-Shirts
-layout: simple
+layout: tshirt
 order: 0
 ---
 

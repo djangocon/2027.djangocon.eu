@@ -9713,6 +9713,180 @@ h2 {
     grid-template-columns: 1fr;
   }
 }
+.tshirt-page {
+  -webkit-box-align: start;
+      -ms-flex-align: start;
+          align-items: start;
+  display: grid;
+  gap: 3rem;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  margin: 2rem auto 0;
+  max-width: 68rem;
+}
+@media (max-width: 992px) {
+  .tshirt-page {
+    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tshirt-stage {
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 42%, #fff, #dad9dd 75%);
+  border-radius: 16px;
+  max-height: 80vh;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+:root[data-theme=dark] .tshirt-stage {
+  background: radial-gradient(circle at 50% 42%, #6b6c74, #26272b 78%);
+}
+
+.tshirt-canvas {
+  cursor: -webkit-grab;
+  cursor: grab;
+  display: none;
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  -ms-touch-action: pan-y;
+      touch-action: pan-y;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+      -ms-user-select: none;
+          user-select: none;
+  width: 100%;
+}
+.is-ready .tshirt-canvas {
+  display: block;
+}
+.is-turning .tshirt-canvas {
+  cursor: -webkit-grabbing;
+  cursor: grabbing;
+}
+
+.tshirt-flat {
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  background: #1b1b1e;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  gap: 6%;
+  height: 100%;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  padding: 6%;
+}
+.tshirt-flat img {
+  height: auto;
+  min-width: 0;
+  width: 47%;
+}
+.is-ready .tshirt-flat {
+  display: none;
+}
+
+.tshirt-sample,
+.tshirt-hint {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0;
+  pointer-events: none;
+  position: absolute;
+  text-transform: uppercase;
+  z-index: 1;
+}
+
+.tshirt-sample {
+  background: var(--accent);
+  border-radius: 50px;
+  color: #fff;
+  left: 1rem;
+  padding: 0.25rem 0.75rem;
+  top: 1rem;
+}
+
+.tshirt-hint {
+  bottom: 1rem;
+  color: var(--text-muted);
+  display: none;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+:root[data-theme=dark] .tshirt-hint {
+  color: #e0e0e0;
+}
+.is-ready .tshirt-hint {
+  display: block;
+  -webkit-transition: opacity var(--duration-base) var(--ease-base);
+  transition: opacity var(--duration-base) var(--ease-base);
+}
+.was-turned .tshirt-hint {
+  opacity: 0;
+}
+
+.tshirt-controls {
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  margin-top: 1rem;
+  visibility: hidden;
+}
+.is-ready .tshirt-controls {
+  visibility: visible;
+}
+
+.tshirt-sides {
+  border: 1px solid var(--ink);
+  border-radius: 50px;
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  overflow: hidden;
+}
+
+.tshirt-side {
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-weight: 700;
+  min-height: 2.75rem;
+  padding: 0 1.5rem;
+}
+.tshirt-side[aria-pressed=true] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.tshirt-side:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: -5px;
+}
+
+.tshirt-turn {
+  -webkit-box-flex: 1;
+      -ms-flex: 1 1 8rem;
+          flex: 1 1 8rem;
+}
+.tshirt-turn input {
+  accent-color: var(--accent);
+  display: block;
+  height: 2.75rem;
+  width: 100%;
+}
+
 .companion-only,
 .companion-tabbar {
   display: none;
