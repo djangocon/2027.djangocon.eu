@@ -240,6 +240,16 @@ For photos that usually means:
 browser, or `cwebp -q 78 -resize 800 0 in.png -o out.webp` from the command
 line.
 
+**The T-shirt design** goes in `djangocon/static/images/tshirt/` as `front.svg`
+(or `.png`, `.webp`) and, if the back is printed, `back.svg`. As soon as there is
+a front print, `/information/tshirts/` shows it on a dark 3D shirt the visitor can
+turn; until then the page is only its text. The print needs a transparent
+background and light ink, and fills an area 5 wide by 6 high, from the top
+(1200×1440 for a PNG or WebP). Convert the text of an SVG to outlines: it cannot
+load the site's fonts. Say what the prints show with `front:` and `back:` in the
+page's metadata, for people who cannot see them. To work on the viewer before
+there is a design, open the page locally with `?sample`.
+
 **Sponsors** live in `djangocon/content/sponsors.json`, grouped by tier. Copy an
 existing entry to add one. Empty tiers are hidden automatically. Set `filter` to
 `true` when a dark logo needs inverting to white. On the sponsors page, Gold and

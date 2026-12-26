@@ -60,7 +60,7 @@ function styles() {
 
 function scripts() {
   return src(
-    ['project', 'head', 'consent', 'screen'].map(
+    ['project', 'head', 'consent', 'screen', 'tshirt'].map(
       (name) => `${paths.js}/${name}.js`,
     ),
   )

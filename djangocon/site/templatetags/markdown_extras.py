@@ -2,11 +2,13 @@ import datetime as dt
 import re
 
 from django import template
+from django.conf import settings
 from django.template.loader import select_template
 from django.utils import timezone
 
 from djangocon.site.utils import content as content_module
 from djangocon.site.utils.content import render_markdown_file
+from djangocon.site.utils.tshirt import get_design
 
 register = template.Library()
 
@@ -17,6 +19,12 @@ FALLBACK_LAYOUT = "simple"
 def get_sponsors():
     """``{% get_sponsors as sponsors %}``, for a content layout that lists them."""
     return content_module.get_sponsors()
+
+
+@register.simple_tag(takes_context=True)
+def get_tshirt_design(context):
+    """``{% get_tshirt_design as design %}``: None until there is one. With DEBUG on, ``?sample`` shows the sample."""
+    return get_design(sample=settings.DEBUG and "sample" in context["request"].GET)
 
 
 @register.filter

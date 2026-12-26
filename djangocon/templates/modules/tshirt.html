@@ -1,0 +1,60 @@
+{% load markdown_extras static %}
+
+{% get_tshirt_design as design %}
+{% if not design %}
+  {% include "modules/simple.html" %}
+{% else %}
+  {% with title=content|meta:"title" parent=content|meta:"parent" %}
+    <div class="container" id="pages">
+      {% include "modules/page_title.html" %}
+      <div class="tshirt-page">
+        <div class="tshirt"
+             data-tshirt
+             data-front="{% static design.front %}"
+             {% if design.back %}data-back="{% static design.back %}"{% endif %}>
+          <div class="tshirt-stage">
+            {% if design.is_sample %}<p class="tshirt-sample">Sample design</p>{% endif %}
+            <canvas class="tshirt-canvas"
+                    data-tshirt-canvas
+                    role="img"
+                    aria-label="The T-shirt"></canvas>
+            {# What shows without WebGL or JavaScript: the prints, flat. #}
+            <div class="tshirt-flat">
+              <img src="{% static design.front %}"
+                   alt="{{ content|meta:'front'|default:'The print on the front of the T-shirt' }}" />
+              {% if design.back %}
+                <img src="{% static design.back %}"
+                     alt="{{ content|meta:'back'|default:'The print on the back of the T-shirt' }}" />
+              {% endif %}
+            </div>
+            <p class="tshirt-hint" aria-hidden="true">Drag to turn</p>
+          </div>
+          <div class="tshirt-controls">
+            <div class="tshirt-sides" role="group" aria-label="Side">
+              <button type="button"
+                      class="tshirt-side"
+                      data-tshirt-side="front"
+                      aria-pressed="true">Front</button>
+              <button type="button"
+                      class="tshirt-side"
+                      data-tshirt-side="back"
+                      aria-pressed="false">Back</button>
+            </div>
+            <label class="tshirt-turn">
+              <span class="visually-hidden">Turn the T-shirt</span>
+              <input type="range"
+                     min="-180"
+                     max="180"
+                     step="5"
+                     value="-20"
+                     autocomplete="off"
+                     data-tshirt-turn />
+            </label>
+          </div>
+        </div>
+        <div class="simple-content">{{ content.html|safe }}</div>
+      </div>
+    </div>
+    <script defer src="{% static 'js/tshirt.min.js' %}"></script>
+  {% endwith %}
+{% endif %}

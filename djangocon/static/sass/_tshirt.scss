@@ -1,0 +1,165 @@
+@use 'variables' as *;
+
+.tshirt-page {
+  align-items: start;
+  display: grid;
+  gap: $space-xl;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  margin: $space-lg auto 0;
+  max-width: $reading-width;
+
+  @media (max-width: $bp-lg) {
+    gap: $space-lg;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tshirt-stage {
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 42%, #fff, #dad9dd 75%);
+  border-radius: $radius-lg;
+  max-height: 80vh;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+
+  // Lighter than the page in dark mode: a black shirt has to stand out.
+  :root[data-theme='dark'] & {
+    background: radial-gradient(circle at 50% 42%, #6b6c74, #26272b 78%);
+  }
+}
+
+.tshirt-canvas {
+  cursor: grab;
+  display: none;
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  // Sideways turns the shirt; up and down still scrolls the page.
+  touch-action: pan-y;
+  user-select: none;
+  width: 100%;
+
+  .is-ready & {
+    display: block;
+  }
+
+  .is-turning & {
+    cursor: grabbing;
+  }
+}
+
+.tshirt-flat {
+  align-items: center;
+  background: #1b1b1e;
+  display: flex;
+  gap: 6%;
+  height: 100%;
+  justify-content: center;
+  padding: 6%;
+
+  img {
+    height: auto;
+    min-width: 0;
+    width: 47%;
+  }
+
+  .is-ready & {
+    display: none;
+  }
+}
+
+.tshirt-sample,
+.tshirt-hint {
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+  letter-spacing: 0.08em;
+  margin: 0;
+  pointer-events: none;
+  position: absolute;
+  text-transform: uppercase;
+  z-index: 1;
+}
+
+.tshirt-sample {
+  background: var(--accent);
+  border-radius: $radius-pill;
+  color: #fff;
+  left: $space-sm;
+  padding: $space-3xs $space-xs;
+  top: $space-sm;
+}
+
+.tshirt-hint {
+  bottom: $space-sm;
+  color: var(--text-muted);
+  display: none;
+  left: 0;
+  right: 0;
+  text-align: center;
+
+  :root[data-theme='dark'] & {
+    color: #e0e0e0;
+  }
+
+  .is-ready & {
+    display: block;
+    transition: opacity var(--duration-base) var(--ease-base);
+  }
+
+  .was-turned & {
+    opacity: 0;
+  }
+}
+
+// Nothing to control until the script runs.
+.tshirt-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm $space-md;
+  margin-top: $space-sm;
+  visibility: hidden;
+
+  .is-ready & {
+    visibility: visible;
+  }
+}
+
+.tshirt-sides {
+  border: 1px solid var(--ink);
+  border-radius: $radius-pill;
+  display: inline-flex;
+  overflow: hidden;
+}
+
+.tshirt-side {
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-weight: $weight-bold;
+  min-height: 2.75rem;
+  padding: 0 $space-md;
+
+  &[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: -5px;
+  }
+}
+
+.tshirt-turn {
+  flex: 1 1 8rem;
+
+  input {
+    accent-color: var(--accent);
+    display: block;
+    height: 2.75rem;
+    width: 100%;
+  }
+}
