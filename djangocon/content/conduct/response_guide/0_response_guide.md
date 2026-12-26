@@ -10,4 +10,4 @@ Conferences run under time pressure and social stress; good process exists preci
 
 Some parts of this guide discuss very severe incidents, like ongoing violence. These events are not expected at DjangoCon, but we want to be as prepared as reasonably possible for anything from the most common minor incidents to the most severe cases.
 
-This is an internal document for organizers, volunteers, and the CARE team, though a public summary may be extracted from it.
+It is written for organizers, volunteers, and the CARE team. We publish it so that everyone can see how we handle reports.
