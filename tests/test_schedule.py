@@ -19,6 +19,7 @@ from djangocon.site.management.commands.fetch_schedule import from_export
 from djangocon.site.management.commands.fetch_schedule import from_featured
 from djangocon.site.management.commands.fetch_schedule import speakers_from_talk_page
 from djangocon.site.templatetags.schedule_tags import initials
+from djangocon.site.templatetags.schedule_tags import live_sessions
 from djangocon.site.templatetags.schedule_tags import pretalx_markdown
 from djangocon.site.utils import ics
 from djangocon.site.utils.content import content_dir
@@ -487,6 +488,42 @@ class TestEventPhase:
     def test_the_before_hero_has_no_ghost(self, client: Client, settings):
         settings.DEBUG = True
         assert "hero-ghost" not in client.get("/?now=2026-12-08T12:00").content.decode()
+
+    @pytest.mark.usefixtures("released")
+    @pytest.mark.parametrize(
+        ("moment", "hero", "per_room"),
+        [
+            ("2027-02-17T08:00", ["KEY001", "TLK002", "WRK003"], ["KEY001", "WRK003"]),
+            ("2027-02-17T10:30", ["TLK002", "WRK003", "TLK004"], ["TLK002", "TLK004", "WRK003"]),
+            ("2027-02-17T11:00", ["WRK003", "TLK004"], ["TLK004", "WRK003"]),
+            ("2027-02-20T11:00", [], []),
+        ],
+    )
+    def test_live_sessions_puts_what_is_on_first(self, moment, hero, per_room):
+        now = timezone.make_aware(dt.datetime.fromisoformat(moment))
+        schedule = get_schedule()
+        assert [item["session"].code for item in live_sessions(schedule, now, 3)] == hero
+        assert [item["session"].code for item in live_sessions(schedule, now)] == per_room
+
+    @pytest.mark.usefixtures("released")
+    def test_live_hero_comes_with_its_cards(self, client: Client, settings):
+        """Without them the fallback text flashes until project.js has run."""
+        settings.DEBUG = True
+        html = client.get("/?now=2027-02-17T10:30").content.decode()
+        panel = html[html.index('data-live-now="3"') : html.index("Today's schedule")]
+        text = " ".join(re.sub(r"<[^>]+>", " ", panel).split())
+        assert panel.count("live-item--now") == 2  # noqa: PLR2004
+        assert "On now Two Main Hall · Speaker TLK002" in text
+        assert "Next · Thu 09:00 Day2" in text
+        assert re.search(r"data-live-empty\s+hidden", panel)
+
+    @pytest.mark.usefixtures("released")
+    def test_live_hero_falls_back_when_the_talks_are_over(self, client: Client, settings):
+        settings.DEBUG = True
+        html = client.get("/?now=2027-02-20T11:00").content.decode()
+        assert "The conference is on." in html
+        assert "live-item--" not in html
+        assert not re.search(r"data-live-empty\s+hidden", html)
 
     @pytest.mark.usefixtures("released")
     def test_hero_links_the_timetable_once_it_is_out(self, client: Client, settings):

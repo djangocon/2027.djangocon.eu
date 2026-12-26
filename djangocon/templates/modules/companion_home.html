@@ -1,3 +1,5 @@
+{% load schedule_tags %}
+
 <section class="companion companion-only" aria-labelledby="companion-day">
   <header class="companion-day">
     {% if event_day %}<p class="companion-kicker">Day {{ event_day.number }} of {{ event_day.of }} · {{ event_day.kind }}</p>{% endif %}
@@ -16,8 +18,12 @@
         <h2 id="companion-now">Now and next</h2>
         <a href="{% url 'subpage' 'talks' 'schedule' %}">Schedule →</a>
       </div>
+      {% live_sessions schedule event_now as live_items %}
       <div data-live-now aria-live="polite">
-        <p class="companion-empty">Nothing is running right now.</p>
+        {% include "modules/live_list.html" with items=live_items %}
+        <p class="companion-empty"
+           data-live-empty
+           {% if live_items %}hidden{% endif %}>Nothing is running right now.</p>
       </div>
     </section>
     <section class="companion-card" aria-labelledby="companion-mine">

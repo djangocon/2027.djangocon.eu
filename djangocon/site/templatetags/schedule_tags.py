@@ -5,6 +5,7 @@ from functools import lru_cache
 import markdown as md
 from django import template
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.safestring import SafeString
 from django.utils.safestring import mark_safe
 from markdown.treeprocessors import Treeprocessor
@@ -74,6 +75,33 @@ def initials(name: str) -> str:
     if not parts:
         return "?"
     return (parts[0][0] + (parts[-1][0] if len(parts) > 1 else "")).upper()
+
+
+@register.simple_tag
+def live_sessions(schedule, now, limit: int = 0) -> list[dict]:
+    """What is on at ``now`` and what comes next, as project.js picks it once it runs.
+
+    With a ``limit``, the sessions on now and then the next to start, up to
+    that many. Without one, what is on and what is next in each room.
+    """
+    live = [session for session in schedule.scheduled if session.start <= now < session.end]
+    coming = [session for session in schedule.scheduled if session.start > now]
+    if limit:
+        picked = [*live, *coming][:limit]
+    else:
+        picked = []
+        for room in dict.fromkeys(session.room for session in schedule.scheduled):
+            for pool in (live, coming):
+                picked += [session for session in pool if session.room == room][:1]
+    today = timezone.localdate(now)
+    return [
+        {
+            "session": session,
+            "is_live": session.start <= now,
+            "is_today": timezone.localdate(session.start) == today,
+        }
+        for session in picked
+    ]
 
 
 @register.filter

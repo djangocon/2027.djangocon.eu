@@ -26,15 +26,15 @@
           {% endif %}
           {% if event_phase == "during" %}
             <div class="hero-copy">
-              <h1 class="hero-title">
-                Live from
-                <br />
-                Innsbruck
-              </h1>
+              <h1 class="hero-title">Live from Innsbruck</h1>
               <span class="hero-date">{{ event_now|date:"l j F" }}</span>
               {% if schedule.is_released %}
-                <div class="live-now" data-live-now aria-live="polite">
-                  <p class="live-now-fallback">
+                {% live_sessions schedule event_now 3 as live_items %}
+                <div class="live-now" data-live-now="3" aria-live="polite">
+                  {% include "modules/live_list.html" with items=live_items %}
+                  <p class="live-now-fallback"
+                     data-live-empty
+                     {% if live_items %}hidden{% endif %}>
                     The conference is on. <a href="{% url 'subpage' 'talks' 'schedule' %}">See what is happening in each room</a>.
                   </p>
                 </div>

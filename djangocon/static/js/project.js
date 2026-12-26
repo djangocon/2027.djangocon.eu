@@ -486,21 +486,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const isLive = (s, now) => Date.parse(s.start) <= now && now < Date.parse(s.end);
 
+  const words = (li) => [...li.children].map((el) => el.textContent.trim().replace(/\s+/g, ' ')).join('|');
+  const sameItems = (shown, items) =>
+    shown.length === items.length && shown.every((li, i) => words(li) === words(items[i]));
+
   const render = () => {
     const now = djcClock();
 
-    panels.forEach((panel) => {
-      const list = document.createElement('ul');
-      list.className = 'live-list';
-      rooms.forEach((room) => {
-        const inRoom = sessions.filter((s) => s.room === room);
-        const live = inRoom.find((s) => isLive(s, now));
-        const next = inRoom.find((s) => Date.parse(s.start) > now);
-        if (live) list.append(item('On now', true, live));
-        if (next) list.append(item(`Next · ${when(next.start, now)}`, false, next));
-      });
+    const nowItem = (s) => item('On now', true, s);
+    const nextItem = (s) => item(`Next · ${when(s.start, now)}`, false, s);
+    const coming = (s) => Date.parse(s.start) > now;
 
-      if (list.children.length) panel.replaceChildren(list);
+    panels.forEach((panel) => {
+      const items = [];
+      const limit = Number(panel.dataset.liveNow);
+      if (limit) {
+        const live = sessions.filter((s) => isLive(s, now)).map(nowItem);
+        const next = sessions.filter(coming).map(nextItem);
+        items.push(...[...live, ...next].slice(0, limit));
+      } else {
+        rooms.forEach((room) => {
+          const inRoom = sessions.filter((s) => s.room === room);
+          const live = inRoom.find((s) => isLive(s, now));
+          const next = inRoom.find(coming);
+          if (live) items.push(nowItem(live));
+          if (next) items.push(nextItem(next));
+        });
+      }
+
+      const list = panel.querySelector('.live-list');
+      const empty = panel.querySelector('[data-live-empty]');
+      if (!sameItems([...list.children], items)) list.replaceChildren(...items);
+      list.hidden = !items.length;
+      empty.hidden = items.length > 0;
     });
 
     if (mine) {
