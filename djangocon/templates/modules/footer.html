@@ -1,39 +1,45 @@
 {% load static %}
 
-<div class="container-fluid footer custom-footer">
-  <div class="container-footer">
-    <div class="d-flex flex-column flex-lg-row gap-4 justify-content-evenly align-items-center py-5">
-      <p class="custom-footer-h1">STAY IN THE LOOP</p>
-      <div class="d-flex gap-5 flex-wrap justify-content-center">
+<footer class="custom-footer">
+  <div class="footer-main">
+    <div class="footer-brand">
+      <a class="footer-logo" href="{{ home }}">
+        <img src="{% static 'images/logo/logo_djceu27.svg' %}"
+             alt="{{ event.name }}, {{ event.venue.city }}"
+             width="224"
+             height="56"
+             loading="lazy" />
+      </a>
+      <p class="footer-when">{{ event.dates }}</p>
+      <p class="footer-where">{{ event.venue.name }}, {{ event.venue.city }}, {{ event.venue.country }}</p>
+    </div>
+    <div class="footer-social">
+      <p class="custom-footer-h1">Stay in the loop</p>
+      <ul class="footer-social-list">
         {% for smedia, smedia_href in social_media.items %}
           {% with smedia_logo="images/external_logo/logo_"|add:smedia|add:".svg" %}
-            <div class="text-center footer-social-media-link">
+            <li class="footer-social-media-link">
               <a class="footer-link" href="{{ smedia_href }}" target="_blank" rel="me">
                 <img src="{% static smedia_logo %}" alt="{{ smedia }}" />
               </a>
-            </div>
+            </li>
           {% endwith %}
         {% endfor %}
-      </div>
+      </ul>
     </div>
   </div>
-  <div class="row justify-content-center footer-end">
-    <div class="col row text-center align-self-center justify-content-center">
-      <p class="col-12">© {{ event.year }} DjangoCon Europe</p>
-      <p class="col-12">
-        <span class="d-none d-md-inline">·</span> developed in <a href="https://djangoproject.com">django</a> with <span class="footer-heart">♥</span> by <a href="https://evolutio.pt/">evolutio</a> <span class="d-none d-md-inline">·</span>
-      </p>
-      <p class="col-12">
-        help us improve on <a href="{{ social_media.github }}">GitHub</a>
-        {% if edit_url %}
-          · <a href="{{ edit_url }}" class="footer-edit">edit this page</a>
-        {% endif %}
-      </p>
-      {% if deployed_commit %}
-        <p class="col-12 footer-version">
-          version <a href="{{ social_media.github }}commit/{{ deployed_commit }}"><code>{{ deployed_commit|slice:":7" }}</code></a>
-        </p>
+  <div class="footer-end">
+    <p>
+      © {{ event.year }} DjangoCon Europe · developed in <a href="https://djangoproject.com">django</a> with <span class="footer-heart">♥</span> by <a href="https://evolutio.pt/">evolutio</a>
+    </p>
+    <p>
+      help us improve on <a href="{{ social_media.github }}">GitHub</a>
+      {% if edit_url %}
+        · <a href="{{ edit_url }}" class="footer-edit">edit this page</a>
       {% endif %}
-    </div>
+      {% if deployed_commit %}
+        <span class="footer-version">· version <a href="{{ social_media.github }}commit/{{ deployed_commit }}"><code>{{ deployed_commit|slice:":7" }}</code></a></span>
+      {% endif %}
+    </p>
   </div>
-</div>
+</footer>
