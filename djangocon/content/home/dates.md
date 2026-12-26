@@ -1,7 +1,9 @@
+---
 title: Important dates
 layout: home_dates
 order: 3
 heading: Important dates
+---
 
 <div class="dates-grid">
   <div class="month">

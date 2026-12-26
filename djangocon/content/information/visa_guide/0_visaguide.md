@@ -1,6 +1,8 @@
+---
 title: Visa guide
 layout: simple
 order: 0
+---
 
 Whether you need a visa for **Innsbruck, Austria** depends on your nationality. Austria is in the Schengen Area, so the rules below are the standard Schengen ones.
 

@@ -1,6 +1,8 @@
+---
 title: Visibility Options
 layout: simple
 order: 1
+---
 
 We have made a large sponsorship menu to invite all to contribute and to give you the opportunity to customize your support.
 

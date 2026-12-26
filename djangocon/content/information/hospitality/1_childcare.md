@@ -1,6 +1,8 @@
+---
 title: Childcare
 layout: simple
 order: 1
+---
 
 Childcare at DjangoCon Europe and other tech conferences is an essential factor that helps folks who otherwise may not be able to attend. We want to make sure that parents feel welcome bringing their children to DjangoCon Europe and that the availability of childcare is not a barrier to attending.
 

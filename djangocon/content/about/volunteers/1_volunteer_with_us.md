@@ -1,6 +1,8 @@
+---
 title: Volunteer With Us
 layout: simple
 order: 1
+---
 
 To volunteer, fill in the <a href="https://forms.gle/sGfXDgnfpVgd4wpL9" target="_blank" class="pages-links">volunteer form</a> and tell us which of the areas above you would like to help with.
 

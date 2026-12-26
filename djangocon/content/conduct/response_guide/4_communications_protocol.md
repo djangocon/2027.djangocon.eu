@@ -1,6 +1,8 @@
+---
 title: communications protocol during an active incident
 layout: simple
 order: 4
+---
 
 This is new for 2027 and addresses a gap in prior editions: how information about an unfolding incident is managed in real time, not just reported on afterward.
 

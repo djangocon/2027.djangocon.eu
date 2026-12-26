@@ -1,6 +1,8 @@
+---
 title: response guide
 layout: simple
 order: 0
+---
 
 This is a guide for the organizers, volunteers, and CARE team of DjangoCon Europe on handling <a href="/conduct/code_of_conduct/" class="pages-links">Code of Conduct</a> (CoC) reports. It aims to help us deal with incidents with care, consistency, and professionalism, and gives the CARE (Code of Conduct Active Response Ensurers) team a shared process.
 

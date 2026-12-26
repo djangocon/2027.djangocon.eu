@@ -1,6 +1,8 @@
+---
 title: what we collect, by participant type
 layout: simple
 order: 4
+---
 
 - **Attendees**: name, email address, and payment details (processed by our payment provider; we do not store full card numbers). Optional: dietary requirements, accessibility needs, T-shirt size.
 - **Speakers**: the above, plus talk title, abstract, bio, and profile photo, used for program selection and the published schedule. If you accept, your talk may be recorded and published, and your slides may be shared publicly after the conference — you will be asked to confirm this separately.

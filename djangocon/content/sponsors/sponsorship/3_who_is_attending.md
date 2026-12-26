@@ -1,6 +1,8 @@
+---
 title: Who is Attending?
 layout: simple
 order: 3
+---
 
 This is a conference for software developers, DevOps, entrepreneurs, marketers, sprouting new Djangonauts, recruiters and exciting partners working with Python and Django.
 

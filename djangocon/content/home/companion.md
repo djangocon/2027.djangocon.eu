@@ -1,3 +1,4 @@
+---
 title: companion
 layout: none
 wifi_network:
@@ -6,6 +7,7 @@ help_desk: Ask at the registration desk, or any volunteer.
 coc_email: conduct@djangocon.eu
 coc_phone:
 lightning_signup:
+---
 
 What the installed app shows under "Need to know" during the conference
 (17-21 February): the home screen of the site when it is opened from a phone's
