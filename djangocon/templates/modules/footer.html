@@ -25,6 +25,9 @@
       </p>
       <p class="col-12">
         help us improve on <a href="{{ social_media.github }}">GitHub</a>
+        {% if edit_url %}
+          · <a href="{{ edit_url }}" class="footer-edit">edit this page</a>
+        {% endif %}
       </p>
       {% if deployed_commit %}
         <p class="col-12 footer-version">

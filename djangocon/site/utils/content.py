@@ -141,3 +141,37 @@ def get_sponsors() -> dict:
 def get_navigation() -> dict:
     """Menu structure and social links."""
     return load_json("navigation.json")
+
+
+REPOSITORY_BRANCH = "main"
+CONTENT_PATH = "djangocon/content"
+TEMPLATES_PATH = "djangocon/templates"
+
+
+def edit_url(path: str, *, folder: bool = False) -> str:
+    """Where ``path``, a file of the repository, is edited on GitHub.
+
+    A folder cannot be edited, so for one this is the page that lists its
+    files. The repository is the GitHub link the footer already has, from
+    content/navigation.json; without it there is no address to give.
+    """
+    repository = get_navigation().get("social_media", {}).get("github", "")
+    if not repository:
+        return ""
+    return f"{repository.rstrip('/')}/{'tree' if folder else 'edit'}/{REPOSITORY_BRANCH}/{path}"
+
+
+def content_edit_url(directory: Path, files: dict[str, Path]) -> str:
+    """Where the text of a content page is edited on GitHub.
+
+    A page of one file opens that file ready to edit; a page of several
+    sections opens their folder, since which one to change is the visitor's
+    to pick.
+    """
+    target = next(iter(files.values())) if len(files) == 1 else directory
+    return edit_url(f"{CONTENT_PATH}/{target.relative_to(content_dir()).as_posix()}", folder=target is directory)
+
+
+def template_edit_url(name: str) -> str:
+    """Where a template is edited on GitHub, for the pages whose words are not in the repository."""
+    return edit_url(f"{TEMPLATES_PATH}/{name}")

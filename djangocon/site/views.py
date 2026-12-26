@@ -17,11 +17,13 @@ from djangocon.site.templatetags.seo import event_description
 from djangocon.site.utils import ics
 from djangocon.site.utils import screen as screen_data
 from djangocon.site.utils.content import content_dir
+from djangocon.site.utils.content import content_edit_url
 from djangocon.site.utils.content import get_navigation
 from djangocon.site.utils.content import get_sponsors
 from djangocon.site.utils.content import page_description
 from djangocon.site.utils.content import page_files
 from djangocon.site.utils.content import render_markdown_file
+from djangocon.site.utils.content import template_edit_url
 from djangocon.site.utils.content import truncate
 from djangocon.site.utils.context_processors import request_now
 from djangocon.site.utils.event import get_event
@@ -49,7 +51,8 @@ def _title(path: str, slug: str) -> str:
 
 @require_safe
 def home(request):
-    files = page_files(content_dir() / "home")
+    directory = content_dir() / "home"
+    files = page_files(directory)
     now, _ = request_now(request)
     schedule = get_schedule()
     return render(
@@ -58,6 +61,7 @@ def home(request):
         {
             "menu": "Home",
             "files": files,
+            "edit_url": content_edit_url(directory, files),
             "sponsors": get_sponsors(),
             "hero": render_markdown_file(files["hero"])["meta"] if "hero" in files else {},
             "companion": render_markdown_file(files["companion"])["meta"] if "companion" in files else {},
@@ -103,6 +107,7 @@ def talk(request, code):
         {
             "menu": session.title,
             "own_h1": True,
+            "edit_url": template_edit_url("pages/talk.html"),
             "session": session,
             "schedule": schedule,
             "description": truncate(" ".join(session.abstract.split())) or session.speaker_names,
@@ -137,6 +142,7 @@ def speaker(request, slug):
         {
             "menu": person.name,
             "own_h1": True,
+            "edit_url": template_edit_url("pages/speaker.html"),
             "profile": profile,
             "schedule": schedule,
             "description": truncate(about.strip()),
@@ -256,7 +262,12 @@ def page(request, menu, submenu=None):
     return render(
         request,
         "pages/default.html",
-        {"menu": _title(request.path, submenu or menu), "files": files, "description": page_description(files)},
+        {
+            "menu": _title(request.path, submenu or menu),
+            "files": files,
+            "description": page_description(files),
+            "edit_url": content_edit_url(directory, files),
+        },
     )
 
 
