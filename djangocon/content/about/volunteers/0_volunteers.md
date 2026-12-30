@@ -4,11 +4,11 @@ layout: simple
 order: 0
 ---
 
-**DjangoCon Europe 2027 is run by volunteers, and we would love you to be one of them.**
+**Volunteer submissions for DjangoCon Europe 2027 are now closed. Thank you to everyone who signed up!**
 
-As you can imagine there is a lot to do, but it's very much worth it — DjangoCon Europe is an extremely friendly, open, inclusive, and informative (for beginners and advanced users alike) conference. Join us regardless of your prior experience: this is also an opportunity to learn! In other words, you don't have to be an expert to join.
+DjangoCon Europe is run by volunteers, and it would not happen without people offering their time and energy.
 
-These are the areas you can help with:
+These are the areas volunteers help with:
 
 - **Communications** — press, community relations, announcements, social media, attendee tools, volunteer coordination.
 - **Support and hospitality** — helpdesk, attendee support contact, visa help, travel management, chat support for attendees, on-site volunteer organization, speaker support.
@@ -16,3 +16,5 @@ These are the areas you can help with:
 - **Sponsors** — outreach to companies, organizing their logistics at the event and other types of visibility.
 - **Program** — committee work, talk selection, scheduling, session chairs, [sprint](/information/sprints/)/open space/keynote/lightning talks session organization.
 - **Code of Conduct** — drafting documents, handling of requests and issues.
+
+If you have questions about volunteering, write to <a href="mailto:2027@djangocon.eu" class="pages-links">2027@djangocon.eu</a>.
